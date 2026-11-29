@@ -3,6 +3,12 @@
 
 [b]English summary[/b]
 [list]
+[*] New sandbox option "Tire Inflation: Time Multiplier": makes inflating tires with a Tire Pump faster. Range 0.1 to 1; the default 1.0 is the same as vanilla, and 0.5 is twice as fast.
+[*] A flat tire takes about 60 to 80 seconds to fill in vanilla, depending on the tire. Works in single player and multiplayer; on servers the server setting applies.
+[/list]
+
+[b]English summary[/b]
+[list]
 [*] Fixed: in rare cases, using Repair on an item in your inventory (for example a removed tire or door) failed with an error. Inventory repairs now work as in vanilla.
 [*] This could happen in every version since 0.2.0; no player has reported it. Nothing to change after updating.
 [/list]
