@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Hacer una llave: nivel de Metalistería requerido",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Nivel de Metalistería necesario para hacer una llave para un vehículo puenteado.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Hacer una llave: nivel de Mecánica requerido",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nivel de Mecánica necesario para hacer una llave para un vehículo puenteado."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nivel de Mecánica necesario para hacer una llave para un vehículo puenteado.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Inflado de neumáticos: multiplicador de tiempo",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica el tiempo para inflar un neumático con el Inflador de neumáticos. 1.0 = original, 0.5 = el doble de rápido."
 }

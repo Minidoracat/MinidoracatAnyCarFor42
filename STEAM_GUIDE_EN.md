@@ -244,6 +244,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [tr][td]Vehicle Keys[/td][td]On[/td][td]Make a Key, Remove Hotwire and Copy Vehicle Key. Off hides all three.[/td][/tr]
 [tr][td]Make a Key: Welding Level Required[/td][td]3[/td][td]Welding level needed to make a key for a hotwired vehicle, from 0 to 10.[/td][/tr]
 [tr][td]Make a Key: Mechanics Level Required[/td][td]3[/td][td]Mechanics level needed to make a key for a hotwired vehicle, from 0 to 10.[/td][/tr]
+[tr][td]Tire Inflation: Time Multiplier[/td][td]1.0[/td][td]Multiplies the time to inflate a tire with a Tire Pump, from 0.1 to 1, so it can only be made faster. 1.0 is vanilla; 0.5 is twice as fast.[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]

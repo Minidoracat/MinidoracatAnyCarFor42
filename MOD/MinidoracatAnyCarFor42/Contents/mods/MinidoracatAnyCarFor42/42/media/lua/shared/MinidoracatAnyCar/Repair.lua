@@ -1,9 +1,11 @@
 -- 零件修理：沿用原版的修理動作（ISFixVehiclePartAction、ISFixAction），修法在 scripts/MinidoracatAnyCar_fixing.txt。
 -- 翻新引擎與修理沒有物品的零件沿用原版修引擎的動作（ISRepairEngine），多帶一個表參數。
+-- 用打氣筒替輪胎充氣沿用原版的動作（ISInflateTire），只改時間。
 -- 放在 shared：多人時 complete 在伺服器執行，條件由伺服器重新檢查。
 require "TimedActions/ISFixVehiclePartAction"
 require "TimedActions/ISFixAction"
 require "Vehicles/TimedActions/ISRepairEngine"
+require "Vehicles/TimedActions/ISInflateTire"
 require "MinidoracatAnyCar/Dismantle"
 
 local D = MinidoracatAnyCar
@@ -246,6 +248,17 @@ end
 local vanillaItemDuration = ISFixAction.getDuration
 function ISFixAction:getDuration()
     return fixTime(self, vanillaItemDuration(self))
+end
+
+-- ===== 用打氣筒替輪胎充氣（原版動作，只乘沙盒 InflateTimeMult） =====
+-- 兩端都要包：多人時伺服器照 new 的參數重建動作、自己呼叫 getDuration 決定何時 complete（NetTimedAction.java:71-83）；
+-- 客戶端的進度條用自己算的時間（LuaTimedActionNew.java:103-109 只在 maxTime 是 -1 時採用伺服器的）。
+-- 沙盒上限 1.0、只能調快：車輛保護 MOD 會限制動作從排入到完成的時間（Minidoracat 車輛管理是 180 秒）。
+local vanillaInflateDuration = ISInflateTire.getDuration
+function ISInflateTire:getDuration()
+    local time = vanillaInflateDuration(self)
+    if time <= 1 then return time end
+    return math.max(1, math.floor(time * D.sandbox("InflateTimeMult", 1)))
 end
 
 local vanillaItemComplete = ISFixAction.complete

@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Fazer uma Chave: Nível de Soldadura Necessário",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Nível de Soldadura necessário para fazer uma chave para um veículo com ligação direta.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Fazer uma Chave: Nível de Mecânica Necessário",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nível de Mecânica necessário para fazer uma chave para um veículo com ligação direta."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nível de Mecânica necessário para fazer uma chave para um veículo com ligação direta.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Encher Pneus: Multiplicador de Tempo",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica o tempo para encher um pneu com a Bomba de Pneus. 1.0 = original, 0.5 = duas vezes mais rápido."
 }

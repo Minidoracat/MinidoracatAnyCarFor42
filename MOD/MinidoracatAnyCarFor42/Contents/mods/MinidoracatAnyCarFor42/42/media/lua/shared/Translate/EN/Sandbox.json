@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Make a Key: Welding Level Required",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Welding level needed to make a key for a hotwired vehicle.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Make a Key: Mechanics Level Required",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Mechanics level needed to make a key for a hotwired vehicle."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Mechanics level needed to make a key for a hotwired vehicle.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Tire Inflation: Time Multiplier",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplies the time it takes to inflate a tire with a Tire Pump. 1.0 = vanilla, 0.5 = twice as fast."
 }

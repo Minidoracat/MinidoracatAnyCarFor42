@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "열쇠 만들기: 필요한 금속용접 레벨",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "배선을 딴 차량의 열쇠를 만들 때 필요한 금속용접 레벨입니다.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "열쇠 만들기: 필요한 차량정비 레벨",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "배선을 딴 차량의 열쇠를 만들 때 필요한 차량정비 레벨입니다."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "배선을 딴 차량의 열쇠를 만들 때 필요한 차량정비 레벨입니다.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "타이어 공기 넣기: 시간 배율",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "타이어 펌프로 타이어에 공기를 넣는 데 걸리는 시간의 배율입니다. 1.0 = 바닐라, 0.5 = 2배 빠름."
 }

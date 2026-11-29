@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Anahtar Yap: Gereken Metal İşleme Seviyesi",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Düz kontak yapılmış bir araca anahtar yapmak için gereken Metal İşleme seviyesi.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Anahtar Yap: Gereken Tamircilik Seviyesi",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Düz kontak yapılmış bir araca anahtar yapmak için gereken Tamircilik seviyesi."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Düz kontak yapılmış bir araca anahtar yapmak için gereken Tamircilik seviyesi.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Lastik Şişirme: Süre Çarpanı",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Hava Pompası ile lastik şişirme süresini çarpar. 1.0 = orijinal, 0.5 = iki kat hızlı."
 }

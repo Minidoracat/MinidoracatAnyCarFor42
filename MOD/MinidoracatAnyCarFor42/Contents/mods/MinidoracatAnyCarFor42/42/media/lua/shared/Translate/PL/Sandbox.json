@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Dorabianie kluczyka: wymagany poziom Spawania",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Poziom Spawania potrzebny, aby dorobić kluczyk do pojazdu odpalonego na krótko.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Dorabianie kluczyka: wymagany poziom Naprawy pojazdów",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Poziom Naprawy pojazdów potrzebny, aby dorobić kluczyk do pojazdu odpalonego na krótko."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Poziom Naprawy pojazdów potrzebny, aby dorobić kluczyk do pojazdu odpalonego na krótko.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Pompowanie opon: mnożnik czasu",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Mnoży czas pompowania opony Pompką do kół. 1.0 = jak w oryginale, 0.5 = dwa razy szybciej."
 }

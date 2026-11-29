@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "配钥匙：金工等级门槛",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "为已短接的车配钥匙需要的金工等级。",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "配钥匙：技工等级门槛",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "为已短接的车配钥匙需要的技工等级。"
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "为已短接的车配钥匙需要的技工等级。",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "轮胎充气：时间倍率",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "用轮胎泵给轮胎充气所需时间的倍率。1.0 = 原版，0.5 = 快一倍。"
 }

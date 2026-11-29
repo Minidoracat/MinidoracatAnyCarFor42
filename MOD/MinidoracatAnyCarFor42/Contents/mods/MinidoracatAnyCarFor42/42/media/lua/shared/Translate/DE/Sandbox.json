@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Schlüssel anfertigen: benötigte Schweißen-Stufe",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Schweißen-Stufe, die nötig ist, um für ein kurzgeschlossenes Fahrzeug einen Schlüssel anzufertigen.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Schlüssel anfertigen: benötigte Kfz-Mechanik-Stufe",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Kfz-Mechanik-Stufe, die nötig ist, um für ein kurzgeschlossenes Fahrzeug einen Schlüssel anzufertigen."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Kfz-Mechanik-Stufe, die nötig ist, um für ein kurzgeschlossenes Fahrzeug einen Schlüssel anzufertigen.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Reifen aufpumpen: Zeit-Multiplikator",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multipliziert die Dauer, einen Reifen mit der Luftpumpe aufzupumpen. 1.0 = Originalspiel, 0.5 = doppelt so schnell."
 }

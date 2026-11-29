@@ -25,5 +25,7 @@
     "Sandbox_MinidoracatAnyCar_KeysWelding": "Faire une clé : niveau de Travail des métaux requis",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "Niveau de Travail des métaux nécessaire pour faire une clé pour un véhicule câblé.",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Faire une clé : niveau de Mécanique requis",
-    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Niveau de Mécanique nécessaire pour faire une clé pour un véhicule câblé."
+    "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Niveau de Mécanique nécessaire pour faire une clé pour un véhicule câblé.",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Gonflage des pneus : multiplicateur de durée",
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplie la durée pour gonfler un pneu avec la Pompe à pneu. 1.0 = jeu de base, 0.5 = deux fois plus rapide."
 }
