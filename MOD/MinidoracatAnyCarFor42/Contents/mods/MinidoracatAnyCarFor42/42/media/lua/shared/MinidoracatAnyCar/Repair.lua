@@ -253,12 +253,13 @@ end
 -- ===== 用打氣筒替輪胎充氣（原版動作，只乘沙盒 InflateTimeMult） =====
 -- 兩端都要包：多人時伺服器照 new 的參數重建動作、自己呼叫 getDuration 決定何時 complete（NetTimedAction.java:71-83）；
 -- 客戶端的進度條用自己算的時間（LuaTimedActionNew.java:103-109 只在 maxTime 是 -1 時採用伺服器的）。
--- 沙盒上限 1.0、只能調快：車輛保護 MOD 會限制動作從排入到完成的時間（Minidoracat 車輛管理是 180 秒）。
+-- 沙盒上限 1.0，只能調快：車輛保護類 MOD 可能限制動作從排入到完成的時間。
 local vanillaInflateDuration = ISInflateTire.getDuration
 function ISInflateTire:getDuration()
-    local time = vanillaInflateDuration(self)
-    if time <= 1 then return time end
-    return math.max(1, math.floor(time * D.sandbox("InflateTimeMult", 1)))
+    local time, mult = vanillaInflateDuration(self), D.sandbox("InflateTimeMult", 1)
+    -- 倍率無效時照原版
+    if time <= 1 or not (mult > 0) then return time end
+    return math.max(1, math.floor(time * mult))
 end
 
 local vanillaItemComplete = ISFixAction.complete

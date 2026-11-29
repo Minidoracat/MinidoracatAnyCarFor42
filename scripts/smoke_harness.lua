@@ -522,12 +522,8 @@ function ISRepairEngine:new(character, part, item, maxTimeInit)
     return setmetatable({ character = character, part = part, item = item, maxTime = maxTimeInit }, self)
 end
 ISInflateTire = fakeAction(function() return true end)
--- 原版的時間（ISInflateTire.lua:75-83）：差幾 PSI × 100，瞬間動作 1，沒有零件或打氣筒 0
-function ISInflateTire:getDuration()
-    if self.part == nil or self.item == nil then return 0 end
-    if self.character:isTimedActionInstant() then return 1 end
-    return math.ceil(self.psiTarget - self.part:getContainerContentAmount()) * 100
-end
+-- 原版的時間（ISInflateTire.lua:75-83）由測試直接給：差幾 PSI × 100，瞬間動作 1，沒有零件或打氣筒 0
+function ISInflateTire:getDuration() return self.time end
 loaded["TimedActions/ISFixVehiclePartAction"] = true
 loaded["TimedActions/ISFixAction"] = true
 loaded["Vehicles/TimedActions/ISRepairEngine"] = true
@@ -812,18 +808,15 @@ check(setmetatable({ fixing = doorWeld }, ISFixAction):getDuration() == 300 and 
     "背包裡修（ISFixAction）也照時間倍率；原版修法維持 60")
 SB.RepairTimeMult = nil
 
-local function inflateTime(amount, psiTarget, instant)
-    local tire = { getContainerContentAmount = function() return amount end }
-    local who = { isTimedActionInstant = function() return instant == true end }
-    return setmetatable({ part = tire, item = {}, psiTarget = psiTarget, character = who }, ISInflateTire):getDuration()
-end
-check(inflateTime(0, 35) == 3500, "充氣時間沒設倍率時照原版（每 PSI 100）")
+local function inflateTime(vanilla) return setmetatable({ time = vanilla }, ISInflateTire):getDuration() end
+check(inflateTime(3500) == 3500, "充氣時間沒設倍率時照原版")
 SB.InflateTimeMult = 0.5
-check(inflateTime(0, 35) == 1750 and inflateTime(20, 35) == 750, "充氣時間倍率 0.5：時間減半")
+check(inflateTime(3500) == 1750 and inflateTime(101) == 50, "充氣時間倍率 0.5：時間減半、無條件捨去")
 SB.InflateTimeMult = 0.1
-check(inflateTime(34.5, 35) == 10 and inflateTime(0, 35, true) == 1
-    and setmetatable({ psiTarget = 35, character = {} }, ISInflateTire):getDuration() == 0,
-    "充氣時間倍率 0.1：不到 1 PSI 也有時間；瞬間動作、沒有零件照原版")
+check(inflateTime(100) == 10 and inflateTime(1) == 1 and inflateTime(0) == 0,
+    "充氣時間倍率 0.1：不到 1 PSI（100）也有時間；瞬間動作（1）、沒有零件（0）照原版")
+SB.InflateTimeMult = 0 / 0
+check(inflateTime(3500) == 3500, "充氣時間倍率是 NaN（沙盒檔寫壞）：照原版，不會變成瞬間完成")
 SB.InflateTimeMult = nil
 
 local swapCar, swapParts = garage()
