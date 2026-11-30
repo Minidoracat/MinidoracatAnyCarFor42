@@ -17,9 +17,10 @@ function D.onUpright(playerObj, vehicle)
     if vehicle:isRemovedFromWorld() then return end
     local level = D.uprightLevel(vehicle)
     local dx, dy = playerObj:getX() - vehicle:getX(), playerObj:getY() - vehicle:getY()
-    -- 管理員不必走過去（伺服器不查管理員的距離）。已經在車旁也不走：單人時沉到地下的車還在往下掉、會漂移，
-    -- 地面上留著看不見的路徑障礙，走過去可能一直繞路
-    if D.isAdmin(playerObj) or (dx * dx + dy * dy <= NEAR * NEAR and math.abs(playerObj:getZ() - level) < 1) then
+    -- 管理員不必走過去（伺服器不查管理員的距離）；已經在車旁也不走。單人的沉車也不走：它在地下一直往下掉，
+    -- 側翻的會邊掉邊漂，地面上留著看不見的路徑障礙，走過去可能一直繞路（單人不查距離）
+    if D.isAdmin(playerObj) or (not isClient() and D.uprightNeed(vehicle) == "sunk")
+        or (dx * dx + dy * dy <= NEAR * NEAR and math.abs(playerObj:getZ() - level) < 1) then
         return ISTimedActionQueue.add(ISMinidoracatAnyCarUpright:new(playerObj, vehicle))
     end
     -- 走到 D.uprightLevel 那層：車頂朝下的高車，引擎可能算成上一層（vehicle:getSquare() 會是上一層的格子）

@@ -66,7 +66,8 @@ function D.uprightBlocked(character, vehicle)
     if vehicle:getVehicleTowing() ~= nil or vehicle:getVehicleTowedBy() ~= nil then return "towing" end
     if (isServer() or isClient()) and vehicle:getNetPlayerId() ~= -1 then return "busy" end -- 有人正在開或正在翻這台車
     if admin then return nil end
-    if D.uprightFar(character, vehicle) then return "far" end
+    -- 單人不查距離：沒有要防的人，沉到地下的車還會邊掉邊漂（選單只列 6 格內的沉車）
+    if (isServer() or isClient()) and D.uprightFar(character, vehicle) then return "far" end
     if character:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) == 0 then return "tool" end
     return nil
 end

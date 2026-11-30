@@ -1839,6 +1839,11 @@ do
     check(walked == nil and #q.queue == queued + 1, "車旁 3 格內：不走過去、直接排入")
     D.onUpright(boss, flipped())
     check(walked == nil and #q.queue == queued + 2, "管理員：不走過去、直接排入")
+    isClient = function() return false end -- 單人
+    D.onUpright(mid, sunk())
+    check(walked == nil and #q.queue == queued + 3, "單人的沉車：離車 4 格也不走過去、直接排入")
+    check(D.uprightBlocked(far, sunk()) == nil and D.uprightBlocked(far, flipped()) == nil, "單人不查距離")
+    isClient = function() return true end
     luautils = nil
 end
 do
