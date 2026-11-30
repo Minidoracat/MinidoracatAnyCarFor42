@@ -1830,12 +1830,15 @@ bob.seat = nil
 do
     local walked
     luautils = { walkAdj = function(_, sq) walked = sq; return false end }
-    D.onUpright(bob, flipped({ z = 1, oy = 2.4 }))
+    local mid = jackGuy("mid", 12, { x = 104.5 }) -- 離車 4 格：在 D.MAX_DIST 內、車旁 3 格外
+    D.onUpright(mid, flipped({ z = 1, oy = 2.4 }))
     check(walked ~= nil and walked.z == 0, "高車被算成上一層：走到 0 層那格")
     walked = nil
     local queued = #q.queue
+    D.onUpright(bob, sunk())
+    check(walked == nil and #q.queue == queued + 1, "車旁 3 格內：不走過去、直接排入")
     D.onUpright(boss, flipped())
-    check(walked == nil and #q.queue == queued + 1, "管理員：不走過去、直接排入")
+    check(walked == nil and #q.queue == queued + 2, "管理員：不走過去、直接排入")
     luautils = nil
 end
 do
