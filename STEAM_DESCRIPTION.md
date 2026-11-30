@@ -35,6 +35,7 @@
 [*] [b]任何車都能拆[/b]：完好的車與拖車也能用噴燈拆解
 [*] [b]材料裝成一袋[/b]：材料都裝進一個垃圾袋，免得地上物品太多害附近玩家卡頓
 [*] [b]車鑰匙[/b]：短接過的車可以配鑰匙、拆除短接，手上的車鑰匙也能複製
+[*] [b]翻正車輛[/b]：用千斤頂把翻倒或沉到地面下的車放回地面
 [*] [b]多人伺服器可用[/b]：結果都由伺服器重新檢查後才執行
 [/list]
 📖 [b]完整說明與常見問題：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984184]Minidoracat Repair & Dismantle Any Car MP 完整說明[/url]

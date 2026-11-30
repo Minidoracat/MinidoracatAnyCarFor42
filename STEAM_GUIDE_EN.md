@@ -1,7 +1,7 @@
 <!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195 -->
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat Repair & Dismantle Any Car MP Mod Guide: Part Repair, Dismantling and Sandbox Options -->
-<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
+<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, flipping vehicles upright, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984184]Minidoracat Repair & Dismantle Any Car MP 完整說明[/url]
 
@@ -212,18 +212,28 @@ A hotwired vehicle can get its first key. Then remove the hotwire, and from then
 [*] [b]File[/b]: a File or a Small File Set both work.
 [*] [b]Keys on you[/b]: like starting the engine in vanilla, only keys in your main inventory or on a key ring count; keys inside a bag do not.
 [/list]
+=== 🚗 Flip Vehicles Upright
+When a vehicle rolls over, or gets stuck below the ground, use a jack to put it back on the ground.
+[list]
+[*] [b]Where[/b]: right-click an overturned vehicle and choose "Flip Vehicle Upright"; for a vehicle that sank into the ground, choose "Pull Vehicle Out of the Ground". If it sank too deep to click, right-click the ground near it. The radial menu outside a vehicle (V by default) has it too.
+[*] [b]You need[/b]: a Jack on you (not used up). Your character walks to the vehicle; the action takes about 10 seconds.
+[*] [b]Result[/b]: the vehicle stands on its wheels on the ground, facing the same direction.
+[*] [b]When you cannot[/b]: someone is inside, a trailer is attached (detach it first), or the vehicle is being moved. The option turns red and its tooltip says why.
+[*] [b]Admins[/b]: no jack and no walking; it happens right away. Admins can still use it when the sandbox option is off.
+[/list]
 === 🌐 Multiplayer Servers
 [list]
-[*] [b]Server re-check[/b]: the server re-checks every dismantle, part repair (parts with no part item included), engine rebuild, part salvage, key making, hotwire removal and key copy before applying the result.
-[*] [b]If a check fails[/b]: a vehicle being dismantled stays and no materials drop; a part being repaired or rebuilt stays the same and no materials are used; no key is made and no material is used; a hotwire being removed stays.
-[*] [b]Vanilla actions[/b]: this mod reuses the vanilla dismantle, repair and hotwire actions and adds no network commands. Vehicle protection mods that guard those vanilla actions work without changes.
-[*] [b]Vehicle protection mods[/b]: with Minidoracat Vehicle Manager, a claimed vehicle can only be dismantled by its owner or an admin. Only the owner (someone with permission to manage it) can make a key for it, and removing the hotwire needs permission to drive it.
+[*] [b]Server re-check[/b]: the server re-checks every dismantle, part repair (parts with no part item included), engine rebuild, part salvage, key making, hotwire removal, key copy and vehicle flip before applying the result.
+[*] [b]If a check fails[/b]: a vehicle being dismantled stays and no materials drop; a part being repaired or rebuilt stays the same and no materials are used; no key is made and no material is used; a hotwire being removed stays; a vehicle being flipped stays where it is.
+[*] [b]No new network commands[/b]: dismantling, repairs and hotwiring reuse the vanilla actions, so vehicle protection mods that guard those vanilla actions work without changes. Flipping a vehicle upright is this mod's only own action, and it is registered with Minidoracat Vehicle Manager.
+[*] [b]Vehicle protection mods[/b]: with Minidoracat Vehicle Manager, a claimed vehicle can only be dismantled by its owner or an admin. Only the owner (someone with permission to manage it) can make a key for it. Removing the hotwire and flipping the vehicle upright need permission to drive it. To flip someone else's claimed vehicle, an admin must turn on the override in Vehicle Manager first.
 [*] [b]Server log[/b]: the server writes one line per event to the MinidoracatAnyCar log file in the Logs folder:
 [list]
 [*] Dismantle: account, vehicle type, vehicle id, coordinates, number of parts and number of items inside.
 [*] Repairing an installed part with this mod's methods: account, vehicle type, vehicle id, part, method, and condition before and after.
 [*] Engine rebuild and repairs of parts with no part item: account, vehicle type, vehicle id, and the value before and after; the latter also logs the part name.
 [*] Make a Key and Remove Hotwire: account, vehicle type, vehicle id and key id.
+[*] Flip Vehicle Upright: account, vehicle type, vehicle id, coordinates, overturned or sunk, whether the player is an admin, and the height before and after.
 [*] Copy Vehicle Key: account and key id.
 [/list]
 [/list]
@@ -245,6 +255,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [tr][td]Make a Key: Welding Level Required[/td][td]3[/td][td]Welding level needed to make a key for a hotwired vehicle, from 0 to 10.[/td][/tr]
 [tr][td]Make a Key: Mechanics Level Required[/td][td]3[/td][td]Mechanics level needed to make a key for a hotwired vehicle, from 0 to 10.[/td][/tr]
 [tr][td]Tire Inflation: Time Multiplier[/td][td]1.0[/td][td]Multiplies the time to inflate a tire with a Tire Pump, from 0.1 to 1, so it can only be made faster. 1.0 is vanilla; 0.5 is twice as fast.[/td][/tr]
+[tr][td]Flip Vehicles Upright[/td][td]On[/td][td]Lets players use a Jack to flip an overturned vehicle back onto its wheels, or to pull a vehicle that sank into the ground back up. Off stops regular players; admins can still do it.[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]
@@ -258,6 +269,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [*] [b]No vehicle protection[/b]: this mod does not care who owns a vehicle. To protect your vehicles, use a vehicle protection mod. Without one, anyone who can hotwire a vehicle can also make a key for it and remove the hotwire.
 [*] [b]Other dismantling mods[/b]: do not enable other mods that change the dismantle action at the same time. The menu shows duplicates and the mods override each other.
 [*] [b]Crafting right after leaving a vehicle[/b]: if you craft from the crafting window or an inventory right-click right after getting out, before opening your inventory, vanilla finishes the action without making anything or using materials (vanilla recipes too). Open your inventory once, or walk a few steps away from the vehicle, first. Just waiting does not fix it.
+[*] [b]Flipping goes by what the server sees[/b]: in multiplayer, if the server does not see the vehicle as overturned or sunk, nothing happens. If only your screen shows it that way, log out and back in, then look again.
 [/list]
 === ❓ FAQ
 [h3]There is no "Repair" on a part?[/h3]
@@ -308,6 +320,18 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [list]
 [*] The materials are inside that bag. Stand next to it, open your inventory and click the bag icon.
 [*] If the bag is empty, or there is no bag at all, report it with your mod list. Another mod may be conflicting.
+[/list]
+[h3]There is no "Flip Vehicle Upright" or "Pull Vehicle Out of the Ground"?[/h3]
+[list]
+[*] The vehicle has to be overturned (on its side or upside down) or sunk into the ground. A slight tilt does not count.
+[*] Only a vehicle that sank at ground level can be pulled out. A vehicle that sank on an upper floor (such as a parking garage deck) or right above a basement is not detected, so the option does not show.
+[*] Stand outside the vehicle; it does not show while you are inside one.
+[*] Check that the sandbox option "Flip Vehicles Upright" is on.
+[/list]
+[h3]The flip finished but the vehicle did not move?[/h3]
+[list]
+[*] In multiplayer the server may already see the vehicle upright. Log out and back in and look again; if it is still overturned, do it again.
+[*] If someone just got in or drove the vehicle away, the server stops the flip.
 [/list]
 [h3]I used Dismantle Any Car before. How do I switch?[/h3]
 [list]
