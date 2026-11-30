@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "壊れた部品も分解可能。スキルが高いほど多く入手。",
     "Tooltip_MinidoracatAnyCar_TireSealant": "損傷したタイヤを修理します。1缶で1回修理できます。",
     "Tooltip_MinidoracatAnyCar_EngineOff": "先にエンジンを切る",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "この車両の鍵が必要"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "この車両の鍵が必要",
+    "Tooltip_MinidoracatAnyCar_Upright": "車両をタイヤが下になるように起こし、地面の上に置きます。ジャッキは消費しません。",
+    "Tooltip_MinidoracatAnyCar_Towing": "先にトレーラーを外す",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "この車両は動いています。少し待ってからやり直してください。",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "この車両を運転する権限がありません"
 }

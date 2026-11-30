@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Kaputte Teile gehen auch. Mehr Fertigkeit, mehr Ertrag.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Repariert einen beschädigten Reifen. Eine Dose, eine Reparatur.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Zuerst den Motor abstellen",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Benötigt den Schlüssel dieses Fahrzeugs"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Benötigt den Schlüssel dieses Fahrzeugs",
+    "Tooltip_MinidoracatAnyCar_Upright": "Stellt das Fahrzeug wieder auf die Räder und auf den Boden. Der Wagenheber wird nicht verbraucht.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Zuerst den Anhänger abkoppeln",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Dieses Fahrzeug wird gerade bewegt. Versuche es gleich noch einmal.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Du darfst dieses Fahrzeug nicht fahren"
 }

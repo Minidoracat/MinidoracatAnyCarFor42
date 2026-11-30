@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Pièces cassées acceptées. Plus de compétence, plus de gain.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Répare un pneu endommagé. Une bombe, une réparation.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Coupez d'abord le moteur",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Il faut la clé de ce véhicule"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Il faut la clé de ce véhicule",
+    "Tooltip_MinidoracatAnyCar_Upright": "Remet le véhicule sur ses roues, sur le sol. Le cric n'est pas consommé.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Détachez d'abord la remorque",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Ce véhicule est en mouvement. Réessayez dans un instant.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Vous n'avez pas le droit de conduire ce véhicule"
 }

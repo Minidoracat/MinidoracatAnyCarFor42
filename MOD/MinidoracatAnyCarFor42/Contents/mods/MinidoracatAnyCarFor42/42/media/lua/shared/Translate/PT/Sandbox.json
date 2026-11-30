@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Fazer uma Chave: Nível de Mecânica Necessário",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nível de Mecânica necessário para fazer uma chave para um veículo com ligação direta.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Encher Pneus: Multiplicador de Tempo",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica o tempo para encher um pneu com a Bomba de Pneus. 1.0 = original, 0.5 = duas vezes mais rápido."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica o tempo para encher um pneu com a Bomba de Pneus. 1.0 = original, 0.5 = duas vezes mais rápido.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Endireitar Veículos",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permite aos jogadores usar um macaco para endireitar um veículo capotado ou tirar do chão um veículo que se afundou. Os administradores podem sempre fazê-lo."
 }

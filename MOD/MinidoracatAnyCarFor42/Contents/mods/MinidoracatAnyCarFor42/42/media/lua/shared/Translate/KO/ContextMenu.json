@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "새 금속판을 볼트로 고정하기",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "배선 다시 하기",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "열쇠 만들기",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "딴 배선 원래대로 하기"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "딴 배선 원래대로 하기",
+    "ContextMenu_MinidoracatAnyCar_Upright": "차량 바로 세우기",
+    "ContextMenu_MinidoracatAnyCar_Recover": "차량을 땅 위로 끌어올리기"
 }

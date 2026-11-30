@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Las piezas rotas también sirven. Más habilidad, más botín.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Repara un neumático dañado. Una lata, una reparación.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Apaga primero el motor",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Necesitas la llave de este vehículo"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Necesitas la llave de este vehículo",
+    "Tooltip_MinidoracatAnyCar_Upright": "Vuelve a poner el vehículo sobre sus ruedas, en el suelo. El gato no se gasta.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Desengancha primero el remolque",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Este vehículo se está moviendo. Inténtalo de nuevo en un momento.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "No tienes permiso para conducir este vehículo"
 }

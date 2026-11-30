@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "鍵を作る：必要な車両整備レベル",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "直結した車両の鍵を作るのに必要な車両整備レベル。",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "タイヤの空気入れ：時間倍率",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "タイヤポンプでタイヤに空気を入れるのにかかる時間の倍率。1.0 = バニラ、0.5 = 2倍速。"
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "タイヤポンプでタイヤに空気を入れるのにかかる時間の倍率。1.0 = バニラ、0.5 = 2倍速。",
+    "Sandbox_MinidoracatAnyCar_Upright": "車両を起こす",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "プレイヤーがジャッキを使って、ひっくり返った車両を起こしたり、地面に沈んだ車両を引き上げたりできます。管理者はこの設定に関係なく使えます。"
 }

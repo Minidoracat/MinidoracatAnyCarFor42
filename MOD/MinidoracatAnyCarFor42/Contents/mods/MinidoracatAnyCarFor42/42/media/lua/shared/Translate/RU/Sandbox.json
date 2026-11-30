@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Сделать ключ: нужный уровень автомеханики",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Уровень автомеханики, нужный, чтобы сделать ключ для машины, заведённой в обход замка зажигания.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Накачка колёс: множитель времени",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Множитель времени накачки колеса ручным насосом. 1.0 = как в оригинале, 0.5 = вдвое быстрее."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Множитель времени накачки колеса ручным насосом. 1.0 = как в оригинале, 0.5 = вдвое быстрее.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Ставить автомобили на колёса",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Игроки могут с помощью домкрата поставить перевёрнутый автомобиль обратно на колёса или вытащить автомобиль, провалившийся под землю. Администраторы могут делать это всегда."
 }

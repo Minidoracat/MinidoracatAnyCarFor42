@@ -1433,6 +1433,253 @@ D.onCopyKey(recipeData, copier)
 check(#given == g0 + 1 and given[#given].keyId == 777, "超重：照樣給設好編號的鑰匙")
 check(table.concat(floorCalls, ",") == "transmit:w1,remove:w1" and dropped.worldItem == nil and heavyInv.main[1] == source,
     "超重：地上那把沒有編號的預設產出移除並同步（" .. table.concat(floorCalls, ",") .. "）")
+
+;(function() -- 主程式的區域變數有 200 個的上限，區塊裡的也算：這個情境放在函式裡
+print("情境十五：翻正與救回車輛（本 MOD 自己的動作類別）")
+ISBaseTimedAction = {}
+ISBaseTimedAction.__index = ISBaseTimedAction
+function ISBaseTimedAction:derive(name)
+    local cls = setmetatable({ Type = name }, self)
+    cls.__index = cls
+    return cls
+end
+function ISBaseTimedAction.new(cls, character) return setmetatable({ character = character, maxTime = -1 }, cls) end
+function ISBaseTimedAction:perform() self.performed = true end
+loaded["TimedActions/ISBaseTimedAction"] = true
+Vector3f = { new = function() return {} end }
+Transform = { new = function() return {} end }
+Metabolics = { MediumWork = 1 }
+Capability = { ManipulateVehicle = "ManipulateVehicle" }
+local admins, vehiclesById, playersById, vmSpecs = {}, {}, {}, {}
+function checkPermissions(p, cap) return cap == Capability.ManipulateVehicle and admins[p] == true end
+function getVehicleById(id) return vehiclesById[id] end
+function getPlayerByOnlineID(id) return playersById[id] end
+MinidoracatVehicleManagerAPI = { registerActionAdapter = function(spec) vmSpecs[#vmSpecs + 1] = spec; return true end }
+-- 接住載入時登記的 OnGameStart（VM 登記）；OnTick 照舊進 tickHandlers
+local gameStart, realEvents = {}, Events
+Events = setmetatable({ OnGameStart = { Add = function(fn) gameStart[#gameStart + 1] = fn end } }, { __index = realEvents })
+require "MinidoracatAnyCar/Upright"
+Events = realEvents
+
+local M = 2.44949
+local nextCarId = 40
+-- oy：物理原點高度（公尺）；up：getUpVectorDot。停放高度照 D.restHeight：輪子底 0−0.2−0.5＝−0.7、車身底 0−1.2/2＝−0.6 → 0.7
+local function uprightCar(opts)
+    opts = opts or {}
+    local v = fakeVehicle(opts.script or "CarNormal", { passengers = opts.passengers })
+    nextCarId = nextCarId + 1
+    v.id, v.up, v.oy, v.netId, v.z = nextCarId, opts.up or 1, opts.oy or 0.27, opts.netId or -1, opts.z or 0
+    v.authCalls, v.changed, v.poses = 0, {}, 0
+    vehiclesById[v.id] = v
+    local name = opts.script or "CarNormal"
+    function v:getScript()
+        local function y(n) return { y = function() return n end } end
+        return { getName = function() return name end, getWheelCount = function() return 1 end, getModelOffset = function() return y(0) end,
+            getWheel = function() return { getOffset = function() return y(-0.2) end } end,
+            getCenterOfMassOffset = function() return y(0) end, getExtents = function() return y(1.2) end }
+    end
+    function v:getId() return self.id end
+    function v:getUpVectorDot() return self.up end
+    function v:getDebugZ() return self.oy / M end
+    function v:getNetPlayerId() return self.netId end
+    function v:isLocalPhysicSim() return self.localSim == true end
+    function v:getVehicleTowing() return opts.towing end
+    function v:getVehicleTowedBy() return nil end
+    function v:getDriver() return self.driver end
+    function v:authorizationServerOnSeat(p, enter)
+        self.authCalls = self.authCalls + 1
+        if enter and self.netId == -1 and not opts.stuck then self.netId = p:getOnlineID() end
+    end
+    function v:authorizationChanged(chr) self.changed[#self.changed + 1] = chr or "server"; self.netId = chr and chr:getOnlineID() or -1 end
+    function v:getForwardVector() return { x = function() return 0.6 end, z = function() return 0.8 end } end
+    function v:setPhysicsActive(on) self.active = on end
+    function v:setAngles(x, y, z) self.angles = { x, y, z } end
+    function v:getWorldTransform()
+        local car = self
+        local origin = { y = function() return car.oy end, x = function() return 0 end, z = function() return 0 end }
+        function origin:set(_, y) car.pendingY = y end
+        return { getOrigin = function() return origin end }
+    end
+    function v:setWorldTransform() self.oy, self.up, self.poses = self.pendingY, 1, self.poses + 1 end
+    return v
+end
+local function flipped(opts) opts = opts or {}; opts.up, opts.oy = opts.up or -0.9, opts.oy or 1.08; return uprightCar(opts) end
+local function sunk(opts) opts = opts or {}; opts.oy = opts.oy or -32; return uprightCar(opts) end
+local function jackGuy(name, oid, opts)
+    opts = opts or {}
+    local p, inv = mechanic({}, opts.noJack and {} or { fakeItem("Base.Jack") }, nil, opts.x)
+    function p:getUsername() return name end
+    function p:getOnlineID() return oid end
+    function p:getRole() return opts.admin and { hasCapability = function(_, cap) return cap == Capability.ManipulateVehicle end } or nil end
+    if opts.admin then admins[p] = true end
+    playersById[oid] = p
+    return p, inv
+end
+local bob = jackGuy("bob", 7)
+local function step(n) for _ = 1, n or 1 do nowMs = nowMs + 250; runTicks(1) end end
+
+check(debug.getlocal(ISMinidoracatAnyCarUpright.new, 2) == "character" and debug.getlocal(ISMinidoracatAnyCarUpright.new, 3) == "vehicle"
+    and ISMinidoracatAnyCarUpright.Type == "ISMinidoracatAnyCarUpright", "new 的參數名是 character、vehicle；類別名稱與全域名相同")
+
+check(D.uprightNeed(uprightCar({ up = 0.79 })) == "flipped" and D.uprightNeed(uprightCar({ up = 0.8 })) == nil, "翻倒門檻 0.8")
+check(D.uprightNeed(uprightCar({ oy = -0.26 })) == "sunk" and D.uprightNeed(uprightCar({ oy = -0.24 })) == nil
+    and D.uprightNeed(uprightCar({ z = 1, oy = M - 0.26 })) == "sunk", "下沉門檻：比樓層地板低 0.25 公尺（一樓、二樓）")
+check(D.uprightNeed(sunk({ up = -1 })) == "sunk", "又翻又沉回 sunk")
+
+local far, noJack, boss = jackGuy("far", 8, { x = 120 }), jackGuy("nojack", 9, { noJack = true }), jackGuy("boss", 10, { admin = true, noJack = true, x = 120 })
+local gone = flipped()
+gone.removed = true
+local cases = {
+    { "gone", bob, gone }, { "upright", bob, uprightCar() }, { "occupied", bob, flipped({ passengers = 1 }) },
+    { "towing", bob, flipped({ towing = {} }) }, { "busy", bob, flipped({ netId = 3 }) }, { "far", far, flipped() },
+    { "tool", noJack, flipped() }, { "occupied", far, flipped({ passengers = 1 }) }, { "upright", bob, uprightCar({ passengers = 1 }) },
+}
+for _, c in ipairs(cases) do
+    local why = D.uprightBlocked(c[2], c[3])
+    check(why == c[1], "擋下：" .. c[1] .. "（得到 " .. tostring(why) .. "）")
+end
+check(D.uprightBlocked(bob, flipped()) == nil and D.uprightBlocked(bob, sunk()) == nil, "有千斤頂、在旁邊：翻倒與下沉都可以")
+SB.Upright = false
+check(D.uprightBlocked(bob, flipped()) == "disabled" and D.uprightBlocked(boss, flipped()) == nil, "沙盒關掉：一般玩家 disabled，管理員照做")
+SB.Upright = nil
+check(D.uprightBlocked(boss, flipped()) == nil, "管理員不查距離、不要千斤頂")
+check(D.uprightBlocked(boss, flipped({ passengers = 1 })) == "occupied" and D.uprightBlocked(boss, flipped({ towing = {} })) == "towing"
+    and D.uprightBlocked(boss, flipped({ netId = 3 })) == "busy" and D.uprightBlocked(boss, uprightCar()) == "upright", "管理員照查車上有人、拖車、有人在動、不需要")
+check(ISMinidoracatAnyCarUpright:new(bob, flipped()).maxTime == 500 and ISMinidoracatAnyCarUpright:new(boss, flipped()).maxTime == 1, "時長：一般 500、管理員 1")
+
+local function leaseLogs() local n = 0; for _, l in ipairs(logLines) do if l:match("^UPRIGHT ") then n = n + 1 end end; return n end
+for _, c in ipairs(cases) do
+    local n = leaseLogs()
+    local ok = ISMinidoracatAnyCarUpright:new(c[2], c[3]):complete()
+    step(25)
+    check(ok == false and c[3].authCalls == 0 and leaseLogs() == n, "伺服器拒絕 " .. c[1] .. "：不交物理、不記 log")
+end
+local stuck = flipped({ stuck = true })
+local n0 = leaseLogs()
+local stuckOk = ISMinidoracatAnyCarUpright:new(bob, stuck):complete()
+step(25)
+check(stuckOk == false and stuck.authCalls == 1 and leaseLogs() == n0, "物理給不出去：當 busy 拒絕、沒有租約")
+
+-- 租約：伺服器每 250 毫秒看一次
+local function grant(car, who)
+    local ok = ISMinidoracatAnyCarUpright:new(who or bob, car):complete()
+    return ok and car.authCalls == 1 and car.netId == (who or bob):getOnlineID()
+end
+local okCar = flipped()
+local n1 = #logLines
+check(grant(okCar) and #logLines == n1, "放行：交物理一次，還沒記 log")
+okCar.oy, okCar.up = 0.27, 1 -- 客戶端擺好、落地
+step(3)
+check(#logLines == n1 and okCar.netId == 7, "擺好後還沒停穩三輪：不收回")
+step(1)
+check(logLines[#logLines] == "UPRIGHT player=bob vehicle=Base.CarNormal id=48213 at=100,200,0 need=flipped admin=0 up=-0.90>1.00 h=0.44>0.11 moved=0.00 ms=1000 end=ok"
+    and okCar.changed[1] == "server" and okCar.netId == -1, "停穩三輪：收回給伺服器並記 log：" .. tostring(logLines[#logLines]))
+local function ends(label, car, act, polls, expect, changed)
+    check(grant(car), label .. "：放行")
+    act(car)
+    step(polls)
+    local line = logLines[#logLines]
+    check(line:match("end=(%a+)$") == expect and #car.changed == changed, label .. "：end=" .. expect .. "（" .. line .. "）")
+end
+ends("沒人擺", flipped(), function() end, 20, "ttl", 1)
+ends("車被移開", flipped(), function(c) c.x = c.x + 2.1 end, 1, "fence", 1)
+ends("車換了樓層", flipped(), function(c) c.z = 1 end, 1, "fence", 1)
+local seated = flipped()
+ends("有人上車", seated, function(c) c.passengers, c.driver = 1, far end, 1, "occupied", 1)
+check(seated.changed[1] == far, "有人上車：物理交給駕駛")
+ends("玩家離線", flipped(), function() playersById[7] = nil end, 1, "offline", 1)
+playersById[7] = bob
+ends("別人拿走物理", flipped(), function(c) c.netId = 99 end, 1, "auth", 0)
+ends("車不見了", flipped(), function(c) vehiclesById[c.id] = nil end, 1, "gone", 0)
+local admin = flipped()
+check(grant(admin, boss) and admin.netId == 10, "管理員：遠處、沒千斤頂也放行")
+admin.oy, admin.up = 0.27, 1
+step(4)
+check(logLines[#logLines]:match("player=boss .* admin=1 .* end=ok$") ~= nil, "管理員的 log：admin=1")
+
+print("情境十五之二：單人直接擺；多人客戶端拿到物理才擺一次")
+local realServer, realClient = isServer, isClient
+isServer = function() return false end
+local spFlip, spSunk = flipped(), sunk()
+admins[bob] = true -- 單人沒有管理員：checkPermissions 在單人一律回 true，不能拿來判斷
+check(ISMinidoracatAnyCarUpright:new(bob, spFlip):getDuration() == 500, "單人不當管理員")
+admins[bob] = nil
+check(ISMinidoracatAnyCarUpright:new(bob, spFlip):complete() == true and spFlip.authCalls == 0 and spFlip.poses == 1, "單人：不交物理，直接擺")
+check(math.abs(spFlip.angles[2] - math.deg(math.atan2(0.6, 0.8))) < 1e-6 and spFlip.angles[1] == 0 and spFlip.angles[3] == 0, "車頭方向保留、扶正")
+check(math.abs(spFlip.oy - 1.58) < 1e-6, "沒沉：從目前高度再抬 0.5（" .. spFlip.oy .. "）")
+check(logLines[#logLines]:match("need=flipped .* end=sp$") ~= nil, "單人 log：end=sp")
+check(ISMinidoracatAnyCarUpright:new(bob, spSunk):complete() == true and math.abs(spSunk.oy - 1.2) < 1e-6, "沉下去：放到地板＋停放高度＋0.5（" .. spSunk.oy .. "）")
+
+isClient = function() return true end
+local mp = flipped()
+local action = ISMinidoracatAnyCarUpright:new(bob, mp)
+action:perform()
+step(2)
+check(action.performed and mp.poses == 0, "客戶端：物理還沒交過來不擺")
+mp.localSim = true
+step(3)
+check(mp.poses == 1, "物理交過來：擺一次就停")
+local late = flipped()
+ISMinidoracatAnyCarUpright:new(bob, late):perform()
+step(9)
+late.localSim = true
+step(2)
+check(late.poses == 0, "等超過 2 秒：不再擺")
+local fixed = flipped()
+ISMinidoracatAnyCarUpright:new(bob, fixed):perform()
+fixed.up, fixed.localSim = 1, true
+step(1)
+check(fixed.poses == 0, "交過來時別的 MOD 已經放回：不再擺")
+local hooked, realPose = 0, D.uprightPose
+D.uprightPose = function() hooked = hooked + 1 end
+local spied = flipped()
+ISMinidoracatAnyCarUpright:new(bob, spied):perform()
+spied.localSim = true
+step(1)
+D.uprightPose = realPose
+check(hooked == 1, "客戶端經 MinidoracatAnyCar.uprightPose 擺（E2E 換掉它驗收回）")
+
+print("情境十五之三：右鍵選單")
+ISToolTip = { new = function() return { initialise = function() end, setVisible = function() end, setName = function() end } end }
+function getItemName() return "Jack" end
+local menuPlayer
+getSpecificPlayer = function() return menuPlayer end
+require "MinidoracatAnyCar/UprightMenu"
+local function menuFor(player, car)
+    menuPlayer = player
+    local context = { options = {} }
+    function context:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
+    ISVehicleMenu.FillMenuOutsideVehicle(0, context, car, false)
+    return context.options[#context.options]
+end
+local burnt = function(opts) opts = opts or {}; opts.script = "CarNormalBurnt"; return flipped(opts) end -- 殘骸：拆車選單提早 return
+check(menuFor(bob, uprightCar({ script = "CarNormalBurnt" })) == nil, "正常的車：沒有選項")
+local o = menuFor(bob, burnt())
+check(o and o.name == "ContextMenu_MinidoracatAnyCar_Upright" and o.notAvailable == false and o.fn == D.onUpright, "翻倒、有千斤頂：翻正可以選")
+o = menuFor(bob, sunk({ script = "CarNormalBurnt" }))
+check(o and o.name == "ContextMenu_MinidoracatAnyCar_Recover", "沉下去：拉回地面")
+check(menuFor(far, burnt()).notAvailable == false, "太遠：可以選（會走過去）")
+local farNoJack = jackGuy("farnojack", 11, { x = 120, noJack = true })
+check(menuFor(farNoJack, burnt()).notAvailable == true, "太遠又沒千斤頂：不能選")
+o = menuFor(bob, burnt({ passengers = 1 }))
+check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_Occupied") ~= nil, "車上有人：不能選、寫出原因")
+check(menuFor(boss, burnt()).notAvailable == false, "管理員：遠處、沒千斤頂也能選")
+MinidoracatVehicleManagerAPI.canUse = function() return false end
+o = menuFor(bob, burnt())
+check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedDrive") ~= nil, "Vehicle Manager 不給駕駛：不能選")
+MinidoracatVehicleManagerAPI.canUse = nil
+isServer, isClient = realServer, realClient
+
+print("情境十五之四：Vehicle Manager 登記")
+for _, fn in ipairs(gameStart) do fn() end
+local spec, probe = vmSpecs[#vmSpecs], { vehicle = {} }
+check(spec and spec.class == "ISMinidoracatAnyCarUpright" and spec.action == "DRIVE" and spec.stages[1] == "complete" and #spec.stages == 1
+    and spec.vehicleOf(probe) == probe.vehicle, "登記成駕駛權限、只包 complete、車是動作的 vehicle")
+MinidoracatVehicleManagerAPI = nil
+for _, fn in ipairs(gameStart) do fn() end
+check(true, "沒裝 Vehicle Manager：登記時不出錯")
+end)()
+
 print()
 if failures > 0 then
     print(failures .. " 項失敗")

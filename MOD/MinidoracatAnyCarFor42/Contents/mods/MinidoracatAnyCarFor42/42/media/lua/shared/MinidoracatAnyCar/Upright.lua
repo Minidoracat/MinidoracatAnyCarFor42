@@ -1,0 +1,220 @@
+-- 翻正車輛：翻倒的車扶正、沉到地面下的車放回地面。一般玩家要千斤頂，管理員直接做。
+-- 放在 shared：多人時 complete 在伺服器執行，條件由伺服器重新檢查。
+-- 本 MOD 只有這個動作是自己的類別：Vehicle Manager 依動作類別決定要哪種權限，原版能在車外做的動作都不是「駕駛」，
+-- 所以另開類別，再用它的公開介面登記成「駕駛」（檔尾）。
+-- 多人時伺服器不跑車輛物理，伺服器改的姿勢傳不到已經載入這台車的客戶端：伺服器把這台車的物理暫時交給動手的人，
+-- 由他的客戶端擺好，伺服器看到車擺好停穩（或時間到）就收回。
+require "TimedActions/ISBaseTimedAction"
+require "MinidoracatAnyCar/Dismantle"
+
+local D = MinidoracatAnyCar
+
+D.UPRIGHT_TIME = 500 -- 伺服器的時長是 getDuration × 20 毫秒：10 秒
+D.UPRIGHT_JACK = "Base.Jack"
+local LEVEL = 2.44949 -- 一層樓的物理高度（BaseVehicle.getDebugZ）
+local SINK = 0.25 -- 物理原點比樓層地板低幾公尺算沉下去（同 Fixes 的 MDFX_VehicleSinkGuard）
+local UPRIGHT = 0.8 -- BaseVehicle.MINIMUM_DOT_UPRIGHT
+local LIFT = 0.5 -- 擺好時比停放高度多抬幾公尺，讓車自己落回地面
+local WHEEL_RADIUS = 0.5 -- Lua 讀不到輪子半徑，用腳本欄位的預設值（同 MDFX_VehicleSinkGuard）
+local MIN_REST = 0.1
+local WAIT = 2000 -- 客戶端等物理交過來的上限（實測 0.1–0.3 秒）
+local TTL, POLL, STILL, FENCE = 5000, 250, 3, 2 -- 伺服器收回：上限毫秒、每幾毫秒看一次、連幾輪不動算停穩、車移開幾格就收回
+
+-- "sunk"：物理原點比所在樓層地板低 SINK 以上；"flipped"：翻倒；其他回 nil。兩者都是時回 "sunk"
+-- 沉到地面下的車 getZ() 仍是原本的樓層（負的樓層沒有格子，BaseVehicle.java:3404-3410）
+function D.uprightNeed(vehicle)
+    if vehicle:getDebugZ() < math.floor(vehicle:getZ()) - SINK / LEVEL then return "sunk" end
+    if vehicle:getUpVectorDot() < UPRIGHT then return "flipped" end
+    return nil
+end
+
+-- 管理員：和 Vehicle Manager 管理頁同一個權限。伺服器問引擎；客戶端看角色（客戶端的 checkPermissions 一律回 true）；單人沒有管理員
+function D.isAdmin(character)
+    if isServer() then return checkPermissions(character, Capability.ManipulateVehicle) == true end
+    if not isClient() then return false end
+    local role = character:getRole()
+    return role ~= nil and role:hasCapability(Capability.ManipulateVehicle) == true
+end
+
+-- 不能做的原因；可以做回 nil。車的狀態先於距離，玩家從遠處按右鍵時選單也看得到原因
+function D.uprightBlocked(character, vehicle)
+    if vehicle == nil or vehicle:isRemovedFromWorld() then return "gone" end
+    local admin = D.isAdmin(character)
+    if not admin and not D.sandbox("Upright", true) then return "disabled" end
+    if D.uprightNeed(vehicle) == nil then return "upright" end
+    if vehicle:hasPassenger() then return "occupied" end
+    if vehicle:getVehicleTowing() ~= nil or vehicle:getVehicleTowedBy() ~= nil then return "towing" end
+    if (isServer() or isClient()) and vehicle:getNetPlayerId() ~= -1 then return "busy" end -- 有人正在開或正在翻這台車
+    if admin then return nil end
+    if D.far(character, vehicle, D.MAX_DIST) then return "far" end
+    if character:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) == 0 then return "tool" end
+    return nil
+end
+
+-- 停放時物理原點比樓層地板高多少（同 MDFX_VehicleSinkGuard 的 restHeight，照原版生車的算法）
+function D.restHeight(script)
+    local wheelBottom = 0
+    if script:getWheelCount() > 0 then
+        local offset = script:getModelOffset()
+        wheelBottom = (offset and offset:y() or 0) + script:getWheel(0):getOffset():y() - WHEEL_RADIUS
+    end
+    return math.max(-math.min(wheelBottom, script:getCenterOfMassOffset():y() - script:getExtents():y() / 2), MIN_REST)
+end
+
+-- 扶正、保留車頭方向，放到停放高度上方一點讓它落下。只在模擬這台車的那一端呼叫（單人、或拿到物理的客戶端）。
+-- 沉下去的車用絕對高度：setDebugZ 只改樓層內的小數，抬不出地面下（BaseVehicle.java:4161-4167）
+function D.uprightPose(vehicle)
+    if D.uprightNeed(vehicle) == nil then return false end -- 別的 MOD 已經放回來了
+    local f = vehicle:getForwardVector(Vector3f.new())
+    vehicle:setPhysicsActive(true) -- 物理停掉的車傳送不生效
+    vehicle:setAngles(0, math.deg(math.atan2(f:x(), f:z())), 0)
+    local xfrm = vehicle:getWorldTransform(Transform.new())
+    local origin = xfrm:getOrigin()
+    local rest = math.floor(vehicle:getZ()) * LEVEL + D.restHeight(vehicle:getScript())
+    origin:set(origin:x(), math.max(origin:y(), rest) + LIFT, origin:z())
+    vehicle:setWorldTransform(xfrm)
+    return true
+end
+
+-- 多人客戶端：伺服器放行後等物理交過來，擺一次。經 D.uprightPose 呼叫（E2E 會換掉它）
+function D.uprightWait(vehicle)
+    local id, deadline = vehicle:getId(), getTimestampMs() + WAIT
+    local function tick()
+        local v = getVehicleById(id)
+        if v == nil or getTimestampMs() > deadline then
+            Events.OnTick.Remove(tick)
+        elseif v:isLocalPhysicSim() then
+            Events.OnTick.Remove(tick)
+            D.uprightPose(v)
+        end
+    end
+    Events.OnTick.Add(tick)
+end
+
+-- ===== 伺服器：交出去的物理，到收回為止 =====
+local leases, leaseCount, nextPoll = {}, 0, 0
+
+local function uprightLog(lease, ending, ms)
+    writeLog("MinidoracatAnyCar", string.format(
+        "UPRIGHT player=%s vehicle=%s id=%d at=%d,%d,%d need=%s admin=%d up=%.2f>%.2f h=%.2f>%.2f moved=%.2f ms=%d end=%s",
+        lease.who, lease.script, lease.sqlId, math.floor(lease.x), math.floor(lease.y), lease.level, lease.need,
+        lease.admin and 1 or 0, lease.up, lease.lastUp, lease.h, lease.lastH, lease.moved, ms, ending))
+end
+
+local function snapshot(character, vehicle)
+    local x, y, up, h = vehicle:getX(), vehicle:getY(), vehicle:getUpVectorDot(), vehicle:getDebugZ()
+    return { who = D.who(character), username = character:getUsername(), script = tostring(vehicle:getScriptName()),
+        sqlId = vehicle:getSqlId(), x = x, y = y, level = math.floor(vehicle:getZ()), up = up, h = h,
+        lastX = x, lastY = y, lastUp = up, lastH = h, moved = 0, still = 0, need = D.uprightNeed(vehicle), admin = D.isAdmin(character) }
+end
+
+-- 交物理給動手的人；別人已經拿著（伺服器剛判斷完就被拿走）時給不出去，當成 busy
+function D.uprightGrant(character, vehicle)
+    local lease = snapshot(character, vehicle)
+    vehicle:authorizationServerOnSeat(character, true)
+    if vehicle:getNetPlayerId() ~= character:getOnlineID() then return D.refuse("upright", "busy", character) end
+    lease.playerId, lease.t0 = character:getOnlineID(), getTimestampMs()
+    local id = vehicle:getId()
+    if leases[id] == nil then leaseCount = leaseCount + 1 end
+    leases[id] = lease
+    return true
+end
+
+-- 這一輪該不該收回；回結束原因或 nil。vehicle 不是 nil
+local function leaseEnd(lease, vehicle, now)
+    if vehicle:getNetPlayerId() ~= lease.playerId then return "auth" end -- 別人拿走了（例：有人上車發動），不碰
+    if vehicle:hasPassenger() then return "occupied" end
+    local owner = getPlayerByOnlineID(lease.playerId)
+    if owner == nil or owner:getUsername() ~= lease.username then return "offline" end -- onlineID 會給新玩家重用
+    local x, y, h = vehicle:getX(), vehicle:getY(), vehicle:getDebugZ()
+    local still = math.abs(x - lease.lastX) < 0.05 and math.abs(y - lease.lastY) < 0.05 and math.abs(h - lease.lastH) < 0.02
+    lease.lastX, lease.lastY, lease.lastH, lease.lastUp = x, y, h, vehicle:getUpVectorDot()
+    local dx, dy = x - lease.x, y - lease.y
+    lease.moved = math.sqrt(dx * dx + dy * dy)
+    if lease.moved > FENCE or math.floor(vehicle:getZ()) ~= lease.level then return "fence" end
+    lease.still = (still and D.uprightNeed(vehicle) == nil) and lease.still + 1 or 0
+    if lease.still >= STILL then return "ok" end
+    if now - lease.t0 >= TTL then return "ttl" end
+    return nil
+end
+
+function D.uprightTick()
+    if leaseCount == 0 then return end
+    local now = getTimestampMs()
+    if now < nextPoll then return end
+    nextPoll = now + POLL
+    for id, lease in pairs(leases) do
+        local vehicle = getVehicleById(id)
+        local ending = vehicle == nil and "gone" or leaseEnd(lease, vehicle, now)
+        if ending then
+            if ending ~= "gone" and ending ~= "auth" then vehicle:authorizationChanged(vehicle:getDriver()) end -- 沒人＝伺服器、有駕駛＝他
+            leases[id] = nil -- 刪的是 pairs 目前這個鍵
+            leaseCount = leaseCount - 1
+            uprightLog(lease, ending, now - lease.t0)
+        end
+    end
+end
+Events.OnTick.Add(D.uprightTick)
+
+-- ===== 動作 =====
+ISMinidoracatAnyCarUpright = ISBaseTimedAction:derive("ISMinidoracatAnyCarUpright")
+
+function ISMinidoracatAnyCarUpright:isValid()
+    return self.vehicle ~= nil and not self.vehicle:isRemovedFromWorld() and not self.vehicle:hasPassenger()
+end
+
+function ISMinidoracatAnyCarUpright:waitToStart()
+    self.character:faceThisObject(self.vehicle)
+    return self.character:shouldBeTurning()
+end
+
+function ISMinidoracatAnyCarUpright:update()
+    self.character:faceThisObject(self.vehicle)
+    self.character:setMetabolicTarget(Metabolics.MediumWork)
+end
+
+function ISMinidoracatAnyCarUpright:start()
+    self:setActionAnim("VehicleWorkOnTire")
+end
+
+function ISMinidoracatAnyCarUpright:perform()
+    if isClient() then D.uprightWait(self.vehicle) end -- 多人：伺服器 complete 放行後才會走到這裡
+    ISBaseTimedAction.perform(self)
+end
+
+function ISMinidoracatAnyCarUpright:complete()
+    local character, vehicle = self.character, self.vehicle
+    if not character then return false end
+    local why = D.uprightBlocked(character, vehicle)
+    if why then return D.refuse("upright", why, character) end
+    if isServer() then return D.uprightGrant(character, vehicle) end
+    local lease = snapshot(character, vehicle) -- 單人：直接擺
+    D.uprightPose(vehicle)
+    lease.lastUp, lease.lastH = vehicle:getUpVectorDot(), vehicle:getDebugZ()
+    uprightLog(lease, "sp", 0)
+    return true
+end
+
+-- 時長由各端自己算：管理員與即時動作 1，其他 D.UPRIGHT_TIME
+function ISMinidoracatAnyCarUpright:getDuration()
+    if self.character:isTimedActionInstant() or D.isAdmin(self.character) then return 1 end
+    return D.UPRIGHT_TIME
+end
+
+-- 參數名要和動作表的欄位同名：多人照參數名送值，伺服器用它們重建動作（NetTimedAction.java:36-56）
+function ISMinidoracatAnyCarUpright:new(character, vehicle)
+    local o = ISBaseTimedAction.new(self, character)
+    o.vehicle = vehicle
+    o.maxTime = o:getDuration()
+    return o
+end
+
+-- Vehicle Manager 依類別名稱保護動作：兩端登記同一份（它在伺服器 OnServerStarted、其他情況 OnGameStart 安裝防護）
+local function registerVM()
+    local api = MinidoracatVehicleManagerAPI
+    if not (api and api.registerActionAdapter) then return end
+    api.registerActionAdapter({ class = "ISMinidoracatAnyCarUpright", action = "DRIVE", stages = { "complete" },
+        vehicleOf = function(action) return action.vehicle end })
+end
+if Events.OnServerStarted then Events.OnServerStarted.Add(registerVM) end
+Events.OnGameStart.Add(registerVM)

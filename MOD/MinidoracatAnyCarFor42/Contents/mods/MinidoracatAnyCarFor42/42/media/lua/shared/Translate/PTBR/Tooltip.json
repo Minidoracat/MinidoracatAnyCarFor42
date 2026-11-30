@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Peças quebradas também servem. Mais habilidade, mais itens.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Repara um pneu danificado. Uma lata, um reparo.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Desligue o motor primeiro",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Precisa da chave deste veículo"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Precisa da chave deste veículo",
+    "Tooltip_MinidoracatAnyCar_Upright": "Coloca o veículo de volta sobre as rodas, no chão. O macaco não é gasto.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Desengate o reboque primeiro",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Este veículo está se movendo. Tente de novo daqui a pouco.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Você não tem permissão para dirigir este veículo"
 }

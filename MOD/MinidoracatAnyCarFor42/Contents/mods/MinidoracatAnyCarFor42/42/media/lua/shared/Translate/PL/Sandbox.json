@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Dorabianie kluczyka: wymagany poziom Naprawy pojazdów",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Poziom Naprawy pojazdów potrzebny, aby dorobić kluczyk do pojazdu odpalonego na krótko.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Pompowanie opon: mnożnik czasu",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Mnoży czas pompowania opony Pompką do kół. 1.0 = jak w oryginale, 0.5 = dwa razy szybciej."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Mnoży czas pompowania opony Pompką do kół. 1.0 = jak w oryginale, 0.5 = dwa razy szybciej.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Stawianie pojazdów na koła",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Gracze mogą użyć podnośnika, aby postawić przewrócony pojazd z powrotem na koła albo wyciągnąć pojazd, który zapadł się pod ziemię. Administratorzy mogą to robić zawsze."
 }

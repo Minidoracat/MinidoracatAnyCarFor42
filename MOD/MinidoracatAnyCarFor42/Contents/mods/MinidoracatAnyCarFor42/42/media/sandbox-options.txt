@@ -131,3 +131,11 @@ option MinidoracatAnyCar.InflateTimeMult
     page = MinidoracatAnyCar,
     translation = MinidoracatAnyCar_InflateTimeMult,
 }
+
+option MinidoracatAnyCar.Upright
+{
+    type = boolean,
+    default = true,
+    page = MinidoracatAnyCar,
+    translation = MinidoracatAnyCar_Upright,
+}

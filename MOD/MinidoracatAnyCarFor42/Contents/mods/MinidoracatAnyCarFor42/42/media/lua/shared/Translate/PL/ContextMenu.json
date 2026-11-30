@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "Przykręć nową blachę śrubami",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "Wymień okablowanie",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Dorób kluczyk",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Usuń połączenie na krótko"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Usuń połączenie na krótko",
+    "ContextMenu_MinidoracatAnyCar_Upright": "Postaw pojazd na koła",
+    "ContextMenu_MinidoracatAnyCar_Recover": "Wyciągnij pojazd z ziemi"
 }

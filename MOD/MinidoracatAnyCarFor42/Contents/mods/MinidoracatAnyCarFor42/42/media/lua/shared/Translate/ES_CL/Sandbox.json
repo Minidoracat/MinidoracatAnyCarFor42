@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Hacer una llave: nivel de Mecánica requerido",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Nivel de Mecánica necesario para hacer una llave para un vehículo puenteado.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Inflado de neumáticos: multiplicador de tiempo",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica el tiempo para inflar un neumático con el inflador de neumáticos (Tire Pump). 1.0 = original, 0.5 = el doble de rápido."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica el tiempo para inflar un neumático con el inflador de neumáticos (Tire Pump). 1.0 = original, 0.5 = el doble de rápido.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Enderezar vehículos",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permite a los jugadores usar una gata para enderezar un vehículo volcado o sacar del suelo un vehículo que se hundió. Los administradores siempre pueden hacerlo."
 }

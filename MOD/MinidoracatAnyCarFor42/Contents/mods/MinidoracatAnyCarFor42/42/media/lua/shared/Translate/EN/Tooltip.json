@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Broken parts work too. Higher skills find more.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Repairs a damaged tire. One can, one repair.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Turn the engine off first",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Needs this vehicle's key"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Needs this vehicle's key",
+    "Tooltip_MinidoracatAnyCar_Upright": "Sets the vehicle back on its wheels, on the ground. The jack is not used up.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Detach the trailer first",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "This vehicle is being moved. Try again in a moment.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "You are not allowed to drive this vehicle"
 }

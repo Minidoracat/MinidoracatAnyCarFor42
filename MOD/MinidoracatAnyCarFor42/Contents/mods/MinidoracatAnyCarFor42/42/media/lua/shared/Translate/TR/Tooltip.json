@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Bozuk parçalar da olur. Beceri arttıkça daha çok malzeme.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Hasarlı bir lastiği onarır. Bir kutu, bir onarım.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Önce motoru kapat",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Bu aracın anahtarı gerekli"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Bu aracın anahtarı gerekli",
+    "Tooltip_MinidoracatAnyCar_Upright": "Aracı yeniden tekerleklerinin üzerine, zemine koyar. Kriko harcanmaz.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Önce römorku ayır",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Bu araç şu anda hareket ediyor. Biraz sonra tekrar dene.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Bu aracı sürme iznin yok"
 }

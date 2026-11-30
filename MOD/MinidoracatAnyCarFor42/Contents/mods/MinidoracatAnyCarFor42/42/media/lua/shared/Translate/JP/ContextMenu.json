@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "新しい金属板をボルト留めする",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "配線をやり直す",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "鍵を作る",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "直結を外す"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "直結を外す",
+    "ContextMenu_MinidoracatAnyCar_Upright": "車両を起こす",
+    "ContextMenu_MinidoracatAnyCar_Recover": "車両を地面に引き上げる"
 }

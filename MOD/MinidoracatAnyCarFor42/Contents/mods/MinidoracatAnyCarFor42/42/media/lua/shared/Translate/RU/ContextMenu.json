@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "Прикрутить новый металл болтами",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "Заменить проводку",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Сделать ключ",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Убрать перемычку зажигания"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Убрать перемычку зажигания",
+    "ContextMenu_MinidoracatAnyCar_Upright": "Поставить автомобиль на колёса",
+    "ContextMenu_MinidoracatAnyCar_Recover": "Вытащить автомобиль из-под земли"
 }

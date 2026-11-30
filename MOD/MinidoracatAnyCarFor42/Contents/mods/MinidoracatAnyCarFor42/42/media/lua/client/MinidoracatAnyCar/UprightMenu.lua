@@ -1,0 +1,107 @@
+-- 「翻正車輛」「把車拉回地面」的入口：右鍵點到車、右鍵任何地方（沉下去的車看不到、點不到）、車外輪盤。
+-- 條件不足時照原版的做法：選項不能選、說明列出缺什麼；伺服器在 complete 重新檢查。
+require "Vehicles/ISUI/ISVehicleMenu"
+require "MinidoracatAnyCar/Menu" -- 先載入拆車選單，這裡包在它外面：殘骸提早 return 時也擋不到翻正
+require "MinidoracatAnyCar/Upright"
+
+local D = MinidoracatAnyCar
+
+local TEXT = { sunk = "ContextMenu_MinidoracatAnyCar_Recover", flipped = "ContextMenu_MinidoracatAnyCar_Upright" }
+local REASON = { occupied = "Tooltip_MinidoracatAnyCar_Occupied", towing = "Tooltip_MinidoracatAnyCar_Towing",
+    busy = "Tooltip_MinidoracatAnyCar_UprightBusy" }
+local ICON = "Item_CarJack"
+
+function D.onUpright(playerObj, vehicle)
+    if vehicle:isRemovedFromWorld() then return end
+    -- 管理員不必走過去（伺服器不查管理員的距離）
+    if D.isAdmin(playerObj) or luautils.walkAdj(playerObj, vehicle:getSquare()) then
+        ISTimedActionQueue.add(ISMinidoracatAnyCarUpright:new(playerObj, vehicle))
+    end
+end
+
+-- Vehicle Manager 綁定的車要「駕駛」權限；沒裝就不擋。query：只問，不記拒絕
+local function vmAllows(playerObj, vehicle)
+    local api = MinidoracatVehicleManagerAPI
+    if not (api and api.canUse) then return true end
+    return api.canUse(playerObj, vehicle, "DRIVE", { query = true }) == true
+end
+
+-- 回傳：要不要列、能不能用、條件（每列 { 滿足嗎, 文字 }）。距離不擋：選了會走過去
+local function state(playerObj, vehicle)
+    local why = D.uprightBlocked(playerObj, vehicle)
+    if why == "gone" or why == "disabled" or why == "upright" then return false end
+    local rows = {}
+    if not D.isAdmin(playerObj) then
+        local has = playerObj:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) > 0
+        rows[#rows + 1] = { has, getItemName(D.UPRIGHT_JACK) .. (has and " 1/1" or " 0/1") }
+    end
+    if REASON[why] then rows[#rows + 1] = { false, getText(REASON[why]) } end
+    if not vmAllows(playerObj, vehicle) then rows[#rows + 1] = { false, getText("Tooltip_MinidoracatAnyCar_NeedDrive") } end
+    local ok = true
+    for _, row in ipairs(rows) do ok = ok and row[1] end
+    return true, ok, rows
+end
+
+local function addOption(context, playerObj, vehicle)
+    local show, ok, rows = state(playerObj, vehicle)
+    if not show then return end
+    local name = getText(TEXT[D.uprightNeed(vehicle)])
+    local option = context:addOption(name, playerObj, D.onUpright, vehicle)
+    local tip = ISToolTip:new()
+    tip:initialise()
+    tip:setVisible(false)
+    tip:setName(name)
+    local description = getText("Tooltip_MinidoracatAnyCar_Upright") .. " <LINE> "
+    for _, row in ipairs(rows) do
+        description = description .. " <LINE> <RGB:1," .. (row[1] and "1,1" or "0,0") .. "> " .. row[2]
+    end
+    tip.description = description
+    option.toolTip = tip
+    option.notAvailable = not ok
+end
+
+local vanillaFill = ISVehicleMenu.FillMenuOutsideVehicle
+function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
+    local result = vanillaFill(player, context, vehicle, test)
+    if not test then addOption(context, getSpecificPlayer(player), vehicle) end
+    return result
+end
+
+-- 右鍵任何地方：沉下去的車畫在地面下，滑鼠點不到，列出附近第一台
+local function onFillWorld(player, context, _, test)
+    if test then return end
+    local playerObj = getSpecificPlayer(player)
+    if playerObj:getVehicle() or context:getOptionFromName(getText(TEXT.sunk)) then return end
+    local vehicles = getCell():getVehicles()
+    for i = 0, vehicles:size() - 1 do
+        local vehicle = vehicles:get(i)
+        if D.uprightNeed(vehicle) == "sunk" and not D.far(playerObj, vehicle, D.MAX_DIST) then
+            addOption(context, playerObj, vehicle)
+            return
+        end
+    end
+end
+Events.OnFillWorldObjectContextMenu.Add(onFillWorld)
+
+-- 車外輪盤（V 鍵）：原版開著時這次是關掉、在車上時不是車外輪盤（ISVehicleMenu.lua:279-293），都不加
+local vanillaOutside = ISVehicleMenu.showRadialMenuOutside
+function ISVehicleMenu.showRadialMenuOutside(playerObj)
+    local menu = getPlayerRadialMenu(playerObj:getPlayerNum())
+    local closing = playerObj:getVehicle() ~= nil or menu:isReallyVisible()
+    vanillaOutside(playerObj)
+    if closing then return end
+    local vehicle = ISVehicleMenu.getVehicleToInteractWith(playerObj)
+    if not vehicle then return end
+    local show, ok, rows = state(playerObj, vehicle)
+    if not show then return end
+    local text = getText(TEXT[D.uprightNeed(vehicle)])
+    if ok then
+        menu:addSlice(text, getTexture(ICON), D.onUpright, playerObj, vehicle)
+        return
+    end
+    -- 輪盤只認 \n；不能用時沒有灰色狀態（RadialMenu.java:222-240），command 給 nil
+    for _, row in ipairs(rows) do
+        if not row[1] then text = text .. "\n" .. row[2] end
+    end
+    menu:addSlice(text, getTexture(ICON), nil, playerObj, vehicle)
+end

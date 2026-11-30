@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "Neues Blech mit Bolzen befestigen",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "Neu verkabeln",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Schlüssel anfertigen",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Kurzschluss entfernen"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Kurzschluss entfernen",
+    "ContextMenu_MinidoracatAnyCar_Upright": "Fahrzeug aufrichten",
+    "ContextMenu_MinidoracatAnyCar_Recover": "Fahrzeug aus dem Boden ziehen"
 }

@@ -14,5 +14,7 @@
     "ContextMenu_MinidoracatAnyCar_Fix_Bolts": "Yeni Metali Cıvatala",
     "ContextMenu_MinidoracatAnyCar_Fix_Wiring": "Kabloları Yeniden Bağla",
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Anahtar Yap",
-    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Düz Kontağı Sök"
+    "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Düz Kontağı Sök",
+    "ContextMenu_MinidoracatAnyCar_Upright": "Aracı Düzelt",
+    "ContextMenu_MinidoracatAnyCar_Recover": "Aracı Yerden Çıkar"
 }

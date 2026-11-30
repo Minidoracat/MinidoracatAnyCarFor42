@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Schlüssel anfertigen: benötigte Kfz-Mechanik-Stufe",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Kfz-Mechanik-Stufe, die nötig ist, um für ein kurzgeschlossenes Fahrzeug einen Schlüssel anzufertigen.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Reifen aufpumpen: Zeit-Multiplikator",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multipliziert die Dauer, einen Reifen mit der Luftpumpe aufzupumpen. 1.0 = Originalspiel, 0.5 = doppelt so schnell."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multipliziert die Dauer, einen Reifen mit der Luftpumpe aufzupumpen. 1.0 = Originalspiel, 0.5 = doppelt so schnell.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Fahrzeuge aufrichten",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Spieler können mit einem Wagenheber ein umgekipptes Fahrzeug wieder auf die Räder stellen oder ein im Boden versunkenes Fahrzeug herausziehen. Admins können das immer."
 }

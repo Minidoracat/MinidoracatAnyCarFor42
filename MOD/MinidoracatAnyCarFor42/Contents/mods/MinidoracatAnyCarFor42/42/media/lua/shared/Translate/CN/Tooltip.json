@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "坏掉的零件也可以拆。技能越高，拆出的材料越多。",
     "Tooltip_MinidoracatAnyCar_TireSealant": "修补受损的轮胎。一罐补一次。",
     "Tooltip_MinidoracatAnyCar_EngineOff": "先熄火",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "需要这辆车的钥匙"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "需要这辆车的钥匙",
+    "Tooltip_MinidoracatAnyCar_Upright": "把车扶正、放回地面。千斤顶不会消耗。",
+    "Tooltip_MinidoracatAnyCar_Towing": "先解开拖车",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "这辆车正在移动，稍后再试",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "你没有这辆车的驾驶权限"
 }

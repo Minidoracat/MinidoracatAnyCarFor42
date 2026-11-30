@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "配钥匙：技工等级门槛",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "为已短接的车配钥匙需要的技工等级。",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "轮胎充气：时间倍率",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "用轮胎泵给轮胎充气所需时间的倍率。1.0 = 原版，0.5 = 快一倍。"
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "用轮胎泵给轮胎充气所需时间的倍率。1.0 = 原版，0.5 = 快一倍。",
+    "Sandbox_MinidoracatAnyCar_Upright": "翻正车辆",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "玩家可以用千斤顶把翻倒的车翻正，或把沉到地面下的车拉回地面。管理员不受这个选项限制。"
 }

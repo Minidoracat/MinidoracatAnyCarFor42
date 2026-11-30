@@ -12,5 +12,9 @@
     "Tooltip_MinidoracatAnyCar_Salvage": "Годятся и сломанные детали. Выше навык - больше.",
     "Tooltip_MinidoracatAnyCar_TireSealant": "Чинит повреждённую шину. Один баллон - один ремонт.",
     "Tooltip_MinidoracatAnyCar_EngineOff": "Сначала заглушите двигатель",
-    "Tooltip_MinidoracatAnyCar_NeedKey": "Нужен ключ от этой машины"
+    "Tooltip_MinidoracatAnyCar_NeedKey": "Нужен ключ от этой машины",
+    "Tooltip_MinidoracatAnyCar_Upright": "Ставит автомобиль обратно на колёса, на землю. Домкрат не расходуется.",
+    "Tooltip_MinidoracatAnyCar_Towing": "Сначала отцепите прицеп",
+    "Tooltip_MinidoracatAnyCar_UprightBusy": "Этот автомобиль сейчас движется. Попробуйте ещё раз чуть позже.",
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "У вас нет права водить этот автомобиль"
 }

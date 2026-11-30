@@ -27,5 +27,7 @@
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "Anahtar Yap: Gereken Tamircilik Seviyesi",
     "Sandbox_MinidoracatAnyCar_KeysMechanics_tooltip": "Düz kontak yapılmış bir araca anahtar yapmak için gereken Tamircilik seviyesi.",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Lastik Şişirme: Süre Çarpanı",
-    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Hava Pompası ile lastik şişirme süresini çarpar. 1.0 = orijinal, 0.5 = iki kat hızlı."
+    "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Hava Pompası ile lastik şişirme süresini çarpar. 1.0 = orijinal, 0.5 = iki kat hızlı.",
+    "Sandbox_MinidoracatAnyCar_Upright": "Araçları Düzeltme",
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Oyuncuların kriko ile devrilmiş bir aracı yeniden tekerleklerinin üzerine koymasını veya zemine gömülmüş bir aracı yukarı çekmesini sağlar. Yöneticiler bunu her zaman yapabilir."
 }
