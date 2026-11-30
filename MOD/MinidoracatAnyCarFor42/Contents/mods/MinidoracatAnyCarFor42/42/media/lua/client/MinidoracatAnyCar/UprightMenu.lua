@@ -72,9 +72,9 @@ local function onFillWorld(player, context, _, test)
     if test then return end
     local playerObj = getSpecificPlayer(player)
     if playerObj:getVehicle() or context:getOptionFromName(getText(TEXT.sunk)) then return end
-    local vehicles = getCell():getVehicles()
-    for i = 0, vehicles:size() - 1 do
-        local vehicle = vehicles:get(i)
+    local it = getCell():getVehicles():iterator() -- HashSet，沒有 get(i)（IsoCell.java:2732）
+    while it:hasNext() do
+        local vehicle = it:next()
         if D.uprightNeed(vehicle) == "sunk" and not D.far(playerObj, vehicle, D.MAX_DIST) then
             addOption(context, playerObj, vehicle)
             return

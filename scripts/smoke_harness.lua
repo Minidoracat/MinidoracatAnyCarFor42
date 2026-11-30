@@ -1644,7 +1644,10 @@ ISToolTip = { new = function() return { initialise = function() end, setVisible 
 function getItemName() return "Jack" end
 local menuPlayer
 getSpecificPlayer = function() return menuPlayer end
+local fillWorld
+Events = setmetatable({ OnFillWorldObjectContextMenu = { Add = function(fn) fillWorld = fn end } }, { __index = realEvents })
 require "MinidoracatAnyCar/UprightMenu"
+Events = realEvents
 local function menuFor(player, car)
     menuPlayer = player
     local context = { options = {} }
@@ -1668,6 +1671,34 @@ MinidoracatVehicleManagerAPI.canUse = function() return false end
 o = menuFor(bob, burnt())
 check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedDrive") ~= nil, "Vehicle Manager 不給駕駛：不能選")
 MinidoracatVehicleManagerAPI.canUse = nil
+-- 右鍵任何地方：cell 的車是 HashSet，只有 size 與 iterator（IsoCell.java:2732；用 get(i) 會在實機丟錯）
+local cellCars = {}
+getCell = function()
+    return { getVehicles = function()
+        return { size = function() return #cellCars end, iterator = function()
+            local i = 0
+            return { hasNext = function() return i < #cellCars end, next = function() i = i + 1; return cellCars[i] end }
+        end }
+    end }
+end
+local function worldMenu(player)
+    menuPlayer = player
+    local context = { options = {} }
+    function context:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
+    function context:getOptionFromName(name) for _, opt in ipairs(self.options) do if opt.name == name then return opt end end end
+    fillWorld(0, context, {}, false)
+    return context.options
+end
+function bob:getVehicle() return self.seat end
+local sunkNear = sunk()
+cellCars = { flipped(), sunkNear }
+local opts = worldMenu(bob)
+check(#opts == 1 and opts[1].name == "ContextMenu_MinidoracatAnyCar_Recover" and opts[1].arg == sunkNear, "右鍵任何地方：列出附近沉下去的車，翻倒的不列")
+function far:getVehicle() return nil end
+check(#worldMenu(far) == 0, "右鍵任何地方：太遠的沉車不列")
+bob.seat = uprightCar()
+check(#worldMenu(bob) == 0, "右鍵任何地方：坐在車上不列")
+bob.seat = nil
 isServer, isClient = realServer, realClient
 
 print("情境十五之四：Vehicle Manager 登記")
