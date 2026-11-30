@@ -21,11 +21,25 @@ local WAIT = 2000 -- 客戶端等物理交過來的上限（實測 0.1–0.3 秒
 local TTL, POLL, STILL, FENCE = 5000, 250, 3, 2 -- 伺服器收回：上限毫秒、每幾毫秒看一次、連幾輪不動算停穩、車移開幾格就收回
 
 -- "sunk"：物理原點比所在樓層地板低 SINK 以上；"flipped"：翻倒；其他回 nil。兩者都是時回 "sunk"
--- 沉到地面下的車 getZ() 仍是原本的樓層（負的樓層沒有格子，BaseVehicle.java:3404-3410）
+-- 引擎每 tick 用 floor(原點高度 / 一層 + 0.05) 重算樓層，那格或下一格有地板才採用、否則是 0（BaseVehicle.java:3401-3410）：
+-- 地面的車沉下去還是 0 層；樓上的車原點比地板低約 0.12 公尺就算成下一層，所以只有地面判得到下沉
 function D.uprightNeed(vehicle)
     if vehicle:getDebugZ() < math.floor(vehicle:getZ()) - SINK / LEVEL then return "sunk" end
     if vehicle:getUpVectorDot() < UPRIGHT then return "flipped" end
     return nil
+end
+
+-- 車停在哪一層。車頂朝下的高車原點離地超過約 2.33 公尺、上一層又有格子時，引擎會把它算成上一層；翻倒的車改用原點高度取整
+function D.uprightLevel(vehicle)
+    local level = math.floor(vehicle:getZ())
+    if D.uprightNeed(vehicle) == "sunk" then return level end
+    return math.min(level, math.floor(vehicle:getDebugZ()))
+end
+
+-- 玩家離車中心超過 D.MAX_DIST 格，或不在車那一層
+function D.uprightFar(character, vehicle)
+    local dx, dy = character:getX() - vehicle:getX(), character:getY() - vehicle:getY()
+    return dx * dx + dy * dy > D.MAX_DIST * D.MAX_DIST or math.abs(character:getZ() - D.uprightLevel(vehicle)) >= 1
 end
 
 -- 管理員：和 Vehicle Manager 管理頁同一個權限。伺服器問引擎；客戶端看角色（客戶端的 checkPermissions 一律回 true）；單人沒有管理員
@@ -46,7 +60,7 @@ function D.uprightBlocked(character, vehicle)
     if vehicle:getVehicleTowing() ~= nil or vehicle:getVehicleTowedBy() ~= nil then return "towing" end
     if (isServer() or isClient()) and vehicle:getNetPlayerId() ~= -1 then return "busy" end -- 有人正在開或正在翻這台車
     if admin then return nil end
-    if D.far(character, vehicle, D.MAX_DIST) then return "far" end
+    if D.uprightFar(character, vehicle) then return "far" end
     if character:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) == 0 then return "tool" end
     return nil
 end
@@ -61,17 +75,19 @@ function D.restHeight(script)
     return math.max(-math.min(wheelBottom, script:getCenterOfMassOffset():y() - script:getExtents():y() / 2), MIN_REST)
 end
 
--- 扶正、保留車頭方向，放到停放高度上方一點讓它落下。只在模擬這台車的那一端呼叫（單人、或拿到物理的客戶端）。
--- 沉下去的車用絕對高度：setDebugZ 只改樓層內的小數，抬不出地面下（BaseVehicle.java:4161-4167）
+-- 扶正、保留車頭方向，抬高一點讓它自己落下（引擎的撞擊傷害不看垂直速度，BaseVehicle.java:3456-3458）。
+-- 只在模擬這台車的那一端呼叫（單人、或拿到物理的客戶端）。翻倒的車在地面上，原地抬高；
+-- 沉下去的車用絕對高度放回地板上：setDebugZ 只改樓層內的小數，抬不出地面下（BaseVehicle.java:4161-4167）
 function D.uprightPose(vehicle)
-    if D.uprightNeed(vehicle) == nil then return false end -- 別的 MOD 已經放回來了
+    local need = D.uprightNeed(vehicle)
+    if need == nil then return false end -- 別的 MOD 已經放回來了
     local f = vehicle:getForwardVector(Vector3f.new())
-    vehicle:setPhysicsActive(true) -- 物理停掉的車傳送不生效
     vehicle:setAngles(0, math.deg(math.atan2(f:x(), f:z())), 0)
     local xfrm = vehicle:getWorldTransform(Transform.new())
     local origin = xfrm:getOrigin()
-    local rest = math.floor(vehicle:getZ()) * LEVEL + D.restHeight(vehicle:getScript())
-    origin:set(origin:x(), math.max(origin:y(), rest) + LIFT, origin:z())
+    local y = origin:y()
+    if need == "sunk" then y = math.max(y, math.floor(vehicle:getZ()) * LEVEL + D.restHeight(vehicle:getScript())) end
+    origin:set(origin:x(), y + LIFT, origin:z())
     vehicle:setWorldTransform(xfrm)
     return true
 end
@@ -104,7 +120,7 @@ end
 local function snapshot(character, vehicle)
     local x, y, up, h = vehicle:getX(), vehicle:getY(), vehicle:getUpVectorDot(), vehicle:getDebugZ()
     return { who = D.who(character), username = character:getUsername(), script = tostring(vehicle:getScriptName()),
-        sqlId = vehicle:getSqlId(), x = x, y = y, level = math.floor(vehicle:getZ()), up = up, h = h,
+        sqlId = vehicle:getSqlId(), x = x, y = y, level = D.uprightLevel(vehicle), up = up, h = h,
         lastX = x, lastY = y, lastUp = up, lastH = h, moved = 0, still = 0, need = D.uprightNeed(vehicle), admin = D.isAdmin(character) }
 end
 
@@ -131,7 +147,8 @@ local function leaseEnd(lease, vehicle, now)
     lease.lastX, lease.lastY, lease.lastH, lease.lastUp = x, y, h, vehicle:getUpVectorDot()
     local dx, dy = x - lease.x, y - lease.y
     lease.moved = math.sqrt(dx * dx + dy * dy)
-    if lease.moved > FENCE or math.floor(vehicle:getZ()) ~= lease.level then return "fence" end
+    -- 被搬走：水平超過 FENCE 格，或抬到比原本（或所在樓層）高一層以上。往下掉是正常的（高車落回地面）
+    if lease.moved > FENCE or h > math.max(lease.h, lease.level) + 1 then return "fence" end
     lease.still = (still and D.uprightNeed(vehicle) == nil) and lease.still + 1 or 0
     if lease.still >= STILL then return "ok" end
     if now - lease.t0 >= TTL then return "ttl" end
@@ -145,7 +162,11 @@ function D.uprightTick()
     nextPoll = now + POLL
     for id, lease in pairs(leases) do
         local vehicle = getVehicleById(id)
-        local ending = vehicle == nil and "gone" or leaseEnd(lease, vehicle, now)
+        local ending = "gone"
+        if vehicle ~= nil then
+            local ok, why = pcall(leaseEnd, lease, vehicle, now)
+            if ok then ending = why else ending = "error" end -- 判斷出錯也要收回，不然這台車一直留在玩家手上
+        end
         if ending then
             if ending ~= "gone" and ending ~= "auth" then vehicle:authorizationChanged(vehicle:getDriver()) end -- 沒人＝伺服器、有駕駛＝他
             leases[id] = nil -- 刪的是 pairs 目前這個鍵

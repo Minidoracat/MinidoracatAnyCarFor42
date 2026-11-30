@@ -1484,7 +1484,7 @@ local function uprightCar(opts)
     function v:getNetPlayerId() return self.netId end
     function v:isLocalPhysicSim() return self.localSim == true end
     function v:getVehicleTowing() return opts.towing end
-    function v:getVehicleTowedBy() return nil end
+    function v:getVehicleTowedBy() return opts.towedBy end
     function v:getDriver() return self.driver end
     function v:authorizationServerOnSeat(p, enter)
         self.authCalls = self.authCalls + 1
@@ -1492,7 +1492,6 @@ local function uprightCar(opts)
     end
     function v:authorizationChanged(chr) self.changed[#self.changed + 1] = chr or "server"; self.netId = chr and chr:getOnlineID() or -1 end
     function v:getForwardVector() return { x = function() return 0.6 end, z = function() return 0.8 end } end
-    function v:setPhysicsActive(on) self.active = on end
     function v:setAngles(x, y, z) self.angles = { x, y, z } end
     function v:getWorldTransform()
         local car = self
@@ -1522,8 +1521,10 @@ check(debug.getlocal(ISMinidoracatAnyCarUpright.new, 2) == "character" and debug
     and ISMinidoracatAnyCarUpright.Type == "ISMinidoracatAnyCarUpright", "new 的參數名是 character、vehicle；類別名稱與全域名相同")
 
 check(D.uprightNeed(uprightCar({ up = 0.79 })) == "flipped" and D.uprightNeed(uprightCar({ up = 0.8 })) == nil, "翻倒門檻 0.8")
-check(D.uprightNeed(uprightCar({ oy = -0.26 })) == "sunk" and D.uprightNeed(uprightCar({ oy = -0.24 })) == nil
-    and D.uprightNeed(uprightCar({ z = 1, oy = M - 0.26 })) == "sunk", "下沉門檻：比樓層地板低 0.25 公尺（一樓、二樓）")
+check(D.uprightNeed(uprightCar({ oy = -0.26 })) == "sunk" and D.uprightNeed(uprightCar({ oy = -0.24 })) == nil, "下沉門檻：比地面低 0.25 公尺")
+-- 車頂朝下的高車原點 2.4 公尺：引擎在上一層有格子時算成 1 層（BaseVehicle.java:3404-3410）
+local tall = flipped({ z = 1, oy = 2.4 })
+check(D.uprightNeed(tall) == "flipped" and D.uprightLevel(tall) == 0 and D.uprightLevel(sunk()) == 0, "高車被算成上一層：翻倒、用原點高度取整回 0 層")
 check(D.uprightNeed(sunk({ up = -1 })) == "sunk", "又翻又沉回 sunk")
 
 local far, noJack, boss = jackGuy("far", 8, { x = 120 }), jackGuy("nojack", 9, { noJack = true }), jackGuy("boss", 10, { admin = true, noJack = true, x = 120 })
@@ -1531,14 +1532,15 @@ local gone = flipped()
 gone.removed = true
 local cases = {
     { "gone", bob, gone }, { "upright", bob, uprightCar() }, { "occupied", bob, flipped({ passengers = 1 }) },
-    { "towing", bob, flipped({ towing = {} }) }, { "busy", bob, flipped({ netId = 3 }) }, { "far", far, flipped() },
+    { "towing", bob, flipped({ towing = {} }) }, { "towing", bob, flipped({ towedBy = {} }) }, { "busy", bob, flipped({ netId = 3 }) }, { "far", far, flipped() },
     { "tool", noJack, flipped() }, { "occupied", far, flipped({ passengers = 1 }) }, { "upright", bob, uprightCar({ passengers = 1 }) },
 }
 for _, c in ipairs(cases) do
     local why = D.uprightBlocked(c[2], c[3])
     check(why == c[1], "擋下：" .. c[1] .. "（得到 " .. tostring(why) .. "）")
 end
-check(D.uprightBlocked(bob, flipped()) == nil and D.uprightBlocked(bob, sunk()) == nil, "有千斤頂、在旁邊：翻倒與下沉都可以")
+check(D.uprightBlocked(bob, flipped()) == nil and D.uprightBlocked(bob, sunk()) == nil and D.uprightBlocked(bob, flipped({ z = 1, oy = 2.4 })) == nil,
+    "有千斤頂、在旁邊：翻倒、下沉、被算成上一層的高車都可以")
 SB.Upright = false
 check(D.uprightBlocked(bob, flipped()) == "disabled" and D.uprightBlocked(boss, flipped()) == nil, "沙盒關掉：一般玩家 disabled，管理員照做")
 SB.Upright = nil
@@ -1583,7 +1585,15 @@ local function ends(label, car, act, polls, expect, changed)
 end
 ends("沒人擺", flipped(), function() end, 20, "ttl", 1)
 ends("車被移開", flipped(), function(c) c.x = c.x + 2.1 end, 1, "fence", 1)
-ends("車換了樓層", flipped(), function(c) c.z = 1 end, 1, "fence", 1)
+ends("車被抬上一層", flipped(), function(c) c.oy = M * 1.5 end, 1, "fence", 1)
+ends("判斷出錯", flipped(), function(c) function c:getDebugZ() error("boom") end end, 1, "error", 1)
+local tallCar = flipped({ z = 1, oy = 2.4 })
+check(grant(tallCar), "高車：放行")
+tallCar.oy, tallCar.up = 2.9, 1 -- 擺好、抬高 0.5：還是 1 層
+step(1)
+tallCar.z, tallCar.oy = 0, 0.6 -- 落回地面
+step(4)
+check(logLines[#logLines]:match("at=%d+,%d+,0 .* end=ok$") ~= nil, "高車擺好後落回地面：不算越界（" .. logLines[#logLines] .. "）")
 local seated = flipped()
 ends("有人上車", seated, function(c) c.passengers, c.driver = 1, far end, 1, "occupied", 1)
 check(seated.changed[1] == far, "有人上車：物理交給駕駛")
@@ -1609,6 +1619,8 @@ check(math.abs(spFlip.angles[2] - math.deg(math.atan2(0.6, 0.8))) < 1e-6 and spF
 check(math.abs(spFlip.oy - 1.58) < 1e-6, "沒沉：從目前高度再抬 0.5（" .. spFlip.oy .. "）")
 check(logLines[#logLines]:match("need=flipped .* end=sp$") ~= nil, "單人 log：end=sp")
 check(ISMinidoracatAnyCarUpright:new(bob, spSunk):complete() == true and math.abs(spSunk.oy - 1.2) < 1e-6, "沉下去：放到地板＋停放高度＋0.5（" .. spSunk.oy .. "）")
+local spTall = flipped({ z = 1, oy = 2.4 })
+check(ISMinidoracatAnyCarUpright:new(bob, spTall):complete() == true and math.abs(spTall.oy - 2.9) < 1e-6, "被算成上一層的高車：原地抬 0.5，不放到二樓（" .. spTall.oy .. "）")
 
 isClient = function() return true end
 local mp = flipped()
@@ -1645,6 +1657,15 @@ function getItemName() return "Jack" end
 local menuPlayer
 getSpecificPlayer = function() return menuPlayer end
 local fillWorld
+-- 車外輪盤：原版先跑（開著時是關掉），再看游標指的車
+local radialCar, radialOpen, slices = nil, false, {}
+ISVehicleMenu.showRadialMenuOutside = function() end
+ISVehicleMenu.getVehicleToInteractWith = function() return radialCar end
+function getTexture() return "icon" end
+function getPlayerRadialMenu()
+    return { isReallyVisible = function() return radialOpen end,
+        addSlice = function(_, text, _, command, _, car) slices[#slices + 1] = { text = text, command = command, car = car } end }
+end
 Events = setmetatable({ OnFillWorldObjectContextMenu = { Add = function(fn) fillWorld = fn end } }, { __index = realEvents })
 require "MinidoracatAnyCar/UprightMenu"
 Events = realEvents
@@ -1699,6 +1720,22 @@ check(#worldMenu(far) == 0, "右鍵任何地方：太遠的沉車不列")
 bob.seat = uprightCar()
 check(#worldMenu(bob) == 0, "右鍵任何地方：坐在車上不列")
 bob.seat = nil
+function bob:getPlayerNum() return 0 end
+local function radial(car, open)
+    radialCar, radialOpen, slices = car, open == true, {}
+    ISVehicleMenu.showRadialMenuOutside(bob)
+    return slices
+end
+local flipCar = flipped()
+local s = radial(flipCar)
+check(#s == 1 and s[1].text == "ContextMenu_MinidoracatAnyCar_Upright" and s[1].command == D.onUpright and s[1].car == flipCar, "輪盤：翻倒、有千斤頂：可以選")
+check(#radial(flipCar, true) == 0, "輪盤：開著時這次是關掉，不加")
+bob.seat = uprightCar()
+check(#radial(flipCar) == 0, "輪盤：坐在車上不加")
+bob.seat = nil
+check(#radial(uprightCar()) == 0, "輪盤：正常的車不加")
+s = radial(flipped({ passengers = 1 }))
+check(#s == 1 and s[1].command == nil and s[1].text:match("\nTooltip_MinidoracatAnyCar_Occupied$") ~= nil, "輪盤：不能用時沒有動作、原因換行接在後面")
 isServer, isClient = realServer, realClient
 
 print("情境十五之四：Vehicle Manager 登記")
