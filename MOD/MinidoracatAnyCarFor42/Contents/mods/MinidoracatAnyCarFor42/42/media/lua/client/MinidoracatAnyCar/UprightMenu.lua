@@ -14,7 +14,10 @@ local ICON = "Item_CarJack"
 function D.onUpright(playerObj, vehicle)
     if vehicle:isRemovedFromWorld() then return end
     -- 管理員不必走過去（伺服器不查管理員的距離）
-    if D.isAdmin(playerObj) or luautils.walkAdj(playerObj, vehicle:getSquare()) then
+    if D.isAdmin(playerObj) then return ISTimedActionQueue.add(ISMinidoracatAnyCarUpright:new(playerObj, vehicle)) end
+    -- 走到 D.uprightLevel 那層：車頂朝下的高車，引擎可能算成上一層（vehicle:getSquare() 會是上一層的格子）
+    local sq = getCell():getGridSquare(math.floor(vehicle:getX()), math.floor(vehicle:getY()), D.uprightLevel(vehicle))
+    if sq and luautils.walkAdj(playerObj, sq) then
         ISTimedActionQueue.add(ISMinidoracatAnyCarUpright:new(playerObj, vehicle))
     end
 end
@@ -67,19 +70,26 @@ function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
     return result
 end
 
--- 右鍵任何地方：沉下去的車畫在地面下，滑鼠點不到，列出附近第一台
+-- 右鍵任何地方：沉下去的車畫在地面下，滑鼠點不到。列附近一台：先挑能做的，都不能做才列第一台（說明寫原因）。
+-- 手把先用 test 問有沒有選項（ISWorldObjectContextMenu.lua:121-127,210-216），有就 setTest
 local function onFillWorld(player, context, _, test)
-    if test then return end
     local playerObj = getSpecificPlayer(player)
-    if playerObj:getVehicle() or context:getOptionFromName(getText(TEXT.sunk)) then return end
+    if playerObj:getVehicle() or not (D.isAdmin(playerObj) or D.sandbox("Upright", true)) then return end
+    if not test and context:getOptionFromName(getText(TEXT.sunk)) then return end
+    local pick
     local it = getCell():getVehicles():iterator() -- HashSet，沒有 get(i)（IsoCell.java:2732）
     while it:hasNext() do
         local vehicle = it:next()
         if D.uprightNeed(vehicle) == "sunk" and not D.uprightFar(playerObj, vehicle) then
-            addOption(context, playerObj, vehicle)
-            return
+            local show, ok = state(playerObj, vehicle)
+            if show then
+                if test then return ISWorldObjectContextMenu.setTest() end
+                pick = pick or vehicle
+                if ok then pick = vehicle; break end
+            end
         end
     end
+    if pick then addOption(context, playerObj, pick) end
 end
 Events.OnFillWorldObjectContextMenu.Add(onFillWorld)
 
