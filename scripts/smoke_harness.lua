@@ -1450,16 +1450,21 @@ Vector3f = { new = function() return {} end }
 Transform = { new = function() return {} end }
 Metabolics = { MediumWork = 1 }
 Capability = { ManipulateVehicle = "ManipulateVehicle" }
-local admins, vehiclesById, playersById, vmSpecs = {}, {}, {}, {}
-function checkPermissions(p, cap) return cap == Capability.ManipulateVehicle and admins[p] == true end
+local admins, connected, vehiclesById, playersById, vmSpecs = {}, {}, {}, {}, {}
+-- 比照伺服器：找不到連線（正在斷線）或權限是 nil 時回 true。本 MOD 不該拿它判斷管理員
+function checkPermissions(p, cap) if cap == nil or not connected[p] then return true end; return admins[p] == true end
 function getVehicleById(id) return vehiclesById[id] end
 function getPlayerByOnlineID(id) return playersById[id] end
 MinidoracatVehicleManagerAPI = { registerActionAdapter = function(spec) vmSpecs[#vmSpecs + 1] = spec; return true end }
-GameTime = { getServerTimeMills = function() return nowMs end } -- 伺服器的單調時鐘；租約不看 getTimestampMs
--- cell：0 層以上的格子有地板、地面下沒有格子；車是 cellCars（HashSet，只有 size 與 iterator，IsoCell.java:2732；用 get(i) 會在實機丟錯）
-local cellCars, cellScans = {}, 0
+GameTime = { getServerTimeMills = function() return nowMs - 1e12 end } -- 伺服器的單調時鐘，起點可以是負數；租約不看 getTimestampMs
+-- cell：cellFloors 的那幾層格子有地板（預設只有 0 層），0 層以上有格子、地面下只有地下室有；
+-- 車是 cellCars（HashSet，只有 size 與 iterator，IsoCell.java:2732；用 get(i) 會在實機丟錯）
+local cellCars, cellScans, cellFloors = {}, 0, { [0] = true }
 getCell = function()
-    return { getGridSquare = function(_, x, y, z) if z < 0 then return nil end; return { z = z, getFloor = function() return {} end } end,
+    return { getGridSquare = function(_, x, y, z)
+            if z < 0 and not cellFloors[z] then return nil end
+            return { z = z, getFloor = function() return cellFloors[z] and {} or nil end }
+        end,
         getVehicles = function()
             cellScans = cellScans + 1
             return { size = function() return #cellCars end, iterator = function()
@@ -1526,8 +1531,9 @@ local function jackGuy(name, oid, opts)
     local p, inv = mechanic({}, opts.noJack and {} or { fakeItem("Base.Jack") }, nil, opts.x)
     function p:getUsername() return name end
     function p:getOnlineID() return oid end
-    function p:getRole() return opts.admin and { hasCapability = function(_, cap) return cap == Capability.ManipulateVehicle end } or nil end
+    function p:getRole() return admins[p] and { hasCapability = function(_, cap) return cap == Capability.ManipulateVehicle end } or nil end
     if opts.admin then admins[p] = true end
+    connected[p] = true
     playersById[oid] = p
     return p, inv
 end
@@ -1543,9 +1549,14 @@ check(D.uprightNeed(uprightCar({ oy = -0.26 })) == "sunk" and D.uprightNeed(upri
 local tall = flipped({ z = 1, oy = 2.4 })
 check(D.uprightNeed(tall) == "flipped" and D.uprightLevel(tall) == 0 and D.uprightLevel(sunk()) == 0, "高車被算成上一層：翻倒、用原點高度取整回 0 層")
 check(D.uprightNeed(sunk({ up = -1 })) == "sunk", "又翻又沉回 sunk")
-local shallow = flipped({ oy = -0.1 }) -- 地面下沒有格子：比照引擎留在 0 層
+local shallow = flipped({ oy = -0.1 })
 check(D.uprightNeed(shallow) == "flipped" and D.uprightLevel(shallow) == 0 and D.uprightBlocked(bob, shallow) == nil,
     "翻倒、略低於地板（還不算沉）：0 層，旁邊的人可以做")
+cellFloors[-1], cellFloors[1] = true, true
+check(D.uprightLevel(shallow) == 0 and D.uprightLevel(flipped({ z = 1, oy = 2.449 - 0.1 })) == 1,
+    "略低於地板的翻倒車，下面有地下室、或停在樓上：留在原來那層")
+check(D.uprightLevel(flipped({ z = 1, oy = 2.4 })) == 1, "那一層有地板：不當成被算高一層的高車")
+cellFloors[-1], cellFloors[1] = nil, nil
 
 local far, noJack, boss = jackGuy("far", 8, { x = 120 }), jackGuy("nojack", 9, { noJack = true }), jackGuy("boss", 10, { admin = true, noJack = true, x = 120 })
 local gone = flipped()
@@ -1668,27 +1679,35 @@ do
     local nB = leaseLogs()
     step(1)
     check(leaseLogs() == nB + 2 and #good.changed == 1, "一台收回出錯：另一台照樣收回、兩台都記 log")
+    local errs = 0
+    for i = #logLines - 1, #logLines do if logLines[i]:match("end=error$") then errs = errs + 1 end end
+    check(errs == 1, "收回出錯的那台 log 記 end=error")
     step(2)
     check(leaseLogs() == nB + 2, "出錯的那筆不會每輪重來")
+end
+do
+    local tw = {}
+    local car = flipped(tw)
+    check(grant(car), "租約中掛拖車：放行")
+    tw.towing = {}
+    step(1)
+    check(logLines[#logLines]:match("end=auth$") ~= nil and #car.changed == 0, "租約中掛上拖車：交給原版的拖車處理、不收回")
 end
 do
     playersById[7] = nil
     local off = flipped()
     check(ISMinidoracatAnyCarUpright:new(bob, off):complete() == false and off.authCalls == 0, "玩家正在斷線：不交物理")
-    playersById[7], playersById[10] = bob, nil
-    check(D.isAdmin(boss) == false, "管理員正在斷線：不當管理員（checkPermissions 找不到連線時回 true）")
-    playersById[10] = boss
-    local cap = Capability.ManipulateVehicle
-    Capability.ManipulateVehicle = nil
-    check(D.isAdmin(boss) == false, "權限常數不見了：不當管理員")
-    Capability.ManipulateVehicle = cap
+    playersById[7], connected[bob] = bob, nil
+    check(D.isAdmin(bob) == false, "一般玩家正在斷線（角色還在、連線已經不在）：不當管理員")
+    connected[bob] = true
+    check(D.isAdmin(boss) == true and D.isAdmin(bob) == false, "管理員看角色的權限")
 end
 
 print("情境十五之二：單人直接擺；多人客戶端拿到物理才擺一次")
 local realServer, realClient = isServer, isClient
 isServer = function() return false end
 local spFlip, spSunk = flipped(), sunk()
-admins[bob] = true -- 單人沒有管理員：checkPermissions 在單人一律回 true，不能拿來判斷
+admins[bob] = true -- 角色有權限也一樣：單人沒有管理員
 check(ISMinidoracatAnyCarUpright:new(bob, spFlip):getDuration() == 500, "單人不當管理員")
 admins[bob] = nil
 check(ISMinidoracatAnyCarUpright:new(bob, spFlip):complete() == true and spFlip.authCalls == 0 and spFlip.poses == 1, "單人：不交物理，直接擺")
@@ -1790,9 +1809,9 @@ MinidoracatVehicleManagerAPI.canUse = function() return false end
 o = menuFor(bob, burnt())
 check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedDrive") ~= nil, "Vehicle Manager 不給駕駛：不能選")
 MinidoracatVehicleManagerAPI.canUse = nil
-local function worldMenu(player)
+local function worldMenu(player, listed)
     menuPlayer = player
-    local context = { options = {} }
+    local context = { options = listed or {} }
     function context:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
     function context:getOptionFromName(name) for _, opt in ipairs(self.options) do if opt.name == name then return opt end end end
     fillWorld(0, context, {}, false)
@@ -1833,6 +1852,15 @@ do
     cellCars = { blockedSunk }
     got = worldMenu(bob)
     check(#got == 1 and got[1].arg == blockedSunk and got[1].notAvailable == true, "都不能做：列第一台、寫原因")
+    local clicked = { name = "ContextMenu_MinidoracatAnyCar_Recover", arg = blockedSunk, notAvailable = true }
+    cellCars = { blockedSunk, okSunk }
+    got = worldMenu(bob, { clicked })
+    check(#got == 2 and got[1] == clicked and got[2].arg == okSunk and got[2].notAvailable == false,
+        "點到的沉車不能做：保留它的原因，另列附近能做的那台")
+    check(#worldMenu(bob, { { name = "ContextMenu_MinidoracatAnyCar_Recover", arg = okSunk, notAvailable = false } }) == 1,
+        "點到的沉車可以做：不再列")
+    cellCars = { blockedSunk }
+    check(#worldMenu(bob, { clicked }) == 1, "點到的不能做、附近也沒有能做的：不再列第二個")
     SB.Upright = false
     local scans = cellScans
     check(#worldMenu(bob) == 0 and cellScans == scans, "沙盒關掉：一般玩家不掃車")

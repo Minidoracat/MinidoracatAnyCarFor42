@@ -30,16 +30,16 @@ function D.uprightNeed(vehicle)
     return nil
 end
 
--- 車停在哪一層。車頂朝下的高車原點離地超過約 2.33 公尺、上一層又有格子時，引擎會把它算成上一層。
--- 翻倒的車原點低於引擎的樓層時，比照引擎查那一層有沒有地板（BaseVehicle.java:3404-3409），有才往下：
--- 地面上略低於地板、還不算沉的翻倒車照樣是 0 層
+-- 車停在哪一層。車頂朝下的高車原點離地超過約 2.33 公尺、上一層又有格子時，引擎會把它算成上一層（BaseVehicle.java:3404-3409）：
+-- 這時那一層的格子沒有地板、下一層有。那一層有地板的，是略低於地板的翻倒車（樓上、地下室上方也一樣），留在原來那層
 function D.uprightLevel(vehicle)
     local level = math.floor(vehicle:getZ())
     if D.uprightNeed(vehicle) == "sunk" then return level end
     local below = math.floor(vehicle:getDebugZ())
     if below >= level then return level end
-    local sq = getCell():getGridSquare(math.floor(vehicle:getX()), math.floor(vehicle:getY()), below)
-    if sq ~= nil and sq:getFloor() ~= nil then return below end
+    local x, y, cell = math.floor(vehicle:getX()), math.floor(vehicle:getY()), getCell()
+    local here, under = cell:getGridSquare(x, y, level), cell:getGridSquare(x, y, below)
+    if (here == nil or here:getFloor() == nil) and under ~= nil and under:getFloor() ~= nil then return below end
     return level
 end
 
@@ -49,14 +49,9 @@ function D.uprightFar(character, vehicle)
     return dx * dx + dy * dy > D.MAX_DIST * D.MAX_DIST or math.abs(character:getZ() - D.uprightLevel(vehicle)) >= 1
 end
 
--- 管理員：和 Vehicle Manager 管理頁同一個權限。伺服器問引擎；客戶端看角色（客戶端的 checkPermissions 一律回 true）；單人沒有管理員。
--- 伺服器的 checkPermissions 遇到 nil 權限、找不到連線（玩家正在斷線）也回 true（LuaManager.java:3075-3084），先排除
+-- 管理員：和 Vehicle Manager 管理頁同一個權限，看角色本身（伺服器上角色和連線的權限一起更新）；單人沒有管理員
 function D.isAdmin(character)
-    if isServer() then
-        local cap = Capability.ManipulateVehicle
-        return cap ~= nil and getPlayerByOnlineID(character:getOnlineID()) == character and checkPermissions(character, cap) == true
-    end
-    if not isClient() then return false end
+    if not isServer() and not isClient() then return false end
     local role = character:getRole()
     return role ~= nil and role:hasCapability(Capability.ManipulateVehicle) == true
 end
@@ -121,7 +116,7 @@ end
 
 -- ===== 伺服器：交出去的物理，到收回為止 =====
 -- 時間用伺服器的單調時鐘（GameTime.java:158-171，伺服器是 nanoTime）：牆上時鐘往回調會讓輪詢停到追回為止
-local leases, leaseCount, nextPoll = {}, 0, 0
+local leases, leaseCount, nextPoll = {}, 0, -math.huge -- 單調時鐘的起點可以是負數
 local function clock() return GameTime.getServerTimeMills() end
 
 local function uprightLog(lease, ending, ms)
@@ -155,7 +150,8 @@ end
 
 -- 這一輪該不該收回；回結束原因或 nil。vehicle 不是 nil
 local function leaseEnd(lease, vehicle, now)
-    if vehicle:getNetPlayerId() ~= lease.playerId then return "auth" end -- 別人拿走了（例：撞上來的玩家拿到碰撞物理），不碰
+    if vehicle:getNetPlayerId() ~= lease.playerId then return "auth" end -- 權限已經換人（例：有人掛上或解開拖車，引擎改回伺服器），不碰
+    if vehicle:getVehicleTowing() ~= nil or vehicle:getVehicleTowedBy() ~= nil then return "auth" end -- 掛上拖車：權限交給原版的拖車處理
     if vehicle:hasPassenger() then return "occupied" end
     local owner = getPlayerByOnlineID(lease.playerId)
     if owner == nil or owner:getUsername() ~= lease.username then return "offline" end -- onlineID 會給新玩家重用
@@ -190,7 +186,9 @@ function D.uprightTick()
             leaseCount = leaseCount - 1
             if ending ~= "gone" and ending ~= "auth" then
                 local ok, why = pcall(function() vehicle:authorizationChanged(vehicle:getDriver()) end) -- 沒人＝伺服器、有駕駛＝他
-                if not ok then err = why end
+                if not ok then -- log 記 error：這台沒收回
+                    err, ending = (err and tostring(err) .. "; " or "") .. "revoke after " .. ending .. ": " .. tostring(why), "error"
+                end
             end
             uprightLog(lease, ending, now - lease.t0)
             if err then print(D.LOG .. "upright lease " .. ending .. ": " .. tostring(err)) end

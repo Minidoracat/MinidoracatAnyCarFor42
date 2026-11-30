@@ -71,12 +71,14 @@ function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
 end
 
 -- 右鍵任何地方：沉下去的車畫在地面下，滑鼠點不到。列附近一台：先挑能做的，都不能做才列第一台（說明寫原因）。
+-- 點到的車已經列了：能做就不再列；不能做就保留它的原因，只另列一台能做的。
 -- 手把先用 test 問有沒有選項（ISWorldObjectContextMenu.lua:121-127,210-216），有就 setTest
 local function onFillWorld(player, context, _, test)
     local playerObj = getSpecificPlayer(player)
     if playerObj:getVehicle() or not (D.isAdmin(playerObj) or D.sandbox("Upright", true)) then return end
-    if not test and context:getOptionFromName(getText(TEXT.sunk)) then return end
-    local pick
+    local listed = not test and context:getOptionFromName(getText(TEXT.sunk))
+    if listed and not listed.notAvailable then return end
+    local pick, pickOk
     local it = getCell():getVehicles():iterator() -- HashSet，沒有 get(i)（IsoCell.java:2732）
     while it:hasNext() do
         local vehicle = it:next()
@@ -85,11 +87,11 @@ local function onFillWorld(player, context, _, test)
             if show then
                 if test then return ISWorldObjectContextMenu.setTest() end
                 pick = pick or vehicle
-                if ok then pick = vehicle; break end
+                if ok then pick, pickOk = vehicle, true; break end
             end
         end
     end
-    if pick then addOption(context, playerObj, pick) end
+    if pick and (pickOk or not listed) then addOption(context, playerObj, pick) end
 end
 Events.OnFillWorldObjectContextMenu.Add(onFillWorld)
 
