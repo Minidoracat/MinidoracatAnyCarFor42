@@ -82,14 +82,25 @@ local function firstShort(rows)
     return nil
 end
 
--- 走到零件旁（和原版卸零件相同）；零件沒有區域時走到車旁
+-- 走到零件旁（和原版卸零件相同）；零件沒有區域時走到車旁。
+-- 開始走時已站在區域裡就不走：區域中心在車身碰撞內時，原版從上一次走位的終點再走同一區會直線走向中心、走不到，
+-- 原地踏步約 8 秒判失敗並清掉後面排的動作（42.22.2 PathFindBehavior2.java:550-573,823-824、WalkingOnTheSpot.java:15-35）
 local function walkTo(playerObj, part)
+    local vehicle = part:getVehicle()
     local uninstall = part:getTable("uninstall")
     local area = (uninstall and uninstall.area) or part:getArea()
     if area then
-        ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(playerObj, part:getVehicle(), area))
+        local walk = ISPathFindAction:pathToVehicleArea(playerObj, vehicle, area)
+        walk.update = function(self)
+            if not self.anycarChecked then
+                self.anycarChecked = true
+                if vehicle:isInArea(area, self.character) then return self:forceComplete() end
+            end
+            return ISPathFindAction.update(self)
+        end
+        ISTimedActionQueue.add(walk)
     else
-        luautils.walkAdj(playerObj, part:getVehicle():getSquare(), true) -- 保留剛排的搬材料動作
+        luautils.walkAdj(playerObj, vehicle:getSquare(), true) -- 保留剛排的搬材料動作
     end
 end
 

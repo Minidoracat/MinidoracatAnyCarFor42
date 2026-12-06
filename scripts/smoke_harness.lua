@@ -1173,7 +1173,9 @@ local function queuedTypes()
     for _, action in ipairs(q.queue) do list[#list + 1] = action.anycar and "repair" or tostring(action.Type) end
     return table.concat(list, ",")
 end
-ISPathFindAction = { pathToVehicleArea = function() return { Type = "ISPathFindAction" } end }
+local vanillaWalks = 0
+ISPathFindAction = { pathToVehicleArea = function(_, chr) return { Type = "ISPathFindAction", character = chr,
+    forceComplete = function(self) self.done = true end } end, update = function() vanillaWalks = vanillaWalks + 1 end }
 ISVehiclePartMenu.toPlayerInventory = function() end
 local function chainPlayer(scrap, screws)
     local p = bareKit(scrap, screws)
@@ -1236,6 +1238,27 @@ q.queue = {} -- 多人：伺服器的結果先同步到，客戶端的動作沒�
 chainParts.Heater.cond = 85
 settle()
 check(#queuedJobs() == 1 and queuedJobs()[1].part == chainParts.RoofLight, "沒有 perform 但狀況變了（多人同步先到）：接下一個")
+q.queue = {}
+
+print("情境十二之四：走位開始時已站在區域裡就直接完成（區域中心在車身碰撞內時原版會原地踏步 8 秒後失敗、清掉後面的動作）")
+local function queuedWalk()
+    for _, action in ipairs(q.queue) do if action.Type == "ISPathFindAction" then return action end end
+end
+local inArea = true
+chainCar, chainParts = bareCar()
+function chainCar:isInArea(area, chr) return inArea and area == "Engine" and chr ~= nil end
+D.onRepairAll(chainPlayer(4, 4), chainCar, {})
+local walk = queuedWalk()
+walk:update()
+check(walk.done == true and vanillaWalks == 0, "已在引擎區：第一次 update 就完成，不交給原版走位")
+q.queue = {}
+inArea = false
+D.onRepairAll(chainPlayer(4, 4), chainCar, {})
+walk = queuedWalk()
+walk:update()
+inArea = true
+walk:update()
+check(walk.done == nil and vanillaWalks == 2, "開始時不在區域：照原版走到底，途中走進區域也不提早停（只在開始時看一次）")
 q.queue = {}
 end
 
