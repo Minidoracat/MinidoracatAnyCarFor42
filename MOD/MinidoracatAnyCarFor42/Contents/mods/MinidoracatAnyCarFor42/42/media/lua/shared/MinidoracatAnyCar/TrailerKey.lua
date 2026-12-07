@@ -8,6 +8,7 @@ require "MinidoracatAnyCar/Repair"
 local D = MinidoracatAnyCar
 
 D.TRAILER_LOCK = "MinidoracatAnyCar_locked" -- 貨箱零件 modData 的鍵：true＝鎖上
+D.TRAILER_LOCKER = "MinidoracatAnyCar_lockedBy" -- 貨箱零件 modData 的鍵：鎖上的車主（帳號名），給 canRekeyLocked 用
 -- vm＝登記給 Vehicle Manager 的權限（選單也照它問）：配鑰匙同它對熱線配鑰匙的要求（管理），鎖上、解鎖同原版後車廂的鎖（載貨）
 D.TRAILER = {
     make = { log = "TRAILERKEY", time = 600, vm = "MANAGE" },
@@ -68,6 +69,25 @@ if not D.vanillaAccess then
     end
 end
 
+-- Vehicle Manager 說這個人是這台拖車的車主。只認 OWNER：沒綁定（UNCLAIMED）、沒有原因或其他原因都不算；
+-- 開著越權的管理員（ADMIN）改用取得鑰匙。身分由 VM 在伺服器重新檢查
+local function vmOwner(character, vehicle)
+    local api = MinidoracatVehicleManagerAPI
+    if not (api and api.canUse) then return false end
+    local ok, reason = api.canUse(character, vehicle, "MANAGE", { query = true })
+    return ok == true and reason == "OWNER"
+end
+
+-- 多人時鎖著還能補配鑰匙的人：現在是車主，而且鎖著的貨箱都是他當車主時自己鎖的（上鎖時記的 lockedBy，見 trailerWork）。
+-- 車主身分可能是上鎖之後才有的，所以兩項都要
+local function canRekeyLocked(character, vehicle, bins)
+    local me = character:getUsername()
+    for _, part in ipairs(bins) do
+        if flagged(part) and part:getModData()[D.TRAILER_LOCKER] ~= me then return false end
+    end
+    return vmOwner(character, vehicle)
+end
+
 -- 回傳：不能做的原因（可以做是 nil）、條件清單（配鑰匙才有，給選單顯示）、貨箱。三個參數都要傳
 -- far 排最後：選單把它當成可以選（選了會走過去）
 function D.trailerNeeds(character, vehicle, job)
@@ -82,8 +102,8 @@ function D.trailerNeeds(character, vehicle, job)
     local locked = D.trailerLocked(bins)
     if job == "make" then
         if hasKey then return "haskey", rows, bins end
-        -- 鎖上後要先打開才配得出新的；單人沒有別人，鑰匙丟了還能再配
-        if locked and (isServer() or isClient()) then return "locked", rows, bins end
+        -- 鎖上後要先打開才配得出新的；單人沒有別人，鑰匙丟了還能再配；綁定拖車的車主自己鎖的也能補配（canRekeyLocked）
+        if locked and (isServer() or isClient()) and not canRekeyLocked(character, vehicle, bins) then return "locked", rows, bins end
     elseif not hasKey then
         return "nokey", rows, bins
     elseif locked == (job == "lock") then
@@ -107,9 +127,12 @@ function D.trailerWork(character, vehicle, job)
         D.takeItems(character:getInventory(), D.TRAILER_KEY.material[1], D.TRAILER_KEY.material[2])
         Actions.addOrDropItem(character, key)
     else
-        -- 也重送零件物品：客戶端收到零件物品時才通知物品欄重列，收到 modData 不會
+        -- 也重送零件物品：客戶端收到零件物品時才通知物品欄重列，收到 modData 不會。
+        -- lockedBy 只在伺服器、而且 VM 驗得出鎖的人是車主時記；其他情況不記，鎖著就不能補配
+        local by = job == "lock" and isServer() and vmOwner(character, vehicle) and character:getUsername() or nil
         for _, part in ipairs(bins) do
             part:getModData()[D.TRAILER_LOCK] = job == "lock" or nil
+            part:getModData()[D.TRAILER_LOCKER] = by
             vehicle:transmitPartModData(part)
             vehicle:transmitPartItem(part)
         end

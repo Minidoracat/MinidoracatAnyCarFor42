@@ -219,7 +219,7 @@ A trailer has no driver's seat, so its key is made from the trailer's right-clic
 [*] [b]Lock Trailer Trunk[/b]: with this trailer's key on you, right-click the trailer and choose "Lock Trailer Trunk". While locked, the trunk does not show up in anyone's loot window, yours included.
 [*] [b]Unlock Trailer Trunk[/b]: with the key on you, choose "Unlock Trailer Trunk" and the trunk shows up again.
 [*] [b]Who can open it[/b]: like vanilla vehicle keys, whoever carries the key can open it, no matter who owns the trailer. Only keys in your main inventory or on a key ring count.
-[*] [b]Lost the key[/b]: in multiplayer, no new key can be made while the trunk is locked; unlock it with a key first. In single player you can still make one. Admins can get a trailer key with "Get Key" in the vehicle spawn window while standing next to the trailer and facing it.
+[*] [b]Lost the key[/b]: in multiplayer, no new key can be made while the trunk is locked; unlock it with a key first. In single player you can still make one. With Minidoracat Vehicle Manager, the owner of a claimed trailer can make a new key even while it is locked, if they locked it themselves after claiming it (if the menu still says to unlock it first and the Vehicle Manager menu shows "Verify vehicle", choose that first). Admins can get a trailer key with "Get Key" in the vehicle spawn window while standing next to the trailer and facing it.
 [*] [b]Animal trailers[/b]: the lock covers the feed trough and the egg box. Animals are not affected.
 [/list]
 === 🚗 Flip Vehicles Upright

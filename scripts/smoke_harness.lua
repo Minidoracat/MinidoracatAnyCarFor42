@@ -2017,6 +2017,7 @@ check(job(p, t, "unlock"):complete() == false and t.parts[1].md == nil, "沒鎖�
 check(job(p, t, "lock"):complete() == true, "有鑰匙：鎖上")
 local a, b = locks(t)
 check(a == true and b == true and table.concat(t.sent, ",") == "md,item,md,item" and triggered == 0, "每個貨箱都鎖上、送 modData 與零件物品；伺服器不自己通知物品欄")
+check(t.parts[1].md[D.TRAILER_LOCKER] == nil and t.parts[3].md[D.TRAILER_LOCKER] == nil, "沒裝 Vehicle Manager：不記鎖上的人")
 check(logLines[#logLines] == "TRAILERLOCK player=tester vehicle=Base.Trailer id=48213 keyid=555 bins=2", "log：" .. logLines[#logLines])
 vanillaCalls = 0
 check(vehicleMethods.canAccessContainer(t, 0, p) == false and vehicleMethods.canAccessContainer(t, 2, p) == false and vanillaCalls == 0,
@@ -2070,7 +2071,7 @@ ISVehicleMenu.FillMenuOutsideVehicle = function() end -- 只看本 MOD 這一層
 require "MinidoracatAnyCar/TrailerKeyMenu"
 local menuPlayer, asked
 getSpecificPlayer = function() return menuPlayer end
-MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true end }
+MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true, "UNCLAIMED" end }
 local function menu(player, v, test)
     menuPlayer, asked = player, {}
     local context = { options = {} }
@@ -2095,10 +2096,14 @@ local holder = smith({ carKey(555) })
 o = menu(holder, mt)
 check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerLock" and o[1].notAvailable == false, "有鑰匙：只列鎖上")
 mt.parts[1]:getModData()[D.TRAILER_LOCK] = true
+mt.parts[1]:getModData()[D.TRAILER_LOCKER] = "tester"
 o = menu(holder, mt)
 check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerUnlock" and o[1].notAvailable == false, "鎖著：列打開")
 o = menu(smith({ file(), sheet() }), mt)
 check(o[1].notAvailable == true and o[1].toolTip.description:match("Tooltip_MinidoracatAnyCar_TrailerLocked") ~= nil, "多人鎖著：配鑰匙不能選、寫出原因")
+MinidoracatVehicleManagerAPI.canUse = function(_, _, action) asked[#asked + 1] = action; return true, "OWNER" end
+o = menu(smith({ file(), sheet() }), mt)
+check(o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerKey" and o[1].notAvailable == false, "多人鎖著、自己鎖的綁定拖車車主：配鑰匙可以選")
 check(menu(smith({ file(), sheet() }, { x = 120 }), trailer())[1].notAvailable == false, "太遠：可以選（會走過去）")
 MinidoracatVehicleManagerAPI.canUse = function() return false end
 o = menu(holder, mt)
@@ -2138,7 +2143,38 @@ check(spec and spec.class == "ISMinidoracatAnyCarTrailerKey" and spec.action({ j
     and spec.stages[1] == "complete" and #spec.stages == 1 and spec.vehicleOf(probe) == probe.vehicle,
     "配鑰匙登記成管理、鎖與開登記成載貨，只包 complete")
 local vt = trailer()
-check(job(smith({ carKey(555) }), vt, "lock"):complete() == true, "登記好：照做")
+-- 鎖著補配鑰匙：VM 說是車主（只認 OWNER），而且貨箱是他當車主時自己鎖的才放行
+local answer = { ok = true, reason = "MEMBER" }
+MinidoracatVehicleManagerAPI.canUse = function(_, _, action, ctx)
+    answer.asked = action .. "/" .. tostring(ctx and ctx.query)
+    return answer.ok, answer.reason
+end
+check(job(smith({ carKey(555) }), vt, "lock"):complete() == true and locks(vt) == true and vt.parts[1].md[D.TRAILER_LOCKER] == nil,
+    "登記好：照做；鎖的人不是車主（MEMBER）：不記鎖上的人")
+answer = { ok = true, reason = "OWNER" }
+check(D.trailerNeeds(smith({ file(), sheet() }), vt, "make") == "locked", "不是當車主時鎖的：現在是車主也不能補配")
+check(job(smith({ carKey(555) }), vt, "unlock"):complete() == true and job(smith({ carKey(555) }), vt, "lock"):complete() == true
+    and vt.parts[1].md[D.TRAILER_LOCKER] == "tester" and vt.parts[3].md[D.TRAILER_LOCKER] == "tester", "車主鎖上：每個貨箱記下他")
+for _, c in ipairs({ { false, "NOT_AUTHORIZED", "locked" }, { false, "NOT_READY", "locked" }, { true, "UNCLAIMED", "locked" },
+    { true, "ADMIN", "locked" }, { true, nil, "locked" }, { true, "OWNER", nil } }) do
+    answer = { ok = c[1], reason = c[2] }
+    check(D.trailerNeeds(smith({ file(), sheet() }), vt, "make") == c[3] and answer.asked == "MANAGE/true",
+        "自己鎖的、VM 回 " .. tostring(c[2]) .. "：" .. (c[3] or "可以補配"))
+end
+answer = { ok = true, reason = "OWNER" }
+local other = smith({ file(), sheet() })
+other.getUsername = function() return "other" end
+check(D.trailerNeeds(other, vt, "make") == "locked" and answer.asked == nil, "別人鎖的、後來綁定的車主：不能補配（不問 VM）")
+vt.parts[3].md[D.TRAILER_LOCKER] = nil
+check(D.trailerNeeds(smith({ file(), sheet() }), vt, "make") == "locked", "有一個貨箱沒記鎖上的人（舊版鎖的）：不能補配")
+vt.parts[3].md[D.TRAILER_LOCKER] = "tester"
+local keysBefore = #got
+check(job(smith({ file(), sheet() }), vt, "make"):complete() == true and #got == keysBefore + 1 and locks(vt) == true,
+    "綁定拖車的車主鎖著補配：拿到鑰匙、貨箱照樣鎖著")
+check(job(smith({ carKey(555) }), vt, "unlock"):complete() == true and vt.parts[1].md[D.TRAILER_LOCKER] == nil
+    and vt.parts[3].md[D.TRAILER_LOCKER] == nil and job(smith({ carKey(555) }), vt, "lock"):complete() == true, "打開時清掉鎖上的人")
+MinidoracatVehicleManagerAPI.canUse = nil
+check(D.trailerNeeds(smith({ file(), sheet() }), vt, "make") == "locked", "VM 沒有 canUse：鎖著照舊不能配")
 MinidoracatVehicleManagerAPI = { registerActionAdapter = function() return false end }
 for _, fn in ipairs(started) do fn() end
 check(job(smith({ carKey(555) }), vt, "unlock"):complete() == false and locks(vt) == true, "Vehicle Manager 不收登記：伺服器不做")
