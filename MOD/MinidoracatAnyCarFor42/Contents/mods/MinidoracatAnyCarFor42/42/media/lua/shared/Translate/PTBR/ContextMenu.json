@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Fazer uma Chave",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Desfazer Ligação Direta",
     "ContextMenu_MinidoracatAnyCar_Upright": "Desvirar Veículo",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Tirar Veículo do Chão"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Tirar Veículo do Chão",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Fazer uma Chave do Reboque",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Trancar o Reboque",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Destrancar o Reboque"
 }

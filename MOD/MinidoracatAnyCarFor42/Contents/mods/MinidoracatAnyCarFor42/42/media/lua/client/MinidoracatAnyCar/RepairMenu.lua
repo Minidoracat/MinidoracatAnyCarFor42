@@ -82,14 +82,14 @@ local function firstShort(rows)
     return nil
 end
 
--- 走到零件旁（和原版卸零件相同）；零件沒有區域時走到車旁。
+-- 走到零件旁（和原版卸零件相同）；零件沒有區域時走到車旁。拖車鑰匙也用它走到貨箱旁（TrailerKeyMenu.lua）。
 -- 開始走時已站在區域裡就不走：區域中心在車身碰撞內時，原版從上一次走位的終點再走同一區會直線走向中心、走不到，
 -- 原地踏步約 8 秒判失敗並清掉後面排的動作（42.22.2 PathFindBehavior2.java:550-573,823-824、WalkingOnTheSpot.java:15-35）
-local function walkTo(playerObj, part)
+function D.walkToPart(playerObj, part)
     local vehicle = part:getVehicle()
     local uninstall = part:getTable("uninstall")
     local area = (uninstall and uninstall.area) or part:getArea()
-    if area then
+    if area and vehicle:getAreaCenter(area) then -- 車輛腳本沒定義這個區域時原版走位會直接失敗
         local walk = ISPathFindAction:pathToVehicleArea(playerObj, vehicle, area)
         walk.update = function(self)
             if not self.anycarChecked then
@@ -113,7 +113,7 @@ local function queueFix(playerObj, part, fixingNum, fixerNum)
     if not items then return nil end
     if playerObj:getVehicle() then ISVehicleMenu.onExit(playerObj) end
     ISInventoryPaneContextMenu.transferIfNeeded(playerObj, items)
-    walkTo(playerObj, part)
+    D.walkToPart(playerObj, part)
     if D.usesTorch(fixing) then
         local torchType = fixing:getGlobalItem():getFixerName()
         for i = 0, items:size() - 1 do
@@ -294,7 +294,7 @@ function D.onEngineJob(playerObj, part, job)
     if not tool then return end
     if playerObj:getVehicle() then ISVehicleMenu.onExit(playerObj) end
     ISVehiclePartMenu.toPlayerInventory(playerObj, tool)
-    walkTo(playerObj, part)
+    D.walkToPart(playerObj, part)
     local cover = part:getArea() == "Engine" and vehicle:getPartById("EngineDoor")
     if cover and not (cover:getDoor() and cover:getInventoryItem() and not cover:getDoor():isOpen()) then cover = nil end
     if cover then

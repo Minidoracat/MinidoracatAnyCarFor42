@@ -42,12 +42,9 @@ function D.hasCarKey(character, vehicle)
     return character:getInventory():haveThisKeyId(vehicle:getKeyId()) ~= nil or vehicle:isKeysInIgnition() or vehicle:isKeyIsOnDoor()
 end
 
--- 回傳：不能做的原因（可以做是 nil）、條件清單（給選單顯示）。兩個參數都要傳；車是玩家坐的那一台
+-- 條件清單：spec 的技能、工具、材料各一列；回傳第一個不夠的原因（都夠是 nil）與清單。拖車鑰匙也用（TrailerKey.lua）
 -- 清單每列 { item = 物品全名 | perk = 技能, have = 現有, need = 需要 }
-function D.keyNeeds(character, job)
-    local spec = D.KEYS[job]
-    local vehicle = character:getVehicle()
-    if not spec or not vehicle or not vehicle:isDriver(character) then return "gone", {} end
+function D.keyRows(character, spec)
     local inventory = character:getInventory()
     local rows, why = {}, nil
     local function row(entry, reason)
@@ -63,6 +60,15 @@ function D.keyNeeds(character, job)
     if spec.material then
         row({ item = spec.material[1], have = inventory:getCountTypeRecurse(spec.material[1]), need = spec.material[2] }, "materials")
     end
+    return why, rows
+end
+
+-- 回傳：不能做的原因（可以做是 nil）、條件清單（給選單顯示）。兩個參數都要傳；車是玩家坐的那一台
+function D.keyNeeds(character, job)
+    local spec = D.KEYS[job]
+    local vehicle = character:getVehicle()
+    if not spec or not vehicle or not vehicle:isDriver(character) then return "gone", {} end
+    local why, rows = D.keyRows(character, spec)
     if not D.sandbox("Keys", true) then return "disabled", rows end
     if vehicle:isEngineRunning() or vehicle:isEngineStarted() then return "running", rows end
     if not vehicle:isHotwired() then return "nothotwired", rows end

@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Hacer una llave",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Quitar el puente",
     "ContextMenu_MinidoracatAnyCar_Upright": "Enderezar vehículo",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Sacar el vehículo del suelo"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Sacar el vehículo del suelo",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Hacer una llave del remolque",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Cerrar el remolque con llave",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Abrir el remolque con llave"
 }

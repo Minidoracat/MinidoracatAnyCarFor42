@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Volta a pôr o veículo sobre as rodas, no chão. O macaco não é gasto.",
     "Tooltip_MinidoracatAnyCar_Towing": "Desengate primeiro o reboque",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Este veículo está em movimento. Tente novamente daqui a pouco.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "Não tem permissão para conduzir este veículo"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Não tem permissão para conduzir este veículo",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Faz uma chave para este reboque. Com a chave consigo, pode trancar e destrancar a bagageira dele.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Tranca a bagageira do reboque com a chave dele. Enquanto estiver trancada, não aparece na janela de saque de ninguém, nem na sua.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Destranca a bagageira do reboque com a chave dele, para voltar a aparecer na janela de saque.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "A bagageira está trancada. Só é possível fazer uma chave nova enquanto estiver destrancada.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Não tem permissão para fazer isto neste veículo"
 }

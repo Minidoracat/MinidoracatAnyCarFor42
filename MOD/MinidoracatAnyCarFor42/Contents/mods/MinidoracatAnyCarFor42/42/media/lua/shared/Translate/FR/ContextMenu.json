@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Faire une clé",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Défaire les fils",
     "ContextMenu_MinidoracatAnyCar_Upright": "Remettre le véhicule sur ses roues",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Sortir le véhicule du sol"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Sortir le véhicule du sol",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Faire une clé de remorque",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Verrouiller la remorque",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Déverrouiller la remorque"
 }

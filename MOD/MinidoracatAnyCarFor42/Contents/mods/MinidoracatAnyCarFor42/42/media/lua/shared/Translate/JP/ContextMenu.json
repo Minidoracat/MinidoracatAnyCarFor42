@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "鍵を作る",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "直結を外す",
     "ContextMenu_MinidoracatAnyCar_Upright": "車両を起こす",
-    "ContextMenu_MinidoracatAnyCar_Recover": "車両を地面に引き上げる"
+    "ContextMenu_MinidoracatAnyCar_Recover": "車両を地面に引き上げる",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "トレーラーの鍵を作る",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "トレーラーの荷台に鍵をかける",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "トレーラーの荷台の鍵を開ける"
 }

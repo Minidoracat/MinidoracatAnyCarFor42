@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Remet le véhicule sur ses roues, sur le sol. Le cric n'est pas consommé.",
     "Tooltip_MinidoracatAnyCar_Towing": "Détachez d'abord la remorque",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Ce véhicule est en mouvement. Réessayez dans un instant.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "Vous n'avez pas le droit de conduire ce véhicule"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Vous n'avez pas le droit de conduire ce véhicule",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Fait une clé pour cette remorque. Gardez-la sur vous pour verrouiller et déverrouiller son coffre.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Verrouille le coffre de la remorque avec sa clé. Tant qu'il est verrouillé, il n'apparaît dans la fenêtre de butin de personne, y compris la vôtre.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Déverrouille le coffre de la remorque avec sa clé, pour qu'il réapparaisse dans la fenêtre de butin.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "Le coffre est verrouillé. Une nouvelle clé ne peut être faite que lorsqu'il est déverrouillé.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Vous n'avez pas le droit de faire ceci sur ce véhicule"
 }

@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "차량을 바퀴가 아래로 가도록 세워 땅 위에 올려놓습니다. 잭은 소모되지 않습니다.",
     "Tooltip_MinidoracatAnyCar_Towing": "먼저 트레일러를 분리하세요",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "이 차량은 움직이는 중입니다. 잠시 후 다시 시도하세요.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "이 차량을 운전할 권한이 없습니다"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "이 차량을 운전할 권한이 없습니다",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "이 트레일러의 열쇠를 만듭니다. 열쇠를 가지고 있으면 짐칸을 잠그고 풀 수 있습니다.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "트레일러 열쇠로 짐칸을 잠급니다. 잠겨 있는 동안에는 본인을 포함해 누구의 인벤토리 창에도 짐칸이 나오지 않습니다.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "트레일러 열쇠로 짐칸 잠금을 풀어 인벤토리 창에 다시 나오게 합니다.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "짐칸이 잠겨 있습니다. 새 열쇠는 잠금을 푼 상태에서만 만들 수 있습니다.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "이 차량에 이 작업을 할 권한이 없습니다"
 }

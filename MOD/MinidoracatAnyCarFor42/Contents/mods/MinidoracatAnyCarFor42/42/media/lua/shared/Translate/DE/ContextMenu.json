@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Schlüssel anfertigen",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Kurzschluss entfernen",
     "ContextMenu_MinidoracatAnyCar_Upright": "Fahrzeug aufrichten",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Fahrzeug aus dem Boden ziehen"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Fahrzeug aus dem Boden ziehen",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Anhängerschlüssel anfertigen",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Anhänger abschließen",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Anhänger aufschließen"
 }

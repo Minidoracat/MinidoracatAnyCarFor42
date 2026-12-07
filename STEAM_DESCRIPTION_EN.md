@@ -35,6 +35,7 @@ Adds repair methods for every vehicle part, so you can repair parts while they a
 [*] [b]Dismantle any vehicle[/b]: Intact cars and trailers can be cut up with a propane torch
 [*] [b]Materials in one bag[/b]: Everything goes into one garbage bag, so piles of items on the ground do not lag nearby players
 [*] [b]Vehicle keys[/b]: Make a key for a hotwired vehicle, remove the hotwire, and copy vehicle keys
+[*] [b]Trailer keys[/b]: Make a key for a trailer and lock its trunk with it
 [*] [b]Flip vehicles upright[/b]: Use a jack to put an overturned vehicle, or one that sank into the ground, back on the ground
 [*] [b]Works on multiplayer servers[/b]: The server re-checks every result before applying it
 [/list]

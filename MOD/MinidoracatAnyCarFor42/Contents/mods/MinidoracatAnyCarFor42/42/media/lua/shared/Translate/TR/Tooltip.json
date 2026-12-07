@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Aracı yeniden tekerleklerinin üzerine, zemine koyar. Kriko harcanmaz.",
     "Tooltip_MinidoracatAnyCar_Towing": "Önce römorku ayır",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Bu araç şu anda hareket ediyor. Biraz sonra tekrar dene.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "Bu aracı sürme iznin yok"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Bu aracı sürme iznin yok",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Bu römork için bir anahtar yapar. Anahtar üzerindeyken römorkun yük bölmesini kilitleyip açabilirsin.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Römorkun yük bölmesini anahtarıyla kilitler. Kilitliyken, sen de dahil kimsenin ganimet penceresinde görünmez.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Römorkun yük bölmesinin kilidini anahtarıyla açar, böylece ganimet penceresinde yeniden görünür.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "Yük bölmesi kilitli. Yeni anahtar yalnızca kilit açıkken yapılabilir.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Bu araçta bunu yapma iznin yok"
 }

@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Make a Key",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Remove Hotwire",
     "ContextMenu_MinidoracatAnyCar_Upright": "Flip Vehicle Upright",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Pull Vehicle Out of the Ground"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Pull Vehicle Out of the Ground",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Make a Trailer Key",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Lock Trailer Trunk",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Unlock Trailer Trunk"
 }

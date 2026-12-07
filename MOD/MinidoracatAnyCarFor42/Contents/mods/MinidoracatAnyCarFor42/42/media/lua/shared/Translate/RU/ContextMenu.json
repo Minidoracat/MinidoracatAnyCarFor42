@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Сделать ключ",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Убрать перемычку зажигания",
     "ContextMenu_MinidoracatAnyCar_Upright": "Поставить автомобиль на колёса",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Вытащить автомобиль из-под земли"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Вытащить автомобиль из-под земли",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Сделать ключ от прицепа",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Запереть прицеп",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Отпереть прицеп"
 }

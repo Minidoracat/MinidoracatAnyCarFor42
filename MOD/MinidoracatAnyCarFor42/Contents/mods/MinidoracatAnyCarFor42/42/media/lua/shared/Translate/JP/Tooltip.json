@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "車両をタイヤが下になるように起こし、地面の上に置きます。ジャッキは消費しません。",
     "Tooltip_MinidoracatAnyCar_Towing": "先にトレーラーを外す",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "この車両は動いています。少し待ってからやり直してください。",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "この車両を運転する権限がありません"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "この車両を運転する権限がありません",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "このトレーラーの鍵を作ります。鍵を持っていれば、荷台に鍵をかけたり開けたりできます。",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "トレーラーの鍵で荷台に鍵をかけます。鍵がかかっている間は、自分を含めて誰のインベントリ画面にも荷台が表示されません。",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "トレーラーの鍵で荷台の鍵を開け、インベントリ画面に再び表示されるようにします。",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "荷台に鍵がかかっています。新しい鍵は、鍵が開いているときにしか作れません。",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "この車両でこの操作をする権限がありません"
 }

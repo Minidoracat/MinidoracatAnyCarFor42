@@ -110,6 +110,7 @@ local function fakeVehicle(script, opts)
         function v.square:AddWorldInventoryItem(item) self.dropped[#self.dropped + 1] = item; return item end
     end
     function v:getSquare() return self.square end
+    function v:getAreaCenter(area) return area ~= self.noArea and {} or nil end
     function v:getScript() return { getName = function() return script end } end
     function v:getScriptName() return "Base." .. script end
     function v:isRemovedFromWorld() return self.removed end
@@ -1933,6 +1934,233 @@ for _, fn in ipairs(gameStart) do fn() end
 check(ISMinidoracatAnyCarUpright:new(bob, flipped()):complete() == false, "Vehicle Manager 沒有登記介面：伺服器不做")
 MinidoracatVehicleManagerAPI = nil
 for _, fn in ipairs(gameStart) do fn() end
+end)()
+
+;(function()
+print("情境十六：拖車鑰匙與貨箱鎖")
+-- 假的 BaseVehicle 方法表：原版這裡一律放行，看本 MOD 擋不擋
+local vanillaCalls = 0
+local vehicleMethods = { canAccessContainer = function() vanillaCalls = vanillaCalls + 1; return true end }
+local vanillaAccess = vehicleMethods.canAccessContainer
+BaseVehicle = { class = {} }
+__classmetatables = { [BaseVehicle.class] = { __index = vehicleMethods } }
+local triggered = 0
+function triggerEvent(name) if name == "OnContainerUpdate" then triggered = triggered + 1 end end
+local got = {}
+Actions.addOrDropItem = function(chr, item)
+    got[#got + 1] = item
+    local inv = chr:getInventory()
+    inv.main[#inv.main + 1] = item
+    item.container = inv
+end
+local function bin()
+    local part = {}
+    function part:hasModData() return self.md ~= nil end
+    function part:getModData() self.md = self.md or {}; return self.md end
+    function part:getItemContainer() return {} end
+    function part:getVehicle() return self.vehicle end
+    function part:getTable() return nil end
+    function part:getArea() return "TruckBed" end
+    return part
+end
+local function trailer(opts)
+    opts = opts or {}
+    local v = fakeVehicle("Trailer", opts)
+    v.parts, v.keyId, v.sent = { bin(), { hasModData = function() return false end, getItemContainer = function() return nil end }, bin() }, 555, {}
+    v.class, v.parts[1].vehicle, v.parts[3].vehicle = "BaseVehicle", v, v
+    function v:getScript() return { getName = function() return "Trailer" end, getPassengerCount = function() return opts.seats or 0 end } end
+    function v:getPartCount() return #self.parts end
+    function v:getPartByIndex(i) return self.parts[i + 1] end
+    function v:getKeyId() return self.keyId end
+    function v:transmitPartModData() self.sent[#self.sent + 1] = "md" end
+    function v:transmitPartItem() self.sent[#self.sent + 1] = "item" end
+    function v:createVehicleKey() if opts.noKey then return nil end; return carKey(self.keyId) end
+    return v
+end
+local function smith(main, opts)
+    opts = opts or {}
+    local p, inv = mechanic({ MetalWelding = opts.welding or 3 }, main, opts.bag, opts.x)
+    function p:isTimedActionInstant() return opts.instant == true end
+    return p, inv
+end
+local function job(p, v, name) return ISMinidoracatAnyCarTrailerKey:new(p, v, name) end
+local function locks(v) return (v.parts[1].md or {})[D.TRAILER_LOCK], (v.parts[3].md or {})[D.TRAILER_LOCK] end
+
+local started, realEvents = {}, Events
+local capture = { Add = function(fn) started[#started + 1] = fn end }
+Events = setmetatable({ OnGameStart = capture, OnServerStarted = capture }, { __index = realEvents })
+require "MinidoracatAnyCar/TrailerKey"
+Events = realEvents
+check(debug.getlocal(ISMinidoracatAnyCarTrailerKey.new, 2) == "character" and debug.getlocal(ISMinidoracatAnyCarTrailerKey.new, 3) == "vehicle"
+    and debug.getlocal(ISMinidoracatAnyCarTrailerKey.new, 4) == "job", "new 的參數名和動作欄位同名（多人靠它送參數）")
+check(D.KEYS.trailer == nil and D.KEYS.lock == nil and D.KEYS.unlock == nil, "拖車的工作不在熱線動作認的 D.KEYS")
+check(vehicleMethods.canAccessContainer ~= vanillaAccess and D.vanillaAccess == vanillaAccess, "載入時包上 BaseVehicle.canAccessContainer")
+
+local t = trailer()
+local p, inv = smith({ file(), sheet() })
+check(#D.trailerBins(t) == 2 and not D.trailerLocked(D.trailerBins(t)) and t.parts[1].md == nil, "拖車：有容器的零件都是貨箱；只讀不替零件建 modData")
+local car = trailer({ seats = 4 })
+check(#D.trailerBins(car) == 0 and job(p, car, "make"):complete() == false, "有座位的車不是拖車：不做")
+check(job(p, t, "steal"):getDuration() == 1 and job(p, t, "steal"):complete() == false, "不認得的工作：時長 1、不做")
+local notCar = job(p, { class = "IsoPlayer" }, "lock")
+check(not notCar:isValid() and notCar:complete() == false, "目標不是車：不做")
+
+print("情境十六之一：伺服器配鑰匙、鎖上、打開")
+local make = job(p, t, "make")
+check(make.maxTime == 600 and job(p, t, "lock").maxTime == 1, "配鑰匙 600、鎖上一下就好")
+check(make:complete() == true and #got == 1 and got[1].keyId == 555, "配鑰匙：給這台拖車的鑰匙")
+check(inv:getCountTypeRecurse("Base.SmallSheetMetal") == 0 and inv:getCountTypeRecurse("Base.File") == 1, "用掉小鐵片、銼刀留著")
+check(logLines[#logLines] == "TRAILERKEY player=tester vehicle=Base.Trailer id=48213 keyid=555 bins=2", "log：" .. logLines[#logLines])
+inv.main[#inv.main + 1] = sheet()
+check(job(p, t, "make"):complete() == false and #got == 1, "身上已有鑰匙：不再配")
+check(job(p, t, "unlock"):complete() == false and t.parts[1].md == nil, "沒鎖：打不開")
+check(job(p, t, "lock"):complete() == true, "有鑰匙：鎖上")
+local a, b = locks(t)
+check(a == true and b == true and table.concat(t.sent, ",") == "md,item,md,item" and triggered == 0, "每個貨箱都鎖上、送 modData 與零件物品；伺服器不自己通知物品欄")
+check(logLines[#logLines] == "TRAILERLOCK player=tester vehicle=Base.Trailer id=48213 keyid=555 bins=2", "log：" .. logLines[#logLines])
+vanillaCalls = 0
+check(vehicleMethods.canAccessContainer(t, 0, p) == false and vehicleMethods.canAccessContainer(t, 2, p) == false and vanillaCalls == 0,
+    "鎖上的貨箱：物品欄不列（拿鑰匙的人也一樣）")
+check(vehicleMethods.canAccessContainer(t, 1, p) == true and vanillaCalls == 1, "其他零件照原版")
+check(job(p, t, "lock"):complete() == false, "已經鎖上：不再鎖")
+local stranger = smith({ file(), sheet() })
+check(job(stranger, t, "unlock"):complete() == false and job(stranger, t, "lock"):complete() == false, "沒鑰匙：不能鎖、不能開")
+check(D.trailerNeeds(stranger, t, "make") == "locked" and job(stranger, t, "make"):complete() == false and #got == 1, "多人：鎖著不能配新鑰匙")
+local bagged = smith({}, { bag = { carKey(555) } })
+check(D.trailerNeeds(bagged, t, "unlock") == "nokey", "鑰匙在背包的袋子裡：不算（同原版鎖車門）")
+SB.Keys = false
+check(vehicleMethods.canAccessContainer(t, 0, p) == true and not job(p, t, "unlock"):isValid() and job(p, t, "unlock"):complete() == false,
+    "沙盒關掉：鎖上的貨箱照常列出、不能開關")
+SB.Keys = nil
+t.sent = {}
+check(job(p, t, "unlock"):complete() == true and table.concat(t.sent, ",") == "md,item,md,item", "有鑰匙：打開")
+a, b = locks(t)
+check(a == nil and b == nil and vehicleMethods.canAccessContainer(t, 0, p) == true and vehicleMethods.canAccessContainer(t, 2, p) == true,
+    "打開後每個貨箱都照原版列出")
+check(logLines[#logLines]:match("^TRAILERUNLOCK ") ~= nil, "log：TRAILERUNLOCK")
+
+print("情境十六之二：配鑰匙的條件")
+check(D.trailerNeeds(smith({ sheet() }), t, "make") == "tools", "沒銼刀")
+check(D.trailerNeeds(smith({ file() }), t, "make") == "materials", "沒小鐵片")
+check(D.trailerNeeds(smith({ file(), sheet() }, { welding = 2 }), t, "make") == "skill", "金工不夠")
+SB.KeysWelding = 5
+check(D.trailerNeeds(smith({ file(), sheet() }), t, "make") == "skill", "金工門檻照沙盒 KeysWelding")
+SB.KeysWelding = nil
+check(D.trailerNeeds(smith({ file(), sheet() }, { x = 130 }), t, "make") == "far", "太遠")
+local broke, brokeInv = smith({ file(), sheet() })
+check(job(broke, trailer({ noKey = true }), "make"):complete() == false and brokeInv:getCountTypeRecurse("Base.SmallSheetMetal") == 1,
+    "鑰匙做不出來：不拿材料")
+check(job(smith({}, { instant = true }), t, "make"):getDuration() == 1, "即時動作：1")
+
+print("情境十六之三：單人")
+local realServer = isServer
+isServer = function() return false end
+local spT = trailer()
+local owner = smith({ carKey(555) })
+triggered = 0
+check(job(owner, spT, "lock"):complete() == true and triggered == 1, "單人：鎖上後直接通知物品欄")
+check(D.trailerNeeds(smith({ file(), sheet() }), spT, "make") == nil, "單人：鑰匙丟了，鎖著也能再配")
+isServer = realServer
+
+print("情境十六之四：右鍵選單")
+function getItemName(full) return full end
+local realClient = isClient
+isServer, isClient = function() return false end, function() return true end
+ISVehicleMenu.FillMenuOutsideVehicle = function() end -- 只看本 MOD 這一層
+require "MinidoracatAnyCar/TrailerKeyMenu"
+local menuPlayer, asked
+getSpecificPlayer = function() return menuPlayer end
+MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true end }
+local function menu(player, v, test)
+    menuPlayer, asked = player, {}
+    local context = { options = {} }
+    function context:addOption(name, target, fn, arg1, arg2)
+        local o = { name = name, fn = fn, arg1 = arg1, arg2 = arg2 }
+        self.options[#self.options + 1] = o
+        return o
+    end
+    ISVehicleMenu.FillMenuOutsideVehicle(0, context, v, test)
+    return context.options
+end
+local mt = trailer()
+local o = menu(smith({ file(), sheet() }), mt)
+check(#o == 2 and o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerKey" and o[1].notAvailable == false and o[1].fn == D.onTrailerKey
+    and o[1].arg1 == mt and o[1].arg2 == "make", "沒鑰匙、條件夠：配鑰匙可以選")
+check(o[2].name == "ContextMenu_MinidoracatAnyCar_TrailerLock" and o[2].notAvailable == true
+    and o[2].toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedKey") ~= nil, "沒鑰匙：鎖上不能選、寫出原因")
+check(table.concat(asked, ",") == "MANAGE,CARGO", "問 Vehicle Manager：配鑰匙要管理、鎖要載貨")
+o = menu(smith({}), mt)
+check(o[1].notAvailable == true and o[1].toolTip.description:match("<RGB:1,0,0> Base.File 0/1") ~= nil, "條件不夠：配鑰匙不能選、紅字列出")
+local holder = smith({ carKey(555) })
+o = menu(holder, mt)
+check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerLock" and o[1].notAvailable == false, "有鑰匙：只列鎖上")
+mt.parts[1]:getModData()[D.TRAILER_LOCK] = true
+o = menu(holder, mt)
+check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_TrailerUnlock" and o[1].notAvailable == false, "鎖著：列打開")
+o = menu(smith({ file(), sheet() }), mt)
+check(o[1].notAvailable == true and o[1].toolTip.description:match("Tooltip_MinidoracatAnyCar_TrailerLocked") ~= nil, "多人鎖著：配鑰匙不能選、寫出原因")
+check(menu(smith({ file(), sheet() }, { x = 120 }), trailer())[1].notAvailable == false, "太遠：可以選（會走過去）")
+MinidoracatVehicleManagerAPI.canUse = function() return false end
+o = menu(holder, mt)
+check(o[1].notAvailable == true and o[1].toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedPermission") ~= nil, "Vehicle Manager 不給：不能選")
+MinidoracatVehicleManagerAPI = nil
+check(#menu(holder, car) == 0 and #menu(holder, mt, true) == 0, "不是拖車、只是試探：不列")
+SB.Keys = false
+check(#menu(holder, mt) == 0, "沙盒關掉：不列")
+SB.Keys = nil
+local queued, realAdd, realPath, path = {}, ISTimedActionQueue.add, ISPathFindAction.pathToVehicleArea, nil
+ISPathFindAction.pathToVehicleArea = function(_, chr, v, area)
+    path = { Type = "ISPathFindAction", character = chr, vehicle = v, area = area }
+    return path
+end
+ISTimedActionQueue.add = function(action) queued[#queued + 1] = action end
+D.onTrailerKey(holder, mt, "unlock")
+check(#queued == 2 and queued[1] == path and path.vehicle == mt and path.area == "TruckBed" and queued[2].job == "unlock"
+    and queued[2].vehicle == mt and queued[2].character == holder, "選了：走到貨箱旁（不是車中心的鄰格）再排動作")
+D.onTrailerKey(holder, car, "unlock")
+check(#queued == 2, "不是拖車：不走、不排")
+local walkedTo
+luautils = { walkAdj = function(_, sq) walkedTo = sq; return false end }
+queued, mt.noArea = {}, "TruckBed"
+D.onTrailerKey(holder, mt, "unlock")
+check(walkedTo == mt:getSquare() and #queued == 1 and queued[1].job == "unlock", "車輛腳本沒有貨箱區域：改走到車旁，照樣排動作")
+luautils, mt.noArea = nil, nil
+ISTimedActionQueue.add, ISPathFindAction.pathToVehicleArea = realAdd, realPath
+isServer, isClient = realServer, realClient
+
+print("情境十六之五：Vehicle Manager 登記")
+local specs = {}
+MinidoracatVehicleManagerAPI = { registerActionAdapter = function(spec) specs[#specs + 1] = spec; return true end }
+for _, fn in ipairs(started) do fn() end
+local spec, probe = specs[#specs], { vehicle = {} }
+check(spec and spec.class == "ISMinidoracatAnyCarTrailerKey" and spec.action({ job = "make" })[1] == "MANAGE"
+    and spec.action({ job = "lock" })[1] == "CARGO" and spec.action({ job = "unlock" })[1] == "CARGO" and spec.action({ job = "steal" })[1] == "MANAGE"
+    and spec.stages[1] == "complete" and #spec.stages == 1 and spec.vehicleOf(probe) == probe.vehicle,
+    "配鑰匙登記成管理、鎖與開登記成載貨，只包 complete")
+local vt = trailer()
+check(job(smith({ carKey(555) }), vt, "lock"):complete() == true, "登記好：照做")
+MinidoracatVehicleManagerAPI = { registerActionAdapter = function() return false end }
+for _, fn in ipairs(started) do fn() end
+check(job(smith({ carKey(555) }), vt, "unlock"):complete() == false and locks(vt) == true, "Vehicle Manager 不收登記：伺服器不做")
+MinidoracatVehicleManagerAPI = { canUse = function() return true end }
+for _, fn in ipairs(started) do fn() end
+check(job(smith({ carKey(555) }), vt, "unlock"):complete() == false, "Vehicle Manager 沒有登記介面：伺服器不做")
+MinidoracatVehicleManagerAPI = nil
+for _, fn in ipairs(started) do fn() end
+
+print("情境十六之六：重新載入")
+Events = setmetatable({ OnGameStart = capture, OnServerStarted = capture }, { __index = realEvents })
+loaded["MinidoracatAnyCar/TrailerKey"] = nil
+local outer = vehicleMethods.canAccessContainer
+vehicleMethods.canAccessContainer = function() return false end -- 後來包在外面的別的 MOD（例：Vehicle Manager 的車上容器權限）
+require "MinidoracatAnyCar/TrailerKey"
+check(D.vanillaAccess == vanillaAccess and vehicleMethods.canAccessContainer(trailer(), 0, p) == false, "再載一次：不包兩層、不換掉別的 MOD 後來包的")
+vehicleMethods.canAccessContainer = outer
+D.vanillaAccess, __classmetatables = nil, nil
+loaded["MinidoracatAnyCar/TrailerKey"] = nil
+check(pcall(require, "MinidoracatAnyCar/TrailerKey") and D.vanillaAccess == nil, "找不到方法表：照樣載入、不裝鎖")
+check(D.trailerNeeds(smith({ carKey(555) }), trailer(), "lock") == "disabled", "鎖沒裝上：當成功能關閉，不讓人鎖")
+Events = realEvents
 end)()
 
 print()

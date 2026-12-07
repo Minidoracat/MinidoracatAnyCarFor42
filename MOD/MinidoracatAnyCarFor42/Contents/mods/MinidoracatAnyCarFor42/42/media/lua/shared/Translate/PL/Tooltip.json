@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Stawia pojazd z powrotem na koła, na ziemi. Podnośnik się nie zużywa.",
     "Tooltip_MinidoracatAnyCar_Towing": "Najpierw odczep przyczepę",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Ten pojazd jest w ruchu. Spróbuj ponownie za chwilę.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "Nie masz uprawnień do prowadzenia tego pojazdu"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Nie masz uprawnień do prowadzenia tego pojazdu",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Dorabia kluczyk do tej przyczepy. Mając go przy sobie, możesz zamykać i otwierać jej schowek.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Zamyka schowek przyczepy jej kluczykiem. Dopóki jest zamknięty, nie pojawia się w niczyim oknie łupów, także w twoim.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Otwiera schowek przyczepy jej kluczykiem, żeby znów pojawiał się w oknie łupów.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "Schowek jest zamknięty. Nowy kluczyk można dorobić tylko wtedy, gdy jest otwarty.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Nie masz uprawnień, żeby zrobić to z tym pojazdem"
 }

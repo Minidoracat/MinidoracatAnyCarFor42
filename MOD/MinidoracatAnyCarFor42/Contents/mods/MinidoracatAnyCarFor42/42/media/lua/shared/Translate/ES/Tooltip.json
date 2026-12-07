@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Vuelve a poner el vehículo sobre sus ruedas, en el suelo. El gato no se gasta.",
     "Tooltip_MinidoracatAnyCar_Towing": "Desengancha primero el remolque",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Este vehículo se está moviendo. Inténtalo de nuevo en un momento.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "No tienes permiso para conducir este vehículo"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "No tienes permiso para conducir este vehículo",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Hace una llave para este remolque. Llévala encima para cerrar y abrir su compartimento con llave.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Cierra con llave el compartimento del remolque. Mientras esté cerrado, no aparece en la ventana de botín de nadie, ni siquiera en la tuya.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Abre con llave el compartimento del remolque para que vuelva a aparecer en la ventana de botín.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "El compartimento está cerrado con llave. Solo se puede hacer una llave nueva mientras esté abierto.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "No tienes permiso para hacer esto con este vehículo"
 }

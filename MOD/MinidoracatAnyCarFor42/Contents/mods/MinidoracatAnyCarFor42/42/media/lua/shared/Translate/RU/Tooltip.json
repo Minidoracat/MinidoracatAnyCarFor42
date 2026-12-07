@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Ставит автомобиль обратно на колёса, на землю. Домкрат не расходуется.",
     "Tooltip_MinidoracatAnyCar_Towing": "Сначала отцепите прицеп",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Этот автомобиль сейчас движется. Попробуйте ещё раз чуть позже.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "У вас нет права водить этот автомобиль"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "У вас нет права водить этот автомобиль",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Делает ключ от этого прицепа. С ключом при себе можно запирать и отпирать его кузов.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Запирает кузов прицепа его ключом. Пока он заперт, он не виден ни в чьём окне добычи, включая ваше.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Отпирает кузов прицепа его ключом, чтобы он снова был виден в окне добычи.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "Кузов заперт. Новый ключ можно сделать, только пока он не заперт.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "У вас нет права делать это с этим автомобилем"
 }

@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "Anahtar Yap",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "Düz Kontağı Sök",
     "ContextMenu_MinidoracatAnyCar_Upright": "Aracı Düzelt",
-    "ContextMenu_MinidoracatAnyCar_Recover": "Aracı Yerden Çıkar"
+    "ContextMenu_MinidoracatAnyCar_Recover": "Aracı Yerden Çıkar",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "Römork Anahtarı Yap",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "Römorku Kilitle",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Römorkun Kilidini Aç"
 }

@@ -30,11 +30,11 @@ function D.onUpright(playerObj, vehicle)
     end
 end
 
--- Vehicle Manager 綁定的車要「駕駛」權限；沒裝就不擋。query：只問，不記拒絕
-local function vmAllows(playerObj, vehicle)
+-- Vehicle Manager 綁定的車要那一種權限（DRIVE、CARGO…）；沒裝就不擋。query：只問，不記拒絕。拖車鑰匙選單也用
+function D.vmAllows(playerObj, vehicle, action)
     local api = MinidoracatVehicleManagerAPI
     if not (api and api.canUse) then return true end
-    return api.canUse(playerObj, vehicle, "DRIVE", { query = true }) == true
+    return api.canUse(playerObj, vehicle, action, { query = true }) == true
 end
 
 -- 回傳：要不要列、能不能用、條件（每列 { 滿足嗎, 文字 }）。距離不擋：選了會走過去
@@ -47,7 +47,7 @@ local function state(playerObj, vehicle)
         rows[#rows + 1] = { has, getItemName(D.UPRIGHT_JACK) .. (has and " 1/1" or " 0/1") }
     end
     if REASON[why] then rows[#rows + 1] = { false, getText(REASON[why]) } end
-    if not vmAllows(playerObj, vehicle) then rows[#rows + 1] = { false, getText("Tooltip_MinidoracatAnyCar_NeedDrive") } end
+    if not D.vmAllows(playerObj, vehicle, "DRIVE") then rows[#rows + 1] = { false, getText("Tooltip_MinidoracatAnyCar_NeedDrive") } end
     local ok = true
     for _, row in ipairs(rows) do ok = ok and row[1] end
     return true, ok, rows

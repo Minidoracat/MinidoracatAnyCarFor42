@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "Stellt das Fahrzeug wieder auf die Räder und auf den Boden. Der Wagenheber wird nicht verbraucht.",
     "Tooltip_MinidoracatAnyCar_Towing": "Zuerst den Anhänger abkoppeln",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "Dieses Fahrzeug wird gerade bewegt. Versuche es gleich noch einmal.",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "Du darfst dieses Fahrzeug nicht fahren"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "Du darfst dieses Fahrzeug nicht fahren",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "Fertigt einen Schlüssel für diesen Anhänger an. Mit dem Schlüssel kannst du seinen Stauraum ab- und aufschließen.",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "Schließt den Stauraum des Anhängers mit seinem Schlüssel ab. Solange er abgeschlossen ist, erscheint er bei niemandem im Beutefenster, auch nicht bei dir.",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Schließt den Stauraum des Anhängers mit seinem Schlüssel auf, damit er wieder im Beutefenster erscheint.",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "Der Stauraum ist abgeschlossen. Ein neuer Schlüssel lässt sich nur anfertigen, solange er aufgeschlossen ist.",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Du darfst das bei diesem Fahrzeug nicht tun"
 }

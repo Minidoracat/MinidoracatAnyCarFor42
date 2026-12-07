@@ -16,5 +16,8 @@
     "ContextMenu_MinidoracatAnyCar_KeyMake": "配钥匙",
     "ContextMenu_MinidoracatAnyCar_KeyUnwire": "拆除短接",
     "ContextMenu_MinidoracatAnyCar_Upright": "翻正车辆",
-    "ContextMenu_MinidoracatAnyCar_Recover": "把车拉回地面"
+    "ContextMenu_MinidoracatAnyCar_Recover": "把车拉回地面",
+    "ContextMenu_MinidoracatAnyCar_TrailerKey": "配拖车钥匙",
+    "ContextMenu_MinidoracatAnyCar_TrailerLock": "锁上拖车货箱",
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "解锁拖车货箱"
 }

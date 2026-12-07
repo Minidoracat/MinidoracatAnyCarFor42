@@ -16,5 +16,10 @@
     "Tooltip_MinidoracatAnyCar_Upright": "把車扶正、放回地面。千斤頂不會消耗。",
     "Tooltip_MinidoracatAnyCar_Towing": "先解開拖車",
     "Tooltip_MinidoracatAnyCar_UprightBusy": "這台車正在移動，稍後再試",
-    "Tooltip_MinidoracatAnyCar_NeedDrive": "你沒有這台車的駕駛權限"
+    "Tooltip_MinidoracatAnyCar_NeedDrive": "你沒有這台車的駕駛權限",
+    "Tooltip_MinidoracatAnyCar_TrailerKey": "替這台拖車配一把鑰匙。帶著鑰匙就能鎖上、解鎖拖車的貨箱。",
+    "Tooltip_MinidoracatAnyCar_TrailerLock": "用這台拖車的鑰匙鎖上貨箱。鎖上後，所有人的物品欄都不會列出這個貨箱，包括你自己。",
+    "Tooltip_MinidoracatAnyCar_TrailerUnlock": "用這台拖車的鑰匙解鎖貨箱，物品欄就會再列出它。",
+    "Tooltip_MinidoracatAnyCar_TrailerLocked": "貨箱鎖著。要先解鎖，才能再配新的鑰匙。",
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "你沒有這台車的這項權限"
 }
