@@ -16,7 +16,7 @@
 
 ### 修正
 
-- **本 MOD 排在 that DAMN Library 前面時，零件拆解做不了，KI5 車輛有些零件也不能用本 MOD 修**：現在排前排後都正常，不必調整 MOD 順序。0.2.0 起會發生，只影響同時裝了 that DAMN Library 的玩家（GitHub issue #3）。
+- **本 MOD 排在 that DAMN Library 前面時，開遊戲會跳出錯誤，部分 KI5 零件不能用本 MOD 修理或拆解**：現在排前排後都正常，不必調整 MOD 順序。0.2.0 起會發生，只影響同時裝了 that DAMN Library 的玩家（GitHub issue #3）。
 
 > 技術要點：零件分類改在所有 MOD 的 `OnGameBoot` 都跑完後才做；到那時物品腳本還是沒有 `ItemType` 的零件會略過，console 印一行 `skipped N vehicle parts without ItemType`。
 

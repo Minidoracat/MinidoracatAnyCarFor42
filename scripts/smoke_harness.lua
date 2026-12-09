@@ -646,13 +646,14 @@ local scriptItems = {
     scriptItem("Base", "ModRoofrack9", true, 0), scriptItem("Base", "PumpRotor", true, 0), scriptItem("Base", "EvPackBattery", true, 0),
     scriptItem("Base", "LightbarBlue", true, 0), scriptItem("Base", "LooseTrunk", true, 0, 10),
 }
+local engineErrors = 0
 function instanceItem(full)
     if full == "Base.Garbagebag" then return fakeBag(full) end
     local item = fakeItem(full)
     for _, s in ipairs(scriptItems) do
         if s.getFullName() == full then
-            -- 引擎遇到沒有 ItemType 的物品直接丟例外（Item.java:1828），不會回 nil
-            if not s.itemType then error("NullPointerException: \"item\" is null at Item.InstanceItem") end
+            -- 引擎遇到沒有 ItemType 的物品丟 NPE（Item.java:1828），Kahlua 印錯誤堆疊後回 nil（MethodCaller.java:39-43）
+            if not s.itemType then engineErrors = engineErrors + 1; return nil end
             item.vehicleType = s.vehicleType
         end
     end
@@ -703,9 +704,9 @@ do
 local ki5Door = scriptItem("KI5", "93fordF350FrontDoor2", true, 1)
 ki5Door.itemType = nil
 scriptItems[#scriptItems + 1] = ki5Door
-local ok, err = pcall(D.registerParts)
-check(ok and not doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
-    "還沒有 ItemType 的零件略過，不呼叫 instanceItem、不中斷：" .. tostring(err))
+D.registerParts()
+check(engineErrors == 0 and not doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
+    "還沒有 ItemType 的零件略過，不呼叫 instanceItem（引擎錯誤 " .. engineErrors .. " 次）")
 local function damnlibBoot()
     for _, s in ipairs(scriptItems) do s.itemType = s.itemType or "base:normal" end
 end
@@ -727,9 +728,9 @@ local function count(fn)
     return c
 end
 check(bootHandlers[1] == D.registerPartsLast and count(D.registerParts) == 0, "開機前：本 MOD 的開機處理排在 damnlib 前面")
-ok, err = pcall(bootGame)
-check(ok and doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
-    "分類排到 damnlib 之後：KI5 零件照樣填進修法：" .. tostring(err))
+bootGame()
+check(engineErrors == 0 and doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
+    "分類排到 damnlib 之後：KI5 零件照樣填進修法，沒有引擎錯誤")
 check(bootHandlers[#bootHandlers] == D.registerParts, "分類排在 OnGameBoot 清單最後")
 bootGame()
 check(count(D.registerParts) == 1, "再觸發一次 OnGameBoot：分類只留一份")

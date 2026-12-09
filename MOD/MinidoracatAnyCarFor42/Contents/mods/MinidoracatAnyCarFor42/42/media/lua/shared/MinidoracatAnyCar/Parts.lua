@@ -108,7 +108,7 @@ function D.registerParts()
         -- 認不出類別的多半不是車的零件（別的 MOD 的機具、警示燈）；電池不收（電動車 MOD 的高壓電池）
         local part = script:isMechanicsLoot() and script:getConditionMax() > 0
         if part and not script:getItemType() then
-            -- 沒有 ItemType 的物品 instanceItem 在 Java 丟例外（Item.java:1485 沒有對應分支，:1828 對 null 取值），不是回 nil
+            -- 沒有 ItemType 的物品 instanceItem 在 Java 丟 NPE（Item.java:1485 沒有對應分支，:1828 對 null 取值），Kahlua 印錯誤堆疊後回 nil
             untyped = untyped + 1
         elseif part then
             local full = script:getFullName()
