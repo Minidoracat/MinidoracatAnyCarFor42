@@ -99,13 +99,18 @@ function D.registerParts()
     end
 
     D.partsByClass = {}
+    local untyped = 0
     local items = scripts:getAllItems()
     for i = 0, items:size() - 1 do
         local script = items:get(i)
         -- 車輛零件：物品腳本有 VehicleType 的都算（工具、油桶、燈泡、收音機都沒有）。
         -- 車輛 MOD 沒寫 VehicleType 的零件：有寫 ConditionMax（沒寫時引擎給 10）而且名稱認得出類別才算。
         -- 認不出類別的多半不是車的零件（別的 MOD 的機具、警示燈）；電池不收（電動車 MOD 的高壓電池）
-        if script:isMechanicsLoot() and script:getConditionMax() > 0 then
+        local part = script:isMechanicsLoot() and script:getConditionMax() > 0
+        if part and not script:getItemType() then
+            -- 沒有 ItemType 的物品 instanceItem 在 Java 丟例外（Item.java:1485 沒有對應分支，:1828 對 null 取值），不是回 nil
+            untyped = untyped + 1
+        elseif part then
             local full = script:getFullName()
             local class = D.classify(script:getName())
             local item = instanceItem(full)
@@ -121,6 +126,7 @@ function D.registerParts()
             end
         end
     end
+    if untyped > 0 then print(D.LOG .. "skipped " .. untyped .. " vehicle parts without ItemType") end
 
     -- 拆解配方：腳本只寫工具，零件那一列在這裡加上。這一類沒有零件、或那一列沒加上，配方就關著（OnTest 看 salvageReady）
     D.salvageReady = {}
@@ -146,4 +152,12 @@ function D.registerParts()
     end
 end
 
-Events.OnGameBoot.Add(D.registerParts)
+-- 舊格式的車輛 MOD 零件（只寫 Type = Normal）42.13 起沒有 ItemType，要等前置 MOD（KI5 的 damnlib）在 OnGameBoot 補上。
+-- 引擎照索引跑 OnGameBoot 的清單、每次重讀長度（Event.java:31、:52），開機當中再加進去的排在這一輪最後，
+-- 所以分類不受 MOD 載入順序影響。先 Remove：同一個 Lua 環境再觸發一次 OnGameBoot 時不會加兩份
+function D.registerPartsLast()
+    Events.OnGameBoot.Remove(D.registerParts)
+    Events.OnGameBoot.Add(D.registerParts)
+end
+
+Events.OnGameBoot.Add(D.registerPartsLast)

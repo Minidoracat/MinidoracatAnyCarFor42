@@ -35,16 +35,18 @@ function isServer() return true end
 function writeLog(_, text) logLines[#logLines + 1] = text end
 function getText(key) return key end
 
-local tickHandlers, clientCommandHandlers = {}, {}
+local tickHandlers, clientCommandHandlers, bootHandlers = {}, {}, {}
 Events = setmetatable({}, {
     __index = function(_, name)
         return {
             Add = function(fn)
                 if name == "OnTick" then tickHandlers[#tickHandlers + 1] = fn
+                elseif name == "OnGameBoot" then bootHandlers[#bootHandlers + 1] = fn
                 elseif name == "OnClientCommand" then clientCommandHandlers[#clientCommandHandlers + 1] = fn end
             end,
             Remove = function(fn)
-                for i = #tickHandlers, 1, -1 do if tickHandlers[i] == fn then table.remove(tickHandlers, i) end end
+                local list = name == "OnGameBoot" and bootHandlers or tickHandlers
+                for i = #list, 1, -1 do if list[i] == fn then table.remove(list, i) end end
             end,
         }
     end,
@@ -631,7 +633,7 @@ local recipeLoads, recipeInputs = {}, { AnyCarSalvageDoor = 2, AnyCarSalvageMuff
 local function scriptItem(module, name, mechanic, vehicleType, conditionMax)
     return { getFullName = function() return module .. "." .. name end, getName = function() return name end,
         isMechanicsLoot = function() return mechanic end, getConditionMax = function() return conditionMax or 100 end,
-        vehicleType = vehicleType }
+        vehicleType = vehicleType, itemType = "base:normal", getItemType = function(self) return self.itemType end }
 end
 -- 沒寫 ConditionMax 的物品，引擎給 10（Item.java:133）
 local scriptItems = {
@@ -647,7 +649,13 @@ local scriptItems = {
 function instanceItem(full)
     if full == "Base.Garbagebag" then return fakeBag(full) end
     local item = fakeItem(full)
-    for _, s in ipairs(scriptItems) do if s.getFullName() == full then item.vehicleType = s.vehicleType end end
+    for _, s in ipairs(scriptItems) do
+        if s.getFullName() == full then
+            -- 引擎遇到沒有 ItemType 的物品直接丟例外（Item.java:1828），不會回 nil
+            if not s.itemType then error("NullPointerException: \"item\" is null at Item.InstanceItem") end
+            item.vehicleType = s.vehicleType
+        end
+    end
     function item:getMechanicType() return self.vehicleType or 0 end
     return item
 end
@@ -688,6 +696,45 @@ SB.Salvage = false
 check(D.salvageTest.Door() == false and MinidoracatAnyCar_salvageInMenu({ recipe = { getName = function() return "AnyCarSalvageDoor" end } }) == false,
     "沙盒關掉零件拆解：不能做、不列在清單")
 SB.Salvage = nil
+
+print("情境六之二：本 MOD 排在 damnlib 前面開機（issue #3）")
+do
+-- 舊格式的 KI5 零件沒有 ItemType，damnlib 的 OnGameBoot 才補上
+local ki5Door = scriptItem("KI5", "93fordF350FrontDoor2", true, 1)
+ki5Door.itemType = nil
+scriptItems[#scriptItems + 1] = ki5Door
+local ok, err = pcall(D.registerParts)
+check(ok and not doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
+    "還沒有 ItemType 的零件略過，不呼叫 instanceItem、不中斷：" .. tostring(err))
+local function damnlibBoot()
+    for _, s in ipairs(scriptItems) do s.itemType = s.itemType or "base:normal" end
+end
+bootHandlers[#bootHandlers + 1] = damnlibBoot
+-- 照引擎跑 OnGameBoot：照索引往下、每次重讀長度，跑完的那個被拿掉就退一格（Event.java:52-63）
+local function bootGame()
+    local n = 1
+    while n <= #bootHandlers do
+        local fn = bootHandlers[n]
+        fn()
+        local still = false
+        for _, h in ipairs(bootHandlers) do still = still or h == fn end
+        n = still and n + 1 or n
+    end
+end
+local function count(fn)
+    local c = 0
+    for _, h in ipairs(bootHandlers) do if h == fn then c = c + 1 end end
+    return c
+end
+check(bootHandlers[1] == D.registerPartsLast and count(D.registerParts) == 0, "開機前：本 MOD 的開機處理排在 damnlib 前面")
+ok, err = pcall(bootGame)
+check(ok and doorWeld:getRequiredItem():contains("KI5.93fordF350FrontDoor2"),
+    "分類排到 damnlib 之後：KI5 零件照樣填進修法：" .. tostring(err))
+check(bootHandlers[#bootHandlers] == D.registerParts, "分類排在 OnGameBoot 清單最後")
+bootGame()
+check(count(D.registerParts) == 1, "再觸發一次 OnGameBoot：分類只留一份")
+table.remove(scriptItems)
+end
 
 print("情境七：伺服器修理裝在車上的零件")
 local function torch() return fakeItem("Base.BlowTorch", { uses = 10 }) end
