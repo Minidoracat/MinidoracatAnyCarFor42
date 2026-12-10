@@ -7,6 +7,7 @@
     "Tooltip_MinidoracatAnyCar_Skipped": "Ignorar %1: %2",
     "Tooltip_MinidoracatAnyCar_Blocked": "Outro mod não permite esta reparação neste veículo",
     "Tooltip_MinidoracatAnyCar_rebuild": "Qualidade do Motor: %1 -> %2",
+    "Tooltip_MinidoracatAnyCar_RebuildTime": "Tempo: cerca de %1 s",
     "Tooltip_MinidoracatAnyCar_heater": "Condição: %1 -> %2",
     "Tooltip_MinidoracatAnyCar_Strip": "Retira uma a uma todas as peças que consegues retirar e depois desmonta o veículo. Demora muito tempo.",
     "Tooltip_MinidoracatAnyCar_Salvage": "Peças partidas também servem. Mais habilidade, mais itens.",

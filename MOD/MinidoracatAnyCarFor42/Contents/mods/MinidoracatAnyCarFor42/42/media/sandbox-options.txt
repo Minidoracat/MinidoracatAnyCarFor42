@@ -94,6 +94,16 @@ option MinidoracatAnyCar.EngineRebuildParts
     translation = MinidoracatAnyCar_EngineRebuildParts,
 }
 
+option MinidoracatAnyCar.EngineRebuildSkillDiscount
+{
+    type = integer,
+    min = 0,
+    max = 10,
+    default = 10,
+    page = MinidoracatAnyCar,
+    translation = MinidoracatAnyCar_EngineRebuildSkillDiscount,
+}
+
 option MinidoracatAnyCar.Keys
 {
     type = boolean,

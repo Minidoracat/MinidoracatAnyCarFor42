@@ -14,12 +14,13 @@ D.REPAIR_DIST = 12 -- 修理時玩家到車中心的格數上限；聯結車的�
 D.FIX_TIME = 150 -- 本 MOD 修法的動作時間（tick），再乘沙盒 RepairTimeMult；原版修法維持 60
 D.XP_BONUS = 4 -- 原版每項技能給 3–5 點（FixingManager.addXp）；RepairXPMult 多出來的部分照平均值補
 
--- 翻新引擎、修理沒有物品的零件的條件與效果。materials 是函式：數量可以來自沙盒
+-- 翻新引擎、修理沒有物品的零件的條件與效果。materials(character, vehicle) 是函式：數量可以來自沙盒或技工等級
 D.ENGINE = {
+    -- time、xp、materials 是一整段（step 點品質）的量；一段可以少於 step 點，照點數比例算（D.rebuildPlan）
     rebuild = {
         tool = "WRENCH", toolItem = "Base.Wrench", mechanics = 5, time = 600, xp = 10,
-        step = 10, -- 每次加幾點品質，最高 100
-        materials = function() return { { "Base.EngineParts", D.sandbox("EngineRebuildParts", 10) } } end,
+        step = 10, -- 一段最多加幾點品質，最高 100
+        materials = function(character, vehicle) return { { "Base.EngineParts", D.rebuildPerStep(character, vehicle) } } end,
     },
     -- 沒有物品、不是容器的零件：加熱器
     heater = {
@@ -278,6 +279,11 @@ end
 
 -- ===== 翻新引擎、修理沒有物品的零件 =====
 
+-- 技工門檻：規格與這台車原版修引擎要求的等級取高者（Tesla 是 6）
+local function requiredLevel(spec, vehicle)
+    return math.max(spec.mechanics, vehicle:getScript():getEngineRepairLevel())
+end
+
 -- 回傳：不能做的原因（可以做是 nil）、條件清單（給選單顯示；伺服器照它扣材料）。三個參數都要傳
 -- 清單每列 { item = 物品全名 | perk = 技能, have = 現有, need = 需要 }
 function D.engineNeeds(character, part, job)
@@ -291,11 +297,12 @@ function D.engineNeeds(character, part, job)
         if entry.have < entry.need and not why then why = entry.perk and "skill" or "materials" end
     end
     row({ item = spec.toolItem, have = inventory:getFirstTagEvalRecurse(ItemTag[spec.tool], notBroken) and 1 or 0, need = 1, keep = true })
-    for _, material in ipairs(spec.materials()) do
-        row({ item = material[1], have = inventory:getCountTypeRecurse(material[1]), need = material[2] })
+    for _, material in ipairs(spec.materials(character, vehicle)) do
+        -- 翻新照比例：這一列只要求修 1 點的量，實際用量由 D.rebuildPlan 算
+        local need = job == "rebuild" and math.ceil(material[2] / spec.step) or material[2]
+        row({ item = material[1], have = inventory:getCountTypeRecurse(material[1]), need = need })
     end
-    row({ perk = Perks.Mechanics, have = character:getPerkLevel(Perks.Mechanics),
-        need = math.max(spec.mechanics, vehicle:getScript():getEngineRepairLevel()) })
+    row({ perk = Perks.Mechanics, have = character:getPerkLevel(Perks.Mechanics), need = requiredLevel(spec, vehicle) })
     if job == "rebuild" then
         if not D.sandbox("EngineRebuild", true) then return "disabled", rows end
         -- 先用原版把狀況修滿，才能翻新品質
@@ -309,22 +316,47 @@ function D.engineNeeds(character, part, job)
     return why, rows
 end
 
+-- 翻新引擎每 step 點品質用幾個引擎零件：沙盒 EngineRebuildParts 是剛好達到門檻的價錢，
+-- 技工比這台車的門檻每高 1 級少 EngineRebuildSkillDiscount %（沙盒 0 到 10，10 級最多半價），不滿一個算一個
+function D.rebuildPerStep(character, vehicle)
+    local spec = D.ENGINE.rebuild
+    local over = math.max(0, character:getPerkLevel(Perks.Mechanics) - requiredLevel(spec, vehicle))
+    local percent = 100 - D.sandbox("EngineRebuildSkillDiscount", 10) * over
+    return math.max(1, math.ceil(D.sandbox("EngineRebuildParts", 10) * percent / 100)) -- 至少 1：手改設定檔超出範圍時也不會除以 0
+end
+
+-- 翻新引擎這一次修幾點、用掉幾個零件：每 step 點品質用 D.rebuildPerStep 個，零件不夠時照比例修，不滿一個算一個。
+-- 同一個技工等級下，分開做不會比一次做便宜（無條件進位）。cap：這次最多修幾點。兩端共用（選單、排程、伺服器）
+function D.rebuildPlan(character, vehicle, cap)
+    local spec = D.ENGINE.rebuild
+    local material = spec.materials(character, vehicle)[1]
+    local have = character:getInventory():getCountTypeRecurse(material[1])
+    local points = math.max(0, math.min(cap, 100 - vehicle:getEngineQuality(), math.floor(have * spec.step / material[2])))
+    return points, math.ceil(points * material[2] / spec.step)
+end
+
 -- 引擎出力照原版生成引擎時的算法跟著品質走（Vehicles.lua 的 Vehicles.Create.Engine）
 local function enginePower(vehicle, quality)
     return vehicle:getScript():getEngineForce() * math.max(0.6, math.min(100, quality * 1.6) / 100)
 end
 
-function D.engineWork(character, part, job)
+-- cap：翻新這一段最多修幾點（其他工作不用，照樣要傳）
+function D.engineWork(character, part, job, cap)
     local why, rows = D.engineNeeds(character, part, job)
+    -- 翻新時引擎已經滿了（多人合修：完成通知比品質同步早到時，客戶端會多排一段）：什麼都不做、當成完成。
+    -- 回 false 的話客戶端會清掉整條佇列，關引擎蓋和後面的動作都不見
+    if why == "full" and job == "rebuild" then return true end
     if why then return refuse(job, why, character) end
     local spec, vehicle, inventory = D.ENGINE[job], part:getVehicle(), character:getInventory()
+    local gain, used
+    if job == "rebuild" then gain, used = D.rebuildPlan(character, vehicle, cap) end
     for _, entry in ipairs(rows) do
-        if entry.item and not entry.keep then D.takeItems(inventory, entry.item, entry.need) end
+        if entry.item and not entry.keep then D.takeItems(inventory, entry.item, used or entry.need) end
     end
     local before, after
     if job == "rebuild" then
         before = vehicle:getEngineQuality()
-        after = math.min(100, before + spec.step)
+        after = before + gain
         vehicle:setEngineFeature(after, vehicle:getEngineLoudness(), enginePower(vehicle, after))
         vehicle:updatePartStats() -- 引擎音量照車輛腳本與消音器重算；上一行會把傳進去的音量再縮一次
         vehicle:transmitEngine()
@@ -340,15 +372,15 @@ function D.engineWork(character, part, job)
         part:setCondition(after)
         vehicle:transmitPartCondition(part)
     end
-    addXp(character, Perks.Mechanics, spec.xp)
+    addXp(character, Perks.Mechanics, gain and spec.xp * gain / spec.step or spec.xp)
     character:sendObjectChange(IsoObjectChange.MECHANIC_ACTION_DONE, { success = true })
     writeLog("MinidoracatAnyCar", string.format("%s player=%s vehicle=%s id=%d value=%d>%d%s", string.upper(job),
         D.who(character), tostring(vehicle:getScriptName()), vehicle:getSqlId(), before, after,
-        job == "rebuild" and "" or " part=" .. tostring(part:getId())))
+        job == "rebuild" and string.format(" parts=%d", used) or " part=" .. tostring(part:getId())))
     return true
 end
 
--- 參數名要和動作表的欄位同名（多人照參數名送值）。anycar 是 { job = "rebuild" | "heater" | "bin" }；
+-- 參數名要和動作表的欄位同名（多人照參數名送值）。anycar 是 { job = "rebuild" | "heater" | "bin", points = 翻新這段的點數 }；
 -- 原版與別的 MOD 只傳四個參數，這時不是表，照原版修引擎
 -- anycar 不能改成 ... 接：多人只把 new 的固定參數送到伺服器（NetTimedAction.java:41-51），少傳時靠下面的型別檢查擋殘值
 local vanillaEngineNew = ISRepairEngine.new
@@ -362,12 +394,22 @@ function ISRepairEngine:new(character, part, item, maxTimeInit, anycar)
     return o
 end
 
--- 本 MOD 的工作用規格裡的時間，不看傳進來的 maxTimeInit
+-- 翻新這一段最多修幾點：客戶端送來的 points，沒帶或不是 1 以上的數字就是一整段。
+-- 時間照這個點數算、伺服器修的點數不超過它，所以送假值只會修得少，換不到更短的時間
+local function rebuildCap(anycar)
+    local points, step = anycar.points, D.ENGINE.rebuild.step
+    if type(points) ~= "number" or not (points >= 1) then return step end
+    return math.min(step, math.floor(points))
+end
+
+-- 本 MOD 的工作用規格裡的時間，不看傳進來的 maxTimeInit；翻新照這段的點數比例
 local vanillaEngineDuration = ISRepairEngine.getDuration
 function ISRepairEngine:getDuration()
     if not self.anycar then return vanillaEngineDuration(self) end
     if self.character:isTimedActionInstant() then return 1 end
-    return D.ENGINE[self.anycar.job].time
+    local spec = D.ENGINE[self.anycar.job]
+    if self.anycar.job == "rebuild" then return spec.time * rebuildCap(self.anycar) / spec.step end
+    return spec.time
 end
 
 -- 客戶端：本 MOD 的工作條件不符時直接中止。材料與「已滿」不在這裡擋：工作做完時伺服器扣材料、改狀況，
@@ -388,5 +430,5 @@ end
 local vanillaEngineComplete = ISRepairEngine.complete
 function ISRepairEngine:complete()
     if not self.anycar then return vanillaEngineComplete(self) end
-    return D.engineWork(self.character, self.part, self.anycar.job)
+    return D.engineWork(self.character, self.part, self.anycar.job, rebuildCap(self.anycar))
 end

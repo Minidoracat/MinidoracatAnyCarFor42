@@ -7,6 +7,7 @@
     "Tooltip_MinidoracatAnyCar_Skipped": "Skip %1: %2",
     "Tooltip_MinidoracatAnyCar_Blocked": "Another mod does not allow this repair on this vehicle",
     "Tooltip_MinidoracatAnyCar_rebuild": "Engine quality: %1 -> %2",
+    "Tooltip_MinidoracatAnyCar_RebuildTime": "Time: about %1 sec",
     "Tooltip_MinidoracatAnyCar_heater": "Condition: %1 -> %2",
     "Tooltip_MinidoracatAnyCar_Strip": "Removes every part you are able to remove, one by one, then dismantles the vehicle. This takes a long time.",
     "Tooltip_MinidoracatAnyCar_Salvage": "Broken parts work too. Higher skills find more.",

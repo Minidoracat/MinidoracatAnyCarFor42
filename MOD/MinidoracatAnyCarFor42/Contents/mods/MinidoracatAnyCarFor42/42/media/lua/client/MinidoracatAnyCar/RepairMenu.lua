@@ -174,9 +174,11 @@ local function addRepair(context, playerObj, part)
     end
 end
 
--- 條件都夠、動作卻不成立：別的 MOD 包住這個原版動作，不讓它用在這台車上。這時選項不能選、「修理全部零件」略過，都寫出原因
+-- 條件都夠、動作卻不成立：別的 MOD 包住這個原版動作，不讓它用在這台車上，或覆寫 new 時沒把工作表傳下去（排進去會變成原版修引擎）。
+-- 這時選項不能選、「修理全部零件」略過，都寫出原因
 local function blocked(playerObj, part, job)
-    return not ISRepairEngine:new(playerObj, part, nil, 0, { job = job }):isValid()
+    local probe = ISRepairEngine:new(playerObj, part, nil, 0, { job = job })
+    return not probe.anycar or not probe:isValid()
 end
 
 -- 修理全部零件：每個零件挑現在材料與技能都夠、修最多的修法；沒有物品的零件用 D.partJob 的那一組。
@@ -286,10 +288,53 @@ local function addRepairAll(context, playerObj, vehicle)
     if #todo == 0 then option.notAvailable = true end
 end
 
--- 排翻新引擎或修理沒有物品的零件，回傳排進去的動作（沒有工具回 nil）；
+-- 玩家佇列裡已經有這個引擎的翻新：一次點擊會排到滿，再點一次不另外排
+local function rebuildQueued(playerObj, part)
+    for _, queued in ipairs(ISTimedActionQueue.getTimedActionQueue(playerObj).queue) do
+        if queued.Type == "ISRepairEngine" and queued.part == part and queued.anycar and queued.anycar.job == "rebuild" then
+            return true
+        end
+    end
+    return false
+end
+
+-- 翻新一次排一段（最多 step 點），這段的 perform 再把下一段排在它後面；關引擎蓋跟最後一段一起排。
+-- perform 時用客戶端當下的零件與品質再算一次剩幾點：多人時這段的結果多半已同步，別人一起修到滿或零件少了就少排，
+-- 免得排一段注定被拒的（被拒會清掉後面的動作）；還沒同步時算出來不會比點擊時少。伺服器每段再照當下的零件與品質夾一次。
+-- 多人時客戶端的 perform 要等伺服器完成這段（被拒就 forceStop，後面不排）；單人 perform 在 complete 前，被拒時後面那段也會被拒，段數有上限。
+-- 不在點擊時一次排完：車輛保護類 MOD 在排入時開始計時，長的一輪尾段與關引擎蓋會過期
+local function queueRebuild(playerObj, part, tool, left, cover, previous)
+    local spec, vehicle = D.ENGINE.rebuild, part:getVehicle()
+    local points = math.min(spec.step, left)
+    local action = ISRepairEngine:new(playerObj, part, tool, spec.time, { job = "rebuild", points = points })
+    if previous then ISTimedActionQueue.addAfter(previous, action) else ISTimedActionQueue.add(action) end
+    if left > points then
+        local perform = action.perform
+        action.perform = function(self)
+            local rest = D.rebuildPlan(playerObj, vehicle, left - points)
+            if rest >= 1 then
+                queueRebuild(playerObj, part, tool, rest, cover, self)
+            elseif cover then
+                ISTimedActionQueue.addAfter(self, ISCloseVehicleDoor:new(playerObj, vehicle, cover))
+            end
+            return perform(self)
+        end
+    elseif cover then
+        ISTimedActionQueue.addAfter(action, ISCloseVehicleDoor:new(playerObj, vehicle, cover))
+    end
+    return action
+end
+
+-- 排翻新引擎或修理沒有物品的零件，回傳排進去的（第一個）動作（沒有工具、翻新已在排或零件不夠修 1 點回 nil）；
 -- 走位與開引擎蓋照 ISVehicleMechanics.onRepairEngine（ISVehicleMechanics.lua:418-447）
 function D.onEngineJob(playerObj, part, job)
     local spec, vehicle = D.ENGINE[job], part:getVehicle()
+    local left = 0
+    if job == "rebuild" then
+        if rebuildQueued(playerObj, part) then return end
+        left = D.rebuildPlan(playerObj, vehicle, 100)
+        if left < 1 then return end
+    end
     local tool = playerObj:getInventory():getFirstTagEvalRecurse(ItemTag[spec.tool], notBroken)
     if not tool then return end
     if playerObj:getVehicle() then ISVehicleMenu.onExit(playerObj) end
@@ -303,6 +348,7 @@ function D.onEngineJob(playerObj, part, job)
         end
         ISTimedActionQueue.add(ISOpenVehicleDoor:new(playerObj, vehicle, cover))
     end
+    if job == "rebuild" then return queueRebuild(playerObj, part, tool, left, cover or nil, nil) end
     local action = ISRepairEngine:new(playerObj, part, tool, spec.time, { job = job })
     ISTimedActionQueue.add(action)
     if cover then ISTimedActionQueue.add(ISCloseVehicleDoor:new(playerObj, vehicle, cover)) end
@@ -315,19 +361,33 @@ local function addEngineJob(context, playerObj, part, job)
     if why == "gone" or why == "disabled" or why == "full" or why == "condition" then return end
     local name = D.jobName(job)
     local option = context:addOption(name, playerObj, D.onEngineJob, part, job)
+    local spec, vehicle = D.ENGINE[job], part:getVehicle()
+    -- 翻新：一次修到 100 或零件用完；材料列寫這一輪會用掉幾個，不夠修 1 點時照 engineNeeds 寫修 1 點要幾個
+    local total, cost = 0, 0
+    if job == "rebuild" then total, cost = D.rebuildPlan(playerObj, vehicle, 100) end
     local description = ""
     for _, row in ipairs(rows) do
-        description = description .. needLine(rowName(row), row.have, row.need)
+        description = description .. needLine(rowName(row), row.have, total > 0 and row.item and not row.keep and cost or row.need)
     end
     local stopped = not why and blocked(playerObj, part, job)
     if stopped then
         description = description .. " <LINE> " .. ISVehicleMechanics.bhs .. " " .. getText("Tooltip_MinidoracatAnyCar_Blocked")
     end
-    local spec, vehicle = D.ENGINE[job], part:getVehicle()
     if job == "rebuild" then
-        local quality = vehicle:getEngineQuality()
-        description = description .. " <LINE> <LINE> <RGB:1,1,1> "
-            .. getText("Tooltip_MinidoracatAnyCar_rebuild", quality, math.min(100, quality + spec.step))
+        -- 被擋時不預告品質與時間：做不到，而且工作表被弄丟時探測動作的時間是原版的
+        if total > 0 and not stopped then
+            local quality = vehicle:getEngineQuality()
+            -- 每段照動作自己的時間（瞬間動作、心情、手痛、體溫照原版 adjustMaxTime）加總；時間單位約 20 毫秒（NetTimedAction.java:78）。
+            -- 無條件進位：寫的是「約」，寧可多 1 秒（體溫修正常有 1.0006 這種尾數，18.01 秒會寫成 19 秒）
+            local ticks = 0
+            for done = 0, total - 1, spec.step do
+                local probe = ISRepairEngine:new(playerObj, part, nil, spec.time, { job = job, points = math.min(spec.step, total - done) })
+                ticks = ticks + probe:adjustMaxTime(probe.maxTime)
+            end
+            description = description .. " <LINE> <LINE> <RGB:1,1,1> "
+                .. getText("Tooltip_MinidoracatAnyCar_rebuild", quality, quality + total)
+                .. " <LINE> " .. getText("Tooltip_MinidoracatAnyCar_RebuildTime", math.ceil(ticks / 50))
+        end
     else
         local condition = part:getCondition()
         description = description .. " <LINE> <LINE> <RGB:1,1,1> " .. getText("Tooltip_MinidoracatAnyCar_heater", condition,

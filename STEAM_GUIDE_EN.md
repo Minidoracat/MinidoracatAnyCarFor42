@@ -102,9 +102,11 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [list]
 [*] [b]When it appears[/b]: the engine condition is at 100 (use the vanilla "Repair Engine" first) and engine quality is below 100.
 [*] [b]Where[/b]: in Vehicle Mechanics, right-click the engine and choose "Rebuild Engine".
-[*] [b]Needs[/b]: a wrench (not used up), 10 Spare Engine Parts (sandbox option) and Mechanics 5. If this vehicle's vanilla engine repair level is higher than 5, that level is used.
-[*] [b]Effect[/b]: +10 engine quality each time, up to 100. Engine power is recalculated from quality the vanilla way.
-[*] [b]Tooltip[/b]: shows "have/need" for the tool, materials and skill, and the quality before and after.
+[*] [b]Needs[/b]: a wrench (not used up), Mechanics 5, and Spare Engine Parts: 10 for every 10 quality when your Mechanics is exactly the required level (sandbox option). If this vehicle's vanilla engine repair level is higher than 5, that level is the requirement.
+[*] [b]Higher Mechanics uses fewer parts[/b]: each Mechanics level above the requirement uses 10% fewer parts per 10 quality (sandbox option); any fraction of a part counts as a whole part. For a vehicle that needs level 5: 9 parts at level 6, 7 at level 8, 5 at level 10. The tooltip already shows the reduced amount. If you level up during a rebuild, later steps use fewer parts but the total quality stays what was planned when you clicked; the saved parts stay with you, so click again to keep going.
+[*] [b]Effect[/b]: one click rebuilds step by step, up to 10 quality per step, until the engine reaches 100 or you run out of parts. With fewer parts than a full step, it rebuilds in proportion (4 parts give 4 quality at exactly the required level); any fraction of a part counts as a whole part. Engine power is recalculated from quality the vanilla way.
+[*] [b]Stopping midway[/b]: finished steps are kept, and only their parts are used; the step you stopped does not use any.
+[*] [b]Tooltip[/b]: shows "have/need" for the tool, materials and skill, with the parts this click will use, plus the quality before and after and roughly how many seconds it takes.
 [/list]
 [h3]Repair the Heater and Other Parts With No Part Item[/h3]
 [list]
@@ -205,7 +207,7 @@ A hotwired vehicle can get its first key. Then remove the hotwire, and from then
 [tr][td]Skills[/td][td]Welding 3, Mechanics 3 (sandbox options)[/td][td]Electrical 1, Mechanics 2; Burglar needs no skills (same as vanilla hotwiring)[/td][td]Welding 2[/td][/tr]
 [tr][td]Tools (not used up)[/td][td]Screwdriver, File[/td][td]Screwdriver[/td][td]File[/td][/tr]
 [tr][td]Materials[/td][td]1 Small Metal Sheet[/td][td]None[/td][td]1 Small Metal Sheet[/td][/tr]
-[tr][td]Time[/td][td]Same as Rebuild Engine (600)[/td][td]About the same as hotwiring (200)[/td][td]200[/td][/tr]
+[tr][td]Time[/td][td]Same as one Rebuild Engine step of 10 quality (600)[/td][td]About the same as hotwiring (200)[/td][td]200[/td][/tr]
 [/table]
 [list]
 [*] [b]When you are missing something[/b]: the radial menu item looks like vanilla's unavailable hotwire item and lists the missing tools, materials or skills, or says to turn the engine off or that you need the key.
@@ -241,7 +243,7 @@ When a vehicle rolls over, or gets stuck below the ground, use a jack to put it 
 [list]
 [*] Dismantle: account, vehicle type, vehicle id, coordinates, number of parts and number of items inside.
 [*] Repairing an installed part with this mod's methods: account, vehicle type, vehicle id, part, method, and condition before and after.
-[*] Engine rebuild and repairs of parts with no part item: account, vehicle type, vehicle id, and the value before and after; the latter also logs the part name.
+[*] Engine rebuild and repairs of parts with no part item: account, vehicle type, vehicle id, and the value before and after; a rebuild also logs how many Spare Engine Parts it used (one line per step), and the latter logs the part name.
 [*] Make a Key, Remove Hotwire, Make a Trailer Key, and locking or unlocking a trailer trunk: account, vehicle type, vehicle id and key id.
 [*] Flip Vehicle Upright: account, vehicle type, vehicle id, coordinates, overturned or sunk, whether the player is an admin, and the height before and after.
 [*] Copy Vehicle Key: account and key id.
@@ -260,7 +262,8 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [tr][td]Part Salvage[/td][td]On[/td][td]Lets you break removed parts down into materials.[/td][/tr]
 [tr][td]Part Salvage: Loot Multiplier[/td][td]1.0[/td][td]Multiplies the number of extra material rolls, from 0 to 10. 1.0 is 3 rolls.[/td][/tr]
 [tr][td]Engine Rebuild[/td][td]On[/td][td]Raise engine quality with Spare Engine Parts once the engine is at full condition.[/td][/tr]
-[tr][td]Engine Rebuild: Spare Parts per Step[/td][td]10[/td][td]Spare Engine Parts used each time, from 1 to 50. Each step adds 10 quality.[/td][/tr]
+[tr][td]Engine Rebuild: Spare Parts per 10 Quality[/td][td]10[/td][td]Spare Engine Parts used for every 10 quality when your Mechanics is exactly the required level, from 1 to 50. With fewer parts it rebuilds in proportion; any fraction of a part counts as a whole part.[/td][/tr]
+[tr][td]Engine Rebuild: Percent Fewer Parts per Mechanics Level[/td][td]10[/td][td]Each Mechanics level above the vehicle's requirement uses this percentage fewer parts, from 0 to 10. 0 = Mechanics does not change it.[/td][/tr]
 [tr][td]Vehicle Keys[/td][td]On[/td][td]Make a Key, Remove Hotwire, Copy Vehicle Key, and trailer keys and trunk locks. Off hides all of them, and locked trailer trunks open again.[/td][/tr]
 [tr][td]Make a Key: Welding Level Required[/td][td]3[/td][td]Welding level needed to make a key for a hotwired vehicle or a trailer, from 0 to 10.[/td][/tr]
 [tr][td]Make a Key: Mechanics Level Required[/td][td]3[/td][td]Mechanics level needed to make a key for a hotwired vehicle, from 0 to 10. Trailers do not need Mechanics.[/td][/tr]

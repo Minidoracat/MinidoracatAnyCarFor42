@@ -7,6 +7,7 @@
     "Tooltip_MinidoracatAnyCar_Skipped": "%1 atlandı: %2",
     "Tooltip_MinidoracatAnyCar_Blocked": "Başka bir mod bu araçta bu onarıma izin vermiyor",
     "Tooltip_MinidoracatAnyCar_rebuild": "Motor Kalitesi: %1 -> %2",
+    "Tooltip_MinidoracatAnyCar_RebuildTime": "Süre: yaklaşık %1 sn",
     "Tooltip_MinidoracatAnyCar_heater": "Durum: %1 -> %2",
     "Tooltip_MinidoracatAnyCar_Strip": "Çıkarabildiğiniz her parçayı tek tek çıkarır, ardından aracı söker. Bu uzun sürer.",
     "Tooltip_MinidoracatAnyCar_Salvage": "Bozuk parçalar da olur. Beceri arttıkça daha çok malzeme.",

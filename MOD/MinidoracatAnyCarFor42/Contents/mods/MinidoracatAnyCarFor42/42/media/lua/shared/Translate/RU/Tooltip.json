@@ -7,6 +7,7 @@
     "Tooltip_MinidoracatAnyCar_Skipped": "Пропуск %1: %2",
     "Tooltip_MinidoracatAnyCar_Blocked": "Другой мод не разрешает этот ремонт на этом транспорте",
     "Tooltip_MinidoracatAnyCar_rebuild": "Качество двигателя: %1 -> %2",
+    "Tooltip_MinidoracatAnyCar_RebuildTime": "Время: около %1 с",
     "Tooltip_MinidoracatAnyCar_heater": "Состояние: %1 -> %2",
     "Tooltip_MinidoracatAnyCar_Strip": "Снимает по одной все детали, которые вы можете снять, затем разбирает автомобиль. Это занимает много времени.",
     "Tooltip_MinidoracatAnyCar_Salvage": "Годятся и сломанные детали. Выше навык - больше.",

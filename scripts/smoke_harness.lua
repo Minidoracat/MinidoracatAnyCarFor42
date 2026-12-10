@@ -586,7 +586,7 @@ local function garage(opts)
     part("Roofrack", fakeItem("Base.ModRoofrack2", { cond = 50 }), { uninstall = { requireUninstalled = "SpareTireRoof" } })
     function v:getPartById(id) return parts[id] end
     function v:getScript()
-        return { getName = function() return "CarNormal" end, getEngineRepairLevel = function() return 4 end,
+        return { getName = function() return "CarNormal" end, getEngineRepairLevel = function() return opts.repairLevel or 4 end,
             getEngineForce = function() return 4000 end }
     end
     v.quality, v.power, v.loud = opts.quality or 62, 0, 37
@@ -909,6 +909,7 @@ check(looseFix(mechanic({ MetalWelding = 2, Mechanics = 2 }, { torch() }), doorW
 check(looseFix(mechanic({}, {}), vanillaDoor) == true, "原版的修法不檢查")
 
 print("情境八：翻新引擎與修理暖氣")
+SB.EngineRebuildSkillDiscount = 0 -- 下面照原價測；技工等級的折扣在情境八之一的最後另外測
 local function engineParts(n)
     local list = { fakeItem("Base.Wrench", { tag = "wrench" }), fakeItem("Base.Screwdriver", { tag = "screwdriver" }) }
     for _ = 1, n do list[#list + 1] = fakeItem("Base.EngineParts") end
@@ -919,17 +920,22 @@ local function engineJob(player, part, job)
 end
 local car2, parts2 = garage()
 local ace, aceInv = mechanic({ Mechanics = 6 }, engineParts(12))
+xpGiven = {}
 check(engineJob(ace, parts2.Engine, "rebuild") == true and car2.quality == 72 and aceInv:getCountTypeRecurse("Base.EngineParts") == 2
-    and car2.power == 4000 and car2.loud == 37 and car2.itemSent == parts2.Engine,
-    "翻新：用 10 個引擎零件、品質 62 -> 72、出力照品質重算、引擎音量不變（" .. car2.loud .. "）、補送零件物品讓客戶端重算")
-check(logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=62>72", "log：" .. tostring(logLines[#logLines]))
+    and car2.power == 4000 and car2.loud == 37 and car2.itemSent == parts2.Engine
+    and #xpGiven == 1 and tonumber(xpGiven[1]:match("^Mechanics=(.+)$")) == 10,
+    "翻新：一段用 10 個引擎零件、品質 62 -> 72、經驗 10、出力照品質重算、引擎音量不變（" .. car2.loud .. "）、補送零件物品讓客戶端重算")
+check(logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=62>72 parts=10", "log：" .. tostring(logLines[#logLines]))
 for label, odd in pairs({ ["自己帶模型"] = { engineModels = 1 }, ["裝著物品"] = { engineItem = fakeItem("Base.ModEngine2") },
     ["是容器"] = { engineContainer = true } }) do
     local oddCar, oddParts = garage(odd)
     check(engineJob(mechanic({ Mechanics = 6 }, engineParts(12)), oddParts.Engine, "rebuild") == true and oddCar.itemSent == nil,
         "引擎零件" .. label .. "的車：翻新照做，不補送零件物品")
 end
-check(engineJob(ace, parts2.Engine, "rebuild") == false and car2.quality == 72, "只剩 2 個引擎零件：拒絕")
+check(engineJob(ace, parts2.Engine, "rebuild") == true and car2.quality == 74 and aceInv:getCountTypeRecurse("Base.EngineParts") == 0
+    and logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=72>74 parts=2",
+    "只剩 2 個引擎零件：照比例修 2 點（" .. tostring(logLines[#logLines]) .. "）")
+check(engineJob(ace, parts2.Engine, "rebuild") == false and car2.quality == 74, "零件用完：拒絕")
 check(engineJob(mechanic({ Mechanics = 4 }, engineParts(12)), parts2.Engine, "rebuild") == false, "機械 4 級不夠")
 parts2.Engine.cond = 80
 check(engineJob(mechanic({ Mechanics = 6 }, engineParts(12)), parts2.Engine, "rebuild") == false, "引擎狀況沒滿：先用原版修理")
@@ -943,7 +949,126 @@ check(engineJob(thrifty, parts2.Engine, "rebuild") == true and thriftyInv:getCou
 SB.EngineRebuildParts = nil
 check(engineJob(mechanic({ Mechanics = 6 }, engineParts(12)), parts2.Heater, "rebuild") == false, "對暖氣翻新引擎：拒絕")
 local _, fullParts = garage({ quality = 100 })
-check(engineJob(mechanic({ Mechanics = 6 }, engineParts(12)), fullParts.Engine, "rebuild") == false, "品質已經 100")
+local fullLogs = #logLines
+local fullFixer, fullInv = mechanic({ Mechanics = 6 }, engineParts(12))
+xpGiven = {}
+check(engineJob(fullFixer, fullParts.Engine, "rebuild") == true and fullInv:getCountTypeRecurse("Base.EngineParts") == 12
+    and #logLines == fullLogs and #xpGiven == 0, "品質已經 100（多人合修時多排的一段）：什麼都不做、不扣零件、不給經驗、不記 log，當成完成")
+SB.EngineRebuild = false
+check(engineJob(fullFixer, fullParts.Engine, "rebuild") == false, "品質 100 但沙盒關掉翻新：照樣拒絕")
+SB.EngineRebuild = nil
+fullParts.Heater.cond = 100
+check(engineJob(fullFixer, fullParts.Heater, "heater") == false, "暖氣狀況已經 100：照樣拒絕（已滿當成完成只限翻新）")
+
+print("情境八之一：翻新照比例、一段的上限與時間")
+do
+-- 回傳：complete 的結果、之後的品質、剩幾個零件、動作時間、經驗
+local function rebuildOnce(n, quality, points)
+    local car, parts = garage({ quality = quality })
+    local p, inv = mechanic({ Mechanics = 6 }, engineParts(n))
+    local action = ISRepairEngine:new(p, parts.Engine, nil, 600, { job = "rebuild", points = points })
+    xpGiven = {}
+    local ok = action:complete()
+    return ok, car.quality, inv:getCountTypeRecurse("Base.EngineParts"), action.maxTime,
+        xpGiven[1] and tonumber(xpGiven[1]:match("^Mechanics=(.+)$"))
+end
+local function same(label, got, want)
+    local a, b = table.concat(got, ","), table.concat(want, ",")
+    check(a == b, label .. "（" .. a .. "，預期 " .. b .. "）")
+end
+-- 數字用 %g 印：Lua 5.3 起整數與小數印法不同，Kahlua 一律是小數
+local function r(n, quality, points)
+    local ok, q2, left, time, xp = rebuildOnce(n, quality, points)
+    local function g(v) return type(v) == "number" and string.format("%g", v) or tostring(v) end
+    return { tostring(ok), g(q2), g(left), g(time), g(xp) }
+end
+same("這段 3 點：12 個零件只修 3 點、扣 3、時間 180、經驗 3", r(12, 62, 3), { "true", 65, 9, 180, "3" })
+same("這段 1 點、身上 15 個：只修 1 點、時間 60（短時間換不到大修理量）", r(15, 62, 1), { "true", 63, 14, 60, "1" })
+for _, bad in ipairs({ 99, 0, -5, 0 / 0, "7" }) do
+    same("points 給 " .. tostring(bad) .. "：當一整段", r(12, 62, bad), { "true", 72, 2, 600, "10" })
+end
+same("points 2.9：當 2 點", r(12, 62, 2.9), { "true", 64, 10, 120, "2" })
+same("品質 97、12 個：修 3 點到 100、扣 3", r(12, 97, nil), { "true", 100, 9, 600, "3" })
+SB.EngineRebuildParts = 15
+same("每 10 點 15 個、只有 1 個：拒絕、不扣", r(1, 62, nil), { "false", 62, 1, 600, "nil" })
+same("每 10 點 15 個、2 個：修 1 點", r(2, 62, nil), { "true", 63, 0, 600, "1" })
+same("每 10 點 15 個、4 個：修 2 點只扣 3、留 1", r(4, 62, nil), { "true", 64, 1, 600, "2" })
+check(logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=62>64 parts=3", "log 寫用掉幾個：" .. tostring(logLines[#logLines]))
+SB.EngineRebuildParts = 3
+same("每 10 點 3 個、1 個：修 3 點", r(1, 62, nil), { "true", 65, 0, 600, "3" })
+SB.EngineRebuildParts = 1
+same("每 10 點 1 個、品質 95、1 個：修到 100", r(1, 95, nil), { "true", 100, 0, 600, "5" })
+SB.EngineRebuildParts = 50
+same("每 10 點 50 個、4 個：拒絕", r(4, 62, nil), { "false", 62, 4, 600, "nil" })
+same("每 10 點 50 個、5 個：修 1 點", r(5, 62, nil), { "true", 63, 0, 600, "1" })
+-- 全部沙盒值：一段一段修到停，總點數與總零件數等於一次算到滿；分兩次做不會比一次便宜
+local function holder(have)
+    return { getInventory = function() return { getCountTypeRecurse = function() return have end } end,
+        getPerkLevel = function() return 10 end }
+end
+local function engineAt(q)
+    return { getEngineQuality = function() return q end, getScript = function() return { getEngineRepairLevel = function() return 4 end } end }
+end
+local sweepBad
+for P = 1, 50 do
+    SB.EngineRebuildParts = P
+    for _, q0 in ipairs({ 0, 37, 89, 95, 99 }) do
+        for _, h0 in ipairs({ 0, 1, 2, 3, 5, 14, 19, 50 }) do
+            local total, cost = D.rebuildPlan(holder(h0), engineAt(q0), 100)
+            local q, h, sum, used = q0, h0, 0, 0
+            while true do
+                local g, c = D.rebuildPlan(holder(h), engineAt(q), 10)
+                if g < 1 then break end
+                if g > 10 or c < 1 or c > h then sweepBad = sweepBad or ("P=" .. P .. " q=" .. q .. " h=" .. h) end
+                q, h, sum, used = q + g, h - c, sum + g, used + c
+            end
+            if sum ~= total or used ~= cost or q > 100 then sweepBad = sweepBad or ("P=" .. P .. " q0=" .. q0 .. " h0=" .. h0) end
+        end
+    end
+    for a = 1, 10 do
+        for b = 1, 10 do
+            local _, ca = D.rebuildPlan(holder(1000), engineAt(0), a)
+            local _, cb = D.rebuildPlan(holder(1000), engineAt(0), b)
+            local _, cab = D.rebuildPlan(holder(1000), engineAt(0), a + b)
+            if ca + cb < cab then sweepBad = sweepBad or ("拆開比較便宜 P=" .. P .. " " .. a .. "+" .. b) end
+        end
+    end
+end
+SB.EngineRebuildParts = nil
+check(sweepBad == nil, "沙盒 1–50：一段段修的總量等於一次算到滿、每段不超扣、拆開不會比較便宜（" .. tostring(sweepBad) .. "）")
+
+-- 技工折扣：沙盒預設每高 1 級少 10%，從這台車的門檻算，每 10 點的數量先進位成整數
+SB.EngineRebuildSkillDiscount = nil
+local function perStep(level, repairLevel)
+    return D.rebuildPerStep(mechanic({ Mechanics = level }, {}), (garage({ repairLevel = repairLevel })))
+end
+same("預設折扣、門檻 5：技工 5／6／8／10 級每 10 點 10／9／7／5 個", { perStep(5), perStep(6), perStep(8), perStep(10) }, { 10, 9, 7, 5 })
+same("門檻 6 的車：6／8／10 級 10／8／6 個", { perStep(6, 6), perStep(8, 6), perStep(10, 6) }, { 10, 8, 6 })
+SB.EngineRebuildParts = 15
+same("每 10 點 15 個：技工 6 級 13.5 進位成 14、10 級 7.5 進位成 8", { perStep(6), perStep(10) }, { 14, 8 })
+SB.EngineRebuildParts = 1
+same("每 10 點 1 個：10 級半價也至少 1 個", { perStep(10) }, { 1 })
+SB.EngineRebuildParts = nil
+SB.EngineRebuildSkillDiscount = 5
+same("每級少 5%：10 級 7.5 進位成 8", { perStep(10) }, { 8 })
+SB.EngineRebuildSkillDiscount = 0
+same("折扣 0：技工 10 級也是原價", { perStep(10) }, { 10 })
+SB.EngineRebuildSkillDiscount = 100 -- 手改設定檔超出範圍
+same("設定檔超出範圍：至少 1 個", { perStep(10) }, { 1 })
+SB.EngineRebuildSkillDiscount = nil
+local car10, parts10 = garage({ quality = 62 })
+local pro, proInv = mechanic({ Mechanics = 10 }, engineParts(3))
+check(ISRepairEngine:new(pro, parts10.Engine, nil, 600, { job = "rebuild" }):complete() == true and car10.quality == 68
+    and proInv:getCountTypeRecurse("Base.EngineParts") == 0
+    and logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=62>68 parts=3",
+    "伺服器照折扣扣：技工 10 級每 10 點 5 個，3 個修 6 點（" .. tostring(logLines[#logLines]) .. "）")
+SB.EngineRebuildParts = 15
+local _, needRows = D.engineNeeds(mechanic({ Mechanics = 10 }, engineParts(1)), parts10.Engine, "rebuild")
+local why5 = D.engineNeeds(mechanic({ Mechanics = 5 }, engineParts(1)), parts10.Engine, "rebuild")
+check(needRows[2].need == 1 and why5 == "materials", "每 10 點 15 個：技工 10 級修 1 點要 1 個（8 個進位），5 級要 2 個")
+SB.EngineRebuildParts = nil
+SB.EngineRebuildSkillDiscount = 0 -- 後面的翻新測試照原價
+end
 
 parts2.Heater.cond = 20
 local sparky = mechanic({ Mechanics = 4 }, { fakeItem("Base.Screwdriver", { tag = "screwdriver" }), fakeItem("Base.ElectronicsScrap"),
@@ -1114,7 +1239,7 @@ check(dismantled == 1, "玩家死了：不接下一步")
 mech.dead = false
 
 print("情境十二：修理全部零件的規劃（兩個零件共用材料）")
-ISVehicleMechanics = { doPartContextMenu = function() end, ghs = "<GHC>", bhs = "<BHC>" }
+ISVehicleMechanics = { doPartContextMenu = function(self) self.context = self.testContext end, ghs = "<GHC>", bhs = "<BHC>" }
 ISInventoryPaneContextMenu = { buildFixingMenu = function() end }
 loaded["Vehicles/ISUI/ISVehicleMechanics"] = true
 loaded["ISUI/ISInventoryPaneContextMenu"] = true
@@ -1209,6 +1334,12 @@ todo, skipped = D.planRepairAll(screwKit(), mixedCar("Frunk", "Roofrack"), {})
 check(#todo == 1 and todo[1].part:getId() == "Roofrack" and #skipped == 1 and skipped[1].part:getId() == "Frunk"
     and skipped[1].reason == "Tooltip_MinidoracatAnyCar_Blocked", "置物槽略過並寫原因、不佔材料，後面的車頂架照樣排")
 ISRepairEngine.isValid = openValid
+local fullNew = ISRepairEngine.new
+function ISRepairEngine:new(character, part, item, maxTimeInit) return fullNew(self, character, part, item, maxTimeInit) end
+todo, skipped = D.planRepairAll(screwKit(), mixedCar("Frunk", "Roofrack"), {})
+check(#todo == 1 and todo[1].part:getId() == "Roofrack" and #skipped == 1 and skipped[1].reason == "Tooltip_MinidoracatAnyCar_Blocked",
+    "別的 MOD 覆寫 new 沒把工作表傳下去：置物槽略過並寫原因（不排成原版修引擎）")
+ISRepairEngine.new = fullNew
 todo, skipped = D.planRepairAll(screwKit(120), mixedCar("Frunk", "Roofrack"), {})
 check(#todo == 1 and todo[1].part:getId() == "Roofrack" and #skipped == 0, "離車太遠：沒有物品的零件這一輪不排、不佔材料")
 
@@ -1288,6 +1419,211 @@ chainParts.Heater.cond = 85
 settle()
 check(#queuedJobs() == 1 and queuedJobs()[1].part == chainParts.RoofLight, "沒有 perform 但狀況變了（多人同步先到）：接下一個")
 q.queue = {}
+
+print("情境十二之三之二：翻新引擎一次點擊排到滿，一段 10 點，這段做完才排下一段")
+do
+ISRepairEngine.Type = "ISRepairEngine" -- 原版類別由 derive 帶 Type
+ISTimedActionQueue.addAfter = function(previous, action)
+    for i, queued in ipairs(q.queue) do
+        if queued == previous then table.insert(q.queue, i + 1, action); return q, action end
+    end
+end
+local function rebuilder(n)
+    local p = (mechanic({ Mechanics = 6 }, engineParts(n)))
+    function p:getVehicle() return nil end
+    function p:isDead() return false end
+    return p
+end
+local function hoodCar(quality, hoodOpen)
+    local v, parts = bareCar()
+    parts.Engine.cond, v.quality = 100, quality
+    if hoodOpen then
+        local door = { isOpen = function() return true end, isLocked = function() return false end }
+        parts.EngineDoor = { getDoor = function() return door end, getInventoryItem = function() return door end }
+    end
+    return parts.Engine
+end
+-- 照原版：perform 時動作還在佇列裡，之後才離開
+local function performSeg(action)
+    action:perform()
+    for i = #q.queue, 1, -1 do if q.queue[i] == action then table.remove(q.queue, i) end end
+end
+q.queue = {}
+local engine, fixer = hoodCar(62), rebuilder(25)
+local seg = D.onEngineJob(fixer, engine, "rebuild")
+check(seg and seg.anycar.points == 10 and seg.maxTime == 600 and queuedTypes():find("ISOpenVehicleDoor,repair$") ~= nil,
+    "品質 62、25 個零件：先只排第一段 10 點、開引擎蓋，還不關（" .. queuedTypes() .. "）")
+check(D.onEngineJob(fixer, engine, "rebuild") == nil and #queuedJobs() == 1, "再點一次：已在排，不另外排")
+q.queue = { seg }
+performSeg(seg)
+local next1 = q.queue[1]
+check(#q.queue == 1 and next1.anycar and next1.anycar.points == 10, "第一段做完：排第二段 10 點")
+performSeg(next1)
+local next2 = q.queue[1]
+check(queuedTypes() == "repair,ISCloseVehicleDoor" and next2.anycar.points == 5 and next2.maxTime == 300,
+    "第二段做完：最後一段 5 點、時間 300，關引擎蓋跟在後面（" .. queuedTypes() .. "）")
+performSeg(next2)
+check(queuedTypes() == "ISCloseVehicleDoor", "最後一段做完：不再排")
+
+q.queue = {}
+seg = D.onEngineJob(rebuilder(25), hoodCar(62), "rebuild")
+q.queue = { seg, { Type = "Other" } }
+performSeg(seg)
+check(q.queue[1].anycar and q.queue[2].Type == "Other", "佇列後面有別的動作：下一段緊接在這段後面")
+
+q.queue = {}
+engine = hoodCar(62)
+seg = D.onEngineJob(rebuilder(25), engine, "rebuild")
+q.queue = { seg, { Type = "Other" } }
+engine:getVehicle().quality = 100 -- 多人：別人一起修，這段做完時品質已同步到 100
+performSeg(seg)
+check(queuedTypes() == "ISCloseVehicleDoor,Other", "這段做完時已經修滿：不再排、關引擎蓋，後面的動作留著（" .. queuedTypes() .. "）")
+
+q.queue = {}
+fixer = rebuilder(25)
+seg = D.onEngineJob(fixer, hoodCar(62), "rebuild")
+q.queue = { seg }
+local bag = fixer:getInventory()
+for _ = 1, 22 do bag:DoRemoveItem(bag:getSomeTypeRecurse("Base.EngineParts", 1):get(0)) end -- 這段扣的 10 個已同步，玩家又丟掉 12 個，剩 3
+performSeg(seg)
+check(queuedTypes() == "repair,ISCloseVehicleDoor" and q.queue[1].anycar.points == 3,
+    "這段做完時零件只剩 3 個：下一段只排 3 點，關引擎蓋跟在後面（" .. queuedTypes() .. "）")
+
+q.queue = {}
+engine = hoodCar(80)
+seg = D.onEngineJob(rebuilder(20), engine, "rebuild")
+q.queue = { seg, { Type = "Other" } }
+performSeg(seg) -- 多人：完成通知先到，客戶端還是 80，照樣排了第二段
+local extra = q.queue[1]
+engine:getVehicle().quality = 100 -- 伺服器上別人和這段已經修到 100
+check(extra.anycar and extra:complete() == true, "完成通知比品質同步早到、多排的一段：伺服器當成完成，不被拒")
+performSeg(extra)
+check(queuedTypes() == "ISCloseVehicleDoor,Other", "多排的那段做完：關引擎蓋和後面的動作都留著（" .. queuedTypes() .. "）")
+
+q.queue = {}
+seg = D.onEngineJob(rebuilder(10), hoodCar(95), "rebuild")
+check(seg and seg.anycar.points == 5 and queuedTypes():find("ISOpenVehicleDoor,repair,ISCloseVehicleDoor$") ~= nil,
+    "品質 95：一段 5 點就到 100，開蓋、關蓋一起排（" .. queuedTypes() .. "）")
+q.queue = { seg }
+performSeg(seg)
+check(#q.queue == 0, "只有一段：做完不再排")
+
+q.queue = {}
+seg = D.onEngineJob(rebuilder(25), hoodCar(62, true), "rebuild")
+check(seg and queuedTypes():find("VehicleDoor", 1, true) == nil, "引擎蓋本來就開著：不開也不關（" .. queuedTypes() .. "）")
+
+q.queue = {}
+seg = D.onEngineJob(rebuilder(25), hoodCar(62), "rebuild")
+q.queue = {} -- 玩家取消：這段沒有 perform 就離開佇列
+step(D.CHAIN_TIMEOUT)
+settle()
+check(#q.queue == 0, "第一段被取消：後面不排")
+
+SB.EngineRebuildParts = 15
+q.queue = {}
+check(D.onEngineJob(rebuilder(1), hoodCar(62), "rebuild") == nil and #q.queue == 0, "每 10 點 15 個、只有 1 個：不夠修 1 點，不排")
+SB.EngineRebuildParts = nil
+
+-- 單人的順序：每段先 perform（排下一段）再 complete（扣零件、改品質）
+q.queue = {}
+engine, fixer = hoodCar(62), rebuilder(25)
+local logsBefore = #logLines
+D.onEngineJob(fixer, engine, "rebuild")
+for i = #q.queue, 1, -1 do if not q.queue[i].anycar and q.queue[i].Type ~= "ISCloseVehicleDoor" then table.remove(q.queue, i) end end
+local rounds = 0
+while q.queue[1] and q.queue[1].anycar and rounds < 12 do
+    local job = q.queue[1]
+    rounds = rounds + 1
+    performSeg(job)
+    check(job:complete() == true, "第 " .. rounds .. " 段：伺服器那一段成功")
+end
+check(rounds == 3 and engine:getVehicle().quality == 87 and fixer:getInventory():getCountTypeRecurse("Base.EngineParts") == 0
+    and queuedTypes() == "ISCloseVehicleDoor" and #logLines - logsBefore == 3
+    and logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=82>87 parts=5",
+    "一次點擊從 62 做到 87：三段、25 個零件用完、三行 log、最後關引擎蓋（" .. tostring(logLines[#logLines]) .. "）")
+q.queue = {}
+
+-- 預設折扣、翻新途中升級：第二段照新等級少用 1 個，點數仍照點擊時算（20 點），省下的 1 個留著
+SB.EngineRebuildSkillDiscount = nil
+engine, fixer = hoodCar(62), rebuilder(20)
+local level = 5
+function fixer:getPerkLevel() return level end
+D.onEngineJob(fixer, engine, "rebuild")
+for i = #q.queue, 1, -1 do if not q.queue[i].anycar and q.queue[i].Type ~= "ISCloseVehicleDoor" then table.remove(q.queue, i) end end
+rounds = 0
+while q.queue[1] and q.queue[1].anycar and rounds < 12 do
+    local job = q.queue[1]
+    rounds = rounds + 1
+    performSeg(job)
+    check(job:complete() == true, "途中升級第 " .. rounds .. " 段：伺服器那一段成功")
+    level = 6
+end
+SB.EngineRebuildSkillDiscount = 0
+check(rounds == 2 and engine:getVehicle().quality == 82 and fixer:getInventory():getCountTypeRecurse("Base.EngineParts") == 1
+    and queuedTypes() == "ISCloseVehicleDoor"
+    and logLines[#logLines] == "REBUILD player=tester vehicle=Base.CarNormal id=48213 value=72>82 parts=9",
+    "途中升到 6 級：62 做到 82、第二段扣 9、剩 1 個、關引擎蓋（" .. tostring(logLines[#logLines]) .. "）")
+q.queue = {}
+
+print("情境十二之三之三：翻新引擎的選項與說明框")
+local plainText = getText
+getText = function(key, ...)
+    local args = { ... }
+    return #args > 0 and key .. "(" .. table.concat(args, ",") .. ")" or key
+end
+ISToolTip = { new = function() return { initialise = function() end, setVisible = function() end, setName = function() end } end }
+JoypadState = { players = {} }
+local plainOrNull = getTextOrNull
+getTextOrNull = function() end
+function ISRepairEngine:adjustMaxTime(t) return t > 1 and t * 2 or t end -- 心情差、手痛等讓時間變長（原版 ISBaseTimedAction.adjustMaxTime）
+local function rebuildOption(player, part)
+    local ctx = { options = {}, numOptions = 1, visible = true }
+    function ctx:addOption(name)
+        local o = { name = name }
+        self.options[#self.options + 1], self.numOptions = o, self.numOptions + 1
+        return o
+    end
+    function ctx:getIsVisible() return self.visible end
+    function ctx:setVisible(v) self.visible = v end
+    function ctx:removeOptionByName() end
+    local savedPlayer = getSpecificPlayer
+    getSpecificPlayer = function() return player end
+    ISVehicleMechanics.doPartContextMenu({ playerNum = 0, vehiclePart = {}, testContext = ctx }, part, 0, 0)
+    getSpecificPlayer = savedPlayer
+    for _, o in ipairs(ctx.options) do
+        if o.name == "ContextMenu_MinidoracatAnyCar_rebuild" then return o, o.toolTip.description end
+    end
+end
+local function has(s, sub) return string.find(s, sub, 1, true) ~= nil end
+local opt, desc = rebuildOption(rebuilder(25), hoodCar(62))
+check(opt and not opt.notAvailable and has(desc, "<GHC> Base.Wrench 1/1") and has(desc, "<GHC> Base.EngineParts 25/25")
+    and has(desc, "Tooltip_MinidoracatAnyCar_rebuild(62,87)") and has(desc, "Tooltip_MinidoracatAnyCar_RebuildTime(60)"),
+    "25 個、品質 62：材料寫這次用 25 個、品質 62 -> 87、時間照動作自己的時間加總 60 秒（" .. tostring(desc) .. "）")
+opt, desc = rebuildOption(rebuilder(0), hoodCar(62))
+check(opt and opt.notAvailable and has(desc, "<BHC> Base.EngineParts 0/1") and not has(desc, "Tooltip_MinidoracatAnyCar_rebuild(")
+    and not has(desc, "RebuildTime"), "沒有零件：不能選、寫修 1 點要 1 個，不寫品質與時間（" .. tostring(desc) .. "）")
+local quick = rebuilder(25)
+function quick:isTimedActionInstant() return true end
+opt, desc = rebuildOption(quick, hoodCar(62))
+check(opt and has(desc, "Tooltip_MinidoracatAnyCar_RebuildTime(1)"), "瞬間動作：時間寫 1 秒（" .. tostring(desc) .. "）")
+SB.EngineRebuildSkillDiscount = nil
+opt, desc = rebuildOption(rebuilder(25), hoodCar(62))
+SB.EngineRebuildSkillDiscount = 0
+check(opt and has(desc, "<GHC> Base.EngineParts 25/25") and has(desc, "Tooltip_MinidoracatAnyCar_rebuild(62,89)"),
+    "技工 6 級（門檻 5）預設折扣：每 10 點 9 個，25 個修 27 點用 25 個（" .. tostring(desc) .. "）")
+local noWrench = mechanic({ Mechanics = 6 }, { fakeItem("Base.EngineParts"), fakeItem("Base.EngineParts") })
+opt, desc = rebuildOption(noWrench, hoodCar(62))
+check(opt and opt.notAvailable and has(desc, "<BHC> Base.Wrench 0/1") and has(desc, "<GHC> Base.EngineParts 2/2"),
+    "沒有扳手：不能選、工具列照寫 0/1（" .. tostring(desc) .. "）")
+local keepNew = ISRepairEngine.new
+function ISRepairEngine:new(character, part, item, maxTimeInit) return keepNew(self, character, part, item, maxTimeInit) end
+opt, desc = rebuildOption(rebuilder(5), hoodCar(95))
+ISRepairEngine.new = keepNew
+check(opt and opt.notAvailable and has(desc, "Tooltip_MinidoracatAnyCar_Blocked") and not has(desc, "RebuildTime")
+    and not has(desc, "Tooltip_MinidoracatAnyCar_rebuild("), "別的 MOD 覆寫 new 弄丟工作表：不能選、寫原因，不預告品質與時間（" .. tostring(desc) .. "）")
+getText, getTextOrNull, ISRepairEngine.adjustMaxTime = plainText, plainOrNull, nil
+q.queue = {}
+end
 
 print("情境十二之四：走位開始時已站在區域裡就直接完成（區域中心在車身碰撞內時原版會原地踏步 8 秒後失敗、清掉後面的動作）")
 local function queuedWalk()
