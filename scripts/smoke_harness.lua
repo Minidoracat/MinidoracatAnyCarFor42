@@ -505,6 +505,7 @@ local function fakeAction(completeFn)
 end
 ISFixVehiclePartAction = fakeAction(function(self)
     vanillaPartCompletes = vanillaPartCompletes + 1
+    if self.innerRefused then return false end
     FixingManager.fixItem(self.item, self.character, self.fixing, self.fixer)
     return true
 end)
@@ -527,7 +528,14 @@ end
 ISInflateTire = fakeAction(function() return true end)
 -- 原版的時間（ISInflateTire.lua:75-83）由測試直接給：差幾 PSI × 100，瞬間動作 1，沒有零件或打氣筒 0
 function ISInflateTire:getDuration() return self.time end
-loaded["TimedActions/ISFixVehiclePartAction"] = true
+-- 只讓當版的原版路徑存在；rc4 模擬原版已經替這個零件選好姿勢。
+if arg[1] == "rc4" then
+    getModStorage = function() error("載入動作不該開檔") end
+    loaded["Vehicles/TimedActions/ISFixVehiclePartAction"] = true
+    function ISFixVehiclePartAction:start() self:setActionAnim(self.vanillaAnim) end
+else
+    loaded["TimedActions/ISFixVehiclePartAction"] = true
+end
 loaded["TimedActions/ISFixAction"] = true
 loaded["Vehicles/TimedActions/ISRepairEngine"] = true
 loaded["Vehicles/TimedActions/ISInflateTire"] = true
@@ -577,6 +585,10 @@ local function garage(opts)
     part("TireFrontRight", opts.noTire == nil and fakeItem("Base.ModTire2", { cond = 50 }) or nil, nil, true)
     part("BrakeFrontRight", fakeItem("Base.ModBrake2", { cond = 30 }), { uninstall = { requireUninstalled = "TireFrontRight" } })
     part("Engine", opts.engineItem, nil, opts.engineContainer, opts.engineModels)
+    if opts.pack then
+        local tank = part("GasTank", opts.pack, nil, true)
+        function tank:getContainerContentType() return opts.content end
+    end
     part("Heater", nil)
     part("RoofLight", nil)
     part("Frunk", nil, nil, true)
@@ -740,16 +752,18 @@ end
 print("情境七：伺服器修理裝在車上的零件")
 local function torch() return fakeItem("Base.BlowTorch", { uses = 10 }) end
 check(D.usesTorch(doorWeld) and D.usesTorch(vanillaDoor) and not D.usesTorch(tirePatch), "噴燈修法：本 MOD 與原版的焊接都算，補胎不算")
-local function startAnim(hand, fixing)
+local function startAnim(hand, fixing, vanillaAnim)
     local chr = { getPrimaryHandItem = function() return hand and fakeItem(hand) end, playSound = function() return 1 end }
-    local a = setmetatable({ fixing = fixing, character = chr }, ISFixVehiclePartAction)
+    local a = setmetatable({ fixing = fixing, character = chr, vanillaAnim = vanillaAnim }, ISFixVehiclePartAction)
     function a:setActionAnim(name) self.anim = name end
     function a:setOverrideHandModels() end
     a:start()
     return a.anim
 end
-check(startAnim("Base.BlowTorch", vanillaDoor) == "BlowTorch" and startAnim("Base.Hammer", vanillaDoor) == nil
-    and startAnim(nil, doorWeld) == "VehicleWorkOnMid" and startAnim("Base.BlowTorch", tirePatch) == "VehicleWorkOnMid",
+check(startAnim("Base.BlowTorch", vanillaDoor, "VehicleWorkOnMid") == "BlowTorch"
+    and startAnim("Base.BlowTorch", doorWeld, "VehicleWorkOnMid") == "BlowTorch"
+    and startAnim("Base.Hammer", vanillaDoor, "VehicleWorkOnMid") == (getModStorage and "VehicleWorkOnMid" or nil)
+    and startAnim(nil, doorWeld, "VehicleWorkOnMid") == "VehicleWorkOnMid",
     "焊接動畫只在主手拿著噴燈時播（原版焊接也算）；沒拿噴燈照原版或用修車動作")
 local function repair(player, part, fixing)
     local n, calls = #logLines, fixCalls
@@ -782,6 +796,10 @@ carParts.DoorFrontLeft:getInventoryItem().cond = 100
 refusedRepair("零件已經是滿的", mechanic({ MetalWelding = 2, Mechanics = 2 }, { fakeItem("Base.SheetMetal"), torch() }), carParts.DoorFrontLeft, doorWeld)
 
 local brakeFix = fakeFixing("AnyCar_Brake_Bolts", { fakeFixer("Base.SmallSheetMetal", 1, { Mechanics = 3 }) }, fakeFixer("Base.NutsBolts", 2))
+for _, fixing in ipairs({ tirePatch, brakeFix }) do
+    check(startAnim("Base.BlowTorch", fixing, "VehicleWorkOnTire") == (getModStorage and "VehicleWorkOnTire" or "VehicleWorkOnMid"),
+        fixing:getName() .. "：非焊接保留新版蹲姿，舊版才補站姿")
+end
 local function brakeGuy() return mechanic({ Mechanics = 3 }, { fakeItem("Base.SmallSheetMetal"), fakeItem("Base.NutsBolts"), fakeItem("Base.NutsBolts") }) end
 refusedRepair("煞車被輪胎擋住", brakeGuy(), carParts.BrakeFrontRight, brakeFix)
 local _, bareParts = garage({ noTire = true })
@@ -1291,6 +1309,42 @@ local function bareKit(scrap, screws)
     for _ = 1, screws do list[#list + 1] = fakeItem("Base.Screws") end
     return (mechanic({ Mechanics = 4 }, list))
 end
+do
+    local item = fakeItem("Base.TestPack", { cond = 1 })
+    local v, parts = garage({ pack = item, content = "Electricity", cond = 40 })
+    local pack = parts.GasTank
+    function v:getPartCount() return 2 end
+    function v:getPartByIndex(i) return i == 0 and pack or parts.Heater end
+    local fixing = fakeFixing("MinidoracatTesla_FixPack", { fakeFixer("Base.ElectronicsScrap", 3) })
+    local fixes = javaList({ fixing })
+    function fixes:isEmpty() return false end
+    local getFixes = FixingManager.getFixes
+    FixingManager.getFixes = function(it) return it == item and fixes or getFixes(it) end
+    local chr = bareKit(3, 0)
+    MinidoracatTeslaAPI = { isTesla = function(vehicle) return vehicle == v end }
+    for _, cond in ipairs({ { 0, 1 }, { 1, 0 }, { 0, 0 } }) do
+        pack.cond, item.cond = cond[1], cond[2]
+        todo, skipped = D.planRepairAll(chr, v, {})
+        check(#todo == 1 and todo[1].part == parts.Heater and #skipped == 1 and skipped[1].part == pack,
+            "高壓電池零件或物品狀況歸零：不佔暖氣的電子零件")
+        local queued = #q.queue
+        D.onRepair(chr, pack, 0, 0)
+        check(#q.queue == queued, "舊選單點死電池：不搬料、不排動作")
+    end
+    local a = ISFixVehiclePartAction:new(chr, pack, fixing, fixing:getFixers():get(0))
+    local calls = vanillaPartCompletes
+    a.innerRefused = true
+    check(a:complete() == false and vanillaPartCompletes == calls + 1 and item.cond == 0,
+        "Tesla 先載：保留內層拒修結果，不走一般油箱結算")
+    pack.cond, item.cond = 1, 1
+    todo, skipped = D.planRepairAll(chr, v, {})
+    check(#todo == 1 and todo[1].part == pack and skipped[1].part == parts.Heater, "1% 高壓電池仍可修，照順序預留材料")
+    local _, other = garage({ pack = fakeItem("Base.ModTank", { cond = 30 }), content = "Gasoline" })
+    calls = vanillaPartCompletes
+    check(repair(chr, other.GasTank, fixing) and vanillaPartCompletes == calls and other.GasTank.cond == 40,
+        "非 Tesla 的第三方容器修法仍同步油箱狀況")
+    MinidoracatTeslaAPI, FixingManager.getFixes = nil, getFixes
+end
 todo, skipped = D.planRepairAll(bareKit(4, 4), bareCar(), {})
 check(#todo == 3 and #skipped == 0 and todo[1].job == "heater" and todo[2].job == "heater" and todo[3].job == "bin"
     and todo[3].label == "ContextMenu_Repair", "材料都夠：加熱器、車頂燈、置物槽都排進去；引擎、警示燈、看不到的零件不排")
@@ -1576,8 +1630,11 @@ JoypadState = { players = {} }
 local plainOrNull = getTextOrNull
 getTextOrNull = function() end
 function ISRepairEngine:adjustMaxTime(t) return t > 1 and t * 2 or t end -- 心情差、手痛等讓時間變長（原版 ISBaseTimedAction.adjustMaxTime）
-local function rebuildOption(player, part)
-    local ctx = { options = {}, numOptions = 1, visible = true }
+local function partContext(player, part, repair)
+    local ctx = { options = { repair }, numOptions = repair and 2 or 1, visible = true }
+    function ctx:getOptionFromName(name)
+        for _, o in ipairs(self.options) do if o.name == name then return o end end
+    end
     function ctx:addOption(name)
         local o = { name = name }
         self.options[#self.options + 1], self.numOptions = o, self.numOptions + 1
@@ -1590,9 +1647,27 @@ local function rebuildOption(player, part)
     getSpecificPlayer = function() return player end
     ISVehicleMechanics.doPartContextMenu({ playerNum = 0, vehiclePart = {}, testContext = ctx }, part, 0, 0)
     getSpecificPlayer = savedPlayer
-    for _, o in ipairs(ctx.options) do
-        if o.name == "ContextMenu_MinidoracatAnyCar_rebuild" then return o, o.toolTip.description end
+    return ctx
+end
+do
+    local v, parts = garage({ pack = fakeItem("Base.TestPack", { cond = 0 }), content = "Electricity" })
+    function v:getPartCount() return 1 end
+    function v:getPartByIndex() return parts.GasTank end
+    MinidoracatTeslaAPI = { isTesla = function(vehicle) return vehicle == v end }
+    for _, explained in ipairs({ false, true }) do
+        local option = { name = "ContextMenu_Repair", subOption = 1 }
+        if explained then option.toolTip = { description = "Tesla" } end
+        local ctx = partContext(bareKit(3, 0), parts.GasTank, option)
+        local repair = ctx:getOptionFromName("ContextMenu_Repair")
+        local reason = explained and "Tesla" or "IGUI_MinidoracatTesla_PackInfo_Dead"
+        check(repair and repair.notAvailable and not repair.subOption and repair.toolTip and repair.toolTip.description == reason,
+            "電池物品歸零：停用單修、移除子選單，" .. (explained and "保留 Tesla 說明" or "補上報廢說明"))
     end
+    MinidoracatTeslaAPI = nil
+end
+local function rebuildOption(player, part)
+    local o = partContext(player, part, nil):getOptionFromName("ContextMenu_MinidoracatAnyCar_rebuild")
+    if o then return o, o.toolTip.description end
 end
 local function has(s, sub) return string.find(s, sub, 1, true) ~= nil end
 local opt, desc = rebuildOption(rebuilder(25), hoodCar(62))

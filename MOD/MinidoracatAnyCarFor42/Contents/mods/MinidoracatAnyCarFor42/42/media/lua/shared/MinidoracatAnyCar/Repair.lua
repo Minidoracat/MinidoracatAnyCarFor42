@@ -2,7 +2,13 @@
 -- 翻新引擎與修理沒有物品的零件沿用原版修引擎的動作（ISRepairEngine），多帶一個表參數。
 -- 用打氣筒替輪胎充氣沿用原版的動作（ISInflateTire），只改時間。
 -- 放在 shared：多人時 complete 在伺服器執行，條件由伺服器重新檢查。
-require "TimedActions/ISFixVehiclePartAction"
+local hasVehicleFixAnim = getModStorage ~= nil
+if hasVehicleFixAnim then
+    require "Vehicles/TimedActions/ISFixVehiclePartAction"
+-- compat-4222: 42.23 穩定後刪 else 舊路徑，保留 Vehicles/TimedActions。
+else
+    require "TimedActions/ISFixVehiclePartAction"
+end
 require "TimedActions/ISFixAction"
 require "Vehicles/TimedActions/ISRepairEngine"
 require "Vehicles/TimedActions/ISInflateTire"
@@ -176,7 +182,13 @@ function D.usesTorch(fixing)
     return global ~= nil and global:getFixerName() == "Base.BlowTorch"
 end
 
--- 噴燈的修法而且主手拿著噴燈：焊接動畫、手上模型與聲音；本 MOD 其他修法用修車的動作；其餘照原版
+-- Tesla 的高壓電池沿用油箱槽，但維修與電量都由 Tesla 結算。執行時才查，兩個 MOD 的載入順序不限。
+function D.isTeslaPack(part)
+    return MinidoracatTeslaAPI and part:getId() == "GasTank" and MinidoracatTeslaAPI.isTesla(part:getVehicle())
+        and part:getContainerContentType() == "Electricity"
+end
+
+-- 噴燈的修法而且主手拿著噴燈：焊接動畫、手上模型與聲音；其餘保留原版姿勢
 local vanillaPartStart = ISFixVehiclePartAction.start
 function ISFixVehiclePartAction:start()
     vanillaPartStart(self)
@@ -185,7 +197,8 @@ function ISFixVehiclePartAction:start()
         self:setActionAnim("BlowTorch")
         self:setOverrideHandModels(hand, nil)
         self.sound = self.character:playSound("BlowTorch")
-    elseif D.fixName(self.fixing) then
+    -- compat-4222: 42.23 穩定後刪此 elseif 和版本旗標，保留原版 start 選姿勢與上面的焊接。
+    elseif not hasVehicleFixAnim and D.fixName(self.fixing) then
         self:setActionAnim("VehicleWorkOnMid")
     end
 end
@@ -214,6 +227,7 @@ function ISFixVehiclePartAction:complete()
     local part, item = self.vehiclePart, self.item
     -- 動作進行中零件被換掉：不修舊的那件、也不把它的狀況寫到新的上
     if part:getInventoryItem() ~= item then return refuse("repair", "gone", self.character) end
+    if D.isTeslaPack(part) then return vanillaPartComplete(self) end
     local ours = D.fixName(self.fixing) ~= nil
     if ours then
         local why = D.repairBlocked(self.character, part, self.fixing, self.fixer)
@@ -222,7 +236,7 @@ function ISFixVehiclePartAction:complete()
     clearChambered(self.character, self.fixing, self.fixer, item)
     local before = item:getCondition()
     if part:isContainer() and not part:getItemContainer() then
-        -- 輪胎、油箱：原版這一段讀了沒定義的變數（ISFixVehiclePartAction.lua:41），照它的步驟做完
+        -- 輪胎、油箱：原版這一段讀了沒定義的變數（42.22.2:41、42.23 RC4:52），照它的步驟做完
         FixingManager.fixItem(item, self.character, self.fixing, self.fixer)
         part:setCondition(item:getCondition())
         part:doInventoryItemStats(item, part:getMechanicSkillInstaller())

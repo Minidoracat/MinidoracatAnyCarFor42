@@ -39,6 +39,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [*] [b]Welding[/b]: welding methods equip the propane torch, and put on your welding mask if you carry one.
 [*] [b]Brakes and suspension[/b]: remove the tire on that side first. The tooltip says "Remove first:" and which tire.
 [*] [b]Parts that already have repairs[/b]: if vanilla or another mod already gives a part repair methods, this mod does not add a second set, and the part keeps its own methods.
+[*] [b]Minidoracat Tesla high-voltage battery[/b]: at 0% condition the pack must be replaced. Repair All skips it and saves the materials for other parts. An empty charge is not the same as 0% condition.
 [*] [b]Time and XP[/b]: this mod's methods take longer than vanilla ones. A successful repair gives skill XP like vanilla. Both can be changed in the sandbox options.
 [/list]
 === 🧰 Repair Methods and Materials

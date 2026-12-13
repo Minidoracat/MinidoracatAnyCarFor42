@@ -104,9 +104,14 @@ function D.walkToPart(playerObj, part)
     end
 end
 
--- 排一次修理：搬材料、走到零件旁、焊接的修法拿噴燈並戴面罩、引擎室裡的零件先開引擎蓋。回傳修理動作，材料不夠回 nil
+local function deadPack(part, item)
+    return D.isTeslaPack(part) and (part:getCondition() <= 0 or item:getCondition() <= 0)
+end
+
+-- 排一次修理：搬材料、走到零件旁、焊接的修法拿噴燈並戴面罩、引擎室裡的零件先開引擎蓋。沒排入回 nil
 local function queueFix(playerObj, part, fixingNum, fixerNum)
     local item = part:getInventoryItem()
+    if not item or deadPack(part, item) then return nil end
     local fixing = FixingManager.getFixes(item):get(fixingNum)
     local fixer = fixing:getFixers():get(fixerNum)
     local items = fixing:getRequiredItems(playerObj, fixer, item)
@@ -142,7 +147,17 @@ end
 
 local function addRepair(context, playerObj, part)
     local item = part:getInventoryItem()
-    if not item or item:getCondition() >= item:getConditionMax() or not D.sandbox("Repair", true) then return end
+    if not item then return end
+    if deadPack(part, item) then
+        local name = getText("ContextMenu_Repair")
+        local option = context:getOptionFromName(name)
+        if option then
+            option.notAvailable, option.subOption = true, nil
+            if not option.toolTip then newTooltip(option, name, getText("IGUI_MinidoracatTesla_PackInfo_Dead")) end
+        end
+        return
+    end
+    if item:getCondition() >= item:getConditionMax() or not D.sandbox("Repair", true) then return end
     local fixes = FixingManager.getFixes(item)
     if fixes:isEmpty() then return end
     local name = getText("ContextMenu_Repair")
@@ -210,8 +225,12 @@ function D.planRepairAll(playerObj, vehicle, tried)
                 end
             end
         end
-        local fixes = item and item:getCondition() < item:getConditionMax() and FixingManager.getFixes(item)
-        if fixes and not fixes:isEmpty() and not tried[part:getId()] then
+        local candidate = item and not tried[part:getId()]
+        local dead = candidate and deadPack(part, item)
+        local fixes = candidate and not dead and item:getCondition() < item:getConditionMax() and FixingManager.getFixes(item)
+        if dead then
+            table.insert(skipped, { part = part, reason = getText("Tooltip_MinidoracatAnyCar_Blocked") })
+        elseif fixes and not fixes:isEmpty() then
             local cover = D.coveredBy(part)
             local best, short
             for i = 0, not cover and fixes:size() - 1 or -1 do
