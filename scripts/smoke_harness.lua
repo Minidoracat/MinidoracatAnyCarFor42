@@ -528,14 +528,9 @@ end
 ISInflateTire = fakeAction(function() return true end)
 -- 原版的時間（ISInflateTire.lua:75-83）由測試直接給：差幾 PSI × 100，瞬間動作 1，沒有零件或打氣筒 0
 function ISInflateTire:getDuration() return self.time end
--- 只讓當版的原版路徑存在；rc4 模擬原版已經替這個零件選好姿勢。
-if arg[1] == "rc4" then
-    getModStorage = function() error("載入動作不該開檔") end
-    loaded["Vehicles/TimedActions/ISFixVehiclePartAction"] = true
-    function ISFixVehiclePartAction:start() self:setActionAnim(self.vanillaAnim) end
-else
-    loaded["TimedActions/ISFixVehiclePartAction"] = true
-end
+-- 原版 start 依零件選姿勢（ISFixVehiclePartAction.lua:21-29），測試直接給
+loaded["Vehicles/TimedActions/ISFixVehiclePartAction"] = true
+function ISFixVehiclePartAction:start() self:setActionAnim(self.vanillaAnim) end
 loaded["TimedActions/ISFixAction"] = true
 loaded["Vehicles/TimedActions/ISRepairEngine"] = true
 loaded["Vehicles/TimedActions/ISInflateTire"] = true
@@ -762,9 +757,9 @@ local function startAnim(hand, fixing, vanillaAnim)
 end
 check(startAnim("Base.BlowTorch", vanillaDoor, "VehicleWorkOnMid") == "BlowTorch"
     and startAnim("Base.BlowTorch", doorWeld, "VehicleWorkOnMid") == "BlowTorch"
-    and startAnim("Base.Hammer", vanillaDoor, "VehicleWorkOnMid") == (getModStorage and "VehicleWorkOnMid" or nil)
+    and startAnim("Base.Hammer", vanillaDoor, "VehicleWorkOnMid") == "VehicleWorkOnMid"
     and startAnim(nil, doorWeld, "VehicleWorkOnMid") == "VehicleWorkOnMid",
-    "焊接動畫只在主手拿著噴燈時播（原版焊接也算）；沒拿噴燈照原版或用修車動作")
+    "焊接動畫只在主手拿著噴燈時播（原版焊接也算）；沒拿噴燈照原版姿勢")
 local function repair(player, part, fixing)
     local n, calls = #logLines, fixCalls
     local action = ISFixVehiclePartAction:new(player, part, fixing, fixing:getFixers():get(0))
@@ -797,8 +792,8 @@ refusedRepair("零件已經是滿的", mechanic({ MetalWelding = 2, Mechanics = 
 
 local brakeFix = fakeFixing("AnyCar_Brake_Bolts", { fakeFixer("Base.SmallSheetMetal", 1, { Mechanics = 3 }) }, fakeFixer("Base.NutsBolts", 2))
 for _, fixing in ipairs({ tirePatch, brakeFix }) do
-    check(startAnim("Base.BlowTorch", fixing, "VehicleWorkOnTire") == (getModStorage and "VehicleWorkOnTire" or "VehicleWorkOnMid"),
-        fixing:getName() .. "：非焊接保留新版蹲姿，舊版才補站姿")
+    check(startAnim("Base.BlowTorch", fixing, "VehicleWorkOnTire") == "VehicleWorkOnTire",
+        fixing:getName() .. "：非焊接保留原版蹲姿")
 end
 local function brakeGuy() return mechanic({ Mechanics = 3 }, { fakeItem("Base.SmallSheetMetal"), fakeItem("Base.NutsBolts"), fakeItem("Base.NutsBolts") }) end
 refusedRepair("煞車被輪胎擋住", brakeGuy(), carParts.BrakeFrontRight, brakeFix)

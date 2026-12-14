@@ -2,13 +2,7 @@
 -- 翻新引擎與修理沒有物品的零件沿用原版修引擎的動作（ISRepairEngine），多帶一個表參數。
 -- 用打氣筒替輪胎充氣沿用原版的動作（ISInflateTire），只改時間。
 -- 放在 shared：多人時 complete 在伺服器執行，條件由伺服器重新檢查。
-local hasVehicleFixAnim = getModStorage ~= nil
-if hasVehicleFixAnim then
-    require "Vehicles/TimedActions/ISFixVehiclePartAction"
--- compat-4222: 42.23 穩定後刪 else 舊路徑，保留 Vehicles/TimedActions。
-else
-    require "TimedActions/ISFixVehiclePartAction"
-end
+require "Vehicles/TimedActions/ISFixVehiclePartAction"
 require "TimedActions/ISFixAction"
 require "Vehicles/TimedActions/ISRepairEngine"
 require "Vehicles/TimedActions/ISInflateTire"
@@ -197,9 +191,6 @@ function ISFixVehiclePartAction:start()
         self:setActionAnim("BlowTorch")
         self:setOverrideHandModels(hand, nil)
         self.sound = self.character:playSound("BlowTorch")
-    -- compat-4222: 42.23 穩定後刪此 elseif 和版本旗標，保留原版 start 選姿勢與上面的焊接。
-    elseif not hasVehicleFixAnim and D.fixName(self.fixing) then
-        self:setActionAnim("VehicleWorkOnMid")
     end
 end
 
@@ -236,7 +227,7 @@ function ISFixVehiclePartAction:complete()
     clearChambered(self.character, self.fixing, self.fixer, item)
     local before = item:getCondition()
     if part:isContainer() and not part:getItemContainer() then
-        -- 輪胎、油箱：原版這一段讀了沒定義的變數（42.22.2:41、42.23 RC4:52），照它的步驟做完
+        -- 輪胎、油箱：原版這一段讀了沒定義的變數（ISFixVehiclePartAction.lua:52），照它的步驟做完
         FixingManager.fixItem(item, self.character, self.fixing, self.fixer)
         part:setCondition(item:getCondition())
         part:doInventoryItemStats(item, part:getMechanicSkillInstaller())
