@@ -8,7 +8,7 @@
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [list]
-[*] [b]Game version[/b]: Build 42.22.2 or newer. No other mods required.
+[*] [b]Game version[/b]: Build 42.23.0 or newer. No other mods required.
 [*] [b]Modes[/b]: single player, multiplayer and dedicated servers. In multiplayer the server must enable this mod.
 [*] [b]Add/remove mid-save[/b]: safe either way. After removal, repaired parts and rebuilt engines stay as they are; the repair methods, salvage recipes and tire sealant from this mod disappear, and intact vehicles go back to vanilla and cannot be dismantled.
 [/list]
