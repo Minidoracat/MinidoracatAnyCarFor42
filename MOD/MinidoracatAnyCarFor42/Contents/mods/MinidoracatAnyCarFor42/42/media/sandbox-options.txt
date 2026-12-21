@@ -149,3 +149,11 @@ option MinidoracatAnyCar.Upright
     page = MinidoracatAnyCar,
     translation = MinidoracatAnyCar_Upright,
 }
+
+option MinidoracatAnyCar.Derust
+{
+    type = boolean,
+    default = true,
+    page = MinidoracatAnyCar,
+    translation = MinidoracatAnyCar_Derust,
+}

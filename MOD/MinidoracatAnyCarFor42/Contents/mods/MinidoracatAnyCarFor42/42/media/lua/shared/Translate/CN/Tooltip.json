@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "用这辆拖车的钥匙锁上货箱。锁上后，所有人的物品栏都不会列出这个货箱，包括你自己。",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "用这辆拖车的钥匙解锁货箱，物品栏就会再列出它。",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "货箱锁着。要先解锁，才能再配新的钥匙。",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "你没有这辆车的这项权限"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "你没有这辆车的这项权限",
+    "Tooltip_MinidoracatAnyCar_Derust": "刷掉车身的锈。只改外观，不修零件、不改涂装。"
 }

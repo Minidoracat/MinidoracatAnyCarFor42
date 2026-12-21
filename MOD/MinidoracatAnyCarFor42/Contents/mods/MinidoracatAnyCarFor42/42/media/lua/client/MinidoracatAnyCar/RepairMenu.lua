@@ -82,26 +82,33 @@ local function firstShort(rows)
     return nil
 end
 
--- 走到零件旁（和原版卸零件相同）；零件沒有區域時走到車旁。拖車鑰匙也用它走到貨箱旁（TrailerKeyMenu.lua）。
+-- 走到車輛的某個區域（和原版卸零件、洗車相同）；沒有區域或車輛腳本沒定義時走到車旁。回傳有沒有排好走路（或已在車旁）。
 -- 開始走時已站在區域裡就不走：區域中心在車身碰撞內時，原版從上一次走位的終點再走同一區會直線走向中心、走不到，
--- 原地踏步約 8 秒判失敗並清掉後面排的動作（42.22.2 PathFindBehavior2.java:550-573,823-824、WalkingOnTheSpot.java:15-35）
-function D.walkToPart(playerObj, part)
-    local vehicle = part:getVehicle()
-    local uninstall = part:getTable("uninstall")
-    local area = (uninstall and uninstall.area) or part:getArea()
+-- 原地踏步約 8 秒判失敗並清掉後面排的動作（42.22.2 PathFindBehavior2.java:550-573,823-824、WalkingOnTheSpot.java:15-35）。
+-- 「在區域裡」要同一層：isInArea 只比平面（42.23.0 BaseVehicle.java:8325-8348），站在樓上會被當成已到
+function D.walkToArea(playerObj, vehicle, area)
     if area and vehicle:getAreaCenter(area) then -- 車輛腳本沒定義這個區域時原版走位會直接失敗
         local walk = ISPathFindAction:pathToVehicleArea(playerObj, vehicle, area)
         walk.update = function(self)
             if not self.anycarChecked then
                 self.anycarChecked = true
-                if vehicle:isInArea(area, self.character) then return self:forceComplete() end
+                if math.abs(self.character:getZ() - vehicle:getZ()) < 1 and vehicle:isInArea(area, self.character) then
+                    return self:forceComplete()
+                end
             end
             return ISPathFindAction.update(self)
         end
         ISTimedActionQueue.add(walk)
-    else
-        luautils.walkAdj(playerObj, vehicle:getSquare(), true) -- 保留剛排的搬材料動作
+        return true
     end
+    local sq = vehicle:getSquare() -- 翻倒的高車可能算到上一層沒有格子的地方
+    return sq ~= nil and luautils.walkAdj(playerObj, sq, true) -- 保留剛排的搬材料動作
+end
+
+-- 走到零件旁。拖車鑰匙也用它走到貨箱旁（TrailerKeyMenu.lua）
+function D.walkToPart(playerObj, part)
+    local uninstall = part:getTable("uninstall")
+    D.walkToArea(playerObj, part:getVehicle(), (uninstall and uninstall.area) or part:getArea())
 end
 
 local function deadPack(part, item)

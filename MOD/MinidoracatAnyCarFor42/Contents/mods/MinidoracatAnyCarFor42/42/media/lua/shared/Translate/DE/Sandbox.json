@@ -31,5 +31,7 @@
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Reifen aufpumpen: Zeit-Multiplikator",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multipliziert die Dauer, einen Reifen mit der Luftpumpe aufzupumpen. 1.0 = Originalspiel, 0.5 = doppelt so schnell.",
     "Sandbox_MinidoracatAnyCar_Upright": "Fahrzeuge aufrichten",
-    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Spieler können mit einem Wagenheber ein umgekipptes Fahrzeug wieder auf die Räder stellen oder ein im Boden versunkenes Fahrzeug herausziehen. Admins können das immer."
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Spieler können mit einem Wagenheber ein umgekipptes Fahrzeug wieder auf die Räder stellen oder ein im Boden versunkenes Fahrzeug herausziehen. Admins können das immer.",
+    "Sandbox_MinidoracatAnyCar_Derust": "Rost von Fahrzeugen entfernen",
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Spieler können mit Stahlwolle den Rost von einem Fahrzeug schrubben; pro Fahrzeug werden 5 Anwendungen verbraucht. Nur optisch: Teile sind nicht betroffen."
 }

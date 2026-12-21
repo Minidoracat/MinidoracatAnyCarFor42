@@ -31,5 +31,7 @@
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Encher Pneus: Multiplicador de Tempo",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplica o tempo para encher um pneu com a Bomba de Ar. 1.0 = original, 0.5 = duas vezes mais rápido.",
     "Sandbox_MinidoracatAnyCar_Upright": "Desvirar Veículos",
-    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permite que os jogadores usem um macaco para desvirar um veículo capotado ou tirar do chão um veículo que afundou. Administradores sempre podem fazer isso."
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permite que os jogadores usem um macaco para desvirar um veículo capotado ou tirar do chão um veículo que afundou. Administradores sempre podem fazer isso.",
+    "Sandbox_MinidoracatAnyCar_Derust": "Remover a Ferrugem dos Veículos",
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permite que os jogadores removam a ferrugem de um veículo com palha de aço, gastando 5 usos por veículo. Só muda a aparência: as peças não são afetadas."
 }

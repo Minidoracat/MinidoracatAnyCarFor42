@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "Tranca o compartimento do reboque com a chave dele. Enquanto estiver trancado, ele não aparece na janela de saque de ninguém, nem na sua.",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Destranca o compartimento do reboque com a chave dele, para que volte a aparecer na janela de saque.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "O compartimento está trancado. Só dá para fazer uma chave nova enquanto ele estiver destrancado.",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "Você não tem permissão para fazer isso neste veículo"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Você não tem permissão para fazer isso neste veículo",
+    "Tooltip_MinidoracatAnyCar_Derust": "Remove a ferrugem da lataria. Só muda a aparência: não conserta peças nem muda a pintura."
 }

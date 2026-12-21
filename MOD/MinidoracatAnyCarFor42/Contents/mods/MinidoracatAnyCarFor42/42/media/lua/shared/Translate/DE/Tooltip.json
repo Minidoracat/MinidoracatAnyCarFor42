@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "Schließt den Stauraum des Anhängers mit seinem Schlüssel ab. Solange er abgeschlossen ist, erscheint er bei niemandem im Beutefenster, auch nicht bei dir.",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Schließt den Stauraum des Anhängers mit seinem Schlüssel auf, damit er wieder im Beutefenster erscheint.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Der Stauraum ist abgeschlossen. Ein neuer Schlüssel lässt sich nur anfertigen, solange er aufgeschlossen ist.",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "Du darfst das bei diesem Fahrzeug nicht tun"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Du darfst das bei diesem Fahrzeug nicht tun",
+    "Tooltip_MinidoracatAnyCar_Derust": "Schrubbt den Rost von der Karosserie. Nur optisch: repariert keine Teile und ändert die Lackierung nicht."
 }

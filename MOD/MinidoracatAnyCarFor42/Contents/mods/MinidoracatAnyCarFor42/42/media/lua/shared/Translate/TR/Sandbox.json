@@ -31,5 +31,7 @@
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Lastik Şişirme: Süre Çarpanı",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Hava Pompası ile lastik şişirme süresini çarpar. 1.0 = orijinal, 0.5 = iki kat hızlı.",
     "Sandbox_MinidoracatAnyCar_Upright": "Araçları Düzeltme",
-    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Oyuncuların kriko ile devrilmiş bir aracı yeniden tekerleklerinin üzerine koymasını veya zemine gömülmüş bir aracı yukarı çekmesini sağlar. Yöneticiler bunu her zaman yapabilir."
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Oyuncuların kriko ile devrilmiş bir aracı yeniden tekerleklerinin üzerine koymasını veya zemine gömülmüş bir aracı yukarı çekmesini sağlar. Yöneticiler bunu her zaman yapabilir.",
+    "Sandbox_MinidoracatAnyCar_Derust": "Araç Pası Temizleme",
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Oyuncuların çelik yünüyle bir aracın pasını temizlemesini sağlar; araç başına 5 kullanım harcar. Yalnızca görünümü değiştirir: parçalar etkilenmez."
 }

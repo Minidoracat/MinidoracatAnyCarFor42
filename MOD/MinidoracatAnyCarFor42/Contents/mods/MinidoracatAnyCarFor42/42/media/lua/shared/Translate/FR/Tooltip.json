@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "Verrouille le coffre de la remorque avec sa clé. Tant qu'il est verrouillé, il n'apparaît dans la fenêtre de butin de personne, y compris la vôtre.",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Déverrouille le coffre de la remorque avec sa clé, pour qu'il réapparaisse dans la fenêtre de butin.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Le coffre est verrouillé. Une nouvelle clé ne peut être faite que lorsqu'il est déverrouillé.",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "Vous n'avez pas le droit de faire ceci sur ce véhicule"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Vous n'avez pas le droit de faire ceci sur ce véhicule",
+    "Tooltip_MinidoracatAnyCar_Derust": "Retire la rouille de la carrosserie. Purement esthétique : ne répare aucune pièce et ne change pas la peinture."
 }

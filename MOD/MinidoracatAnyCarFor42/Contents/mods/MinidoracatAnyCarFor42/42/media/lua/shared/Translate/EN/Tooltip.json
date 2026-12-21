@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "Locks the trailer's trunk with its key. While locked, the trunk does not show up in anyone's loot window, yours included.",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Unlocks the trailer's trunk with its key, so it shows up in the loot window again.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "The trunk is locked. A new key can only be made while it is unlocked.",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "You do not have permission to do this to this vehicle"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "You do not have permission to do this to this vehicle",
+    "Tooltip_MinidoracatAnyCar_Derust": "Scrubs the rust off the body. Looks only: it does not repair parts or change the paint job."
 }

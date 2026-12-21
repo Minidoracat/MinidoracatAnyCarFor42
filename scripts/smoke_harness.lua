@@ -417,6 +417,16 @@ local function fakeInventory(main, bag)
         for _, item in ipairs(all()) do if item.tag == tag and fn(item) then return item end end
         return nil
     end
+    function inv:getFirstTypeEvalRecurse(full, fn)
+        for _, item in ipairs(all()) do if item.full == full and fn(item) then return item end end
+        return nil
+    end
+    function inv:getAllTypeEvalRecurse(full, fn)
+        local list = {}
+        for _, item in ipairs(all()) do if item.full == full and fn(item) then list[#list + 1] = item end end
+        return javaList(list)
+    end
+    function inv:getCharacter() return self.owner end
     -- 原版只找主背包與鑰匙圈（ItemContainer.haveThisKeyId）
     function inv:haveThisKeyId(id)
         for _, item in ipairs(self.main) do if item.keyId == id then return item end end
@@ -433,6 +443,7 @@ end
 local function mechanic(perks, main, bag, x)
     local inv = fakeInventory(main or {}, bag)
     local p = fakePlayer(x or 101.5, 201.5)
+    inv.owner = p
     function p:getPerkLevel(perk) return perks[perk] or 0 end
     function p:getInventory() return inv end
     function p:sendObjectChange() end
@@ -2651,6 +2662,204 @@ loaded["MinidoracatAnyCar/TrailerKey"] = nil
 check(pcall(require, "MinidoracatAnyCar/TrailerKey") and D.vanillaAccess == nil, "找不到方法表：照樣載入、不裝鎖")
 check(D.trailerNeeds(smith({ carKey(555) }), trailer(), "lock") == "disabled", "鎖沒裝上：當成功能關閉，不讓人鎖")
 Events = realEvents
+end)()
+
+;(function()
+print("情境十七：除鏽（本 MOD 自己的動作類別）")
+local started, realEvents = {}, Events
+local capture = { Add = function(fn) started[#started + 1] = fn end }
+Events = setmetatable({ OnGameStart = capture, OnServerStarted = capture }, { __index = realEvents })
+require "MinidoracatAnyCar/Derust"
+Events = realEvents
+check(debug.getlocal(ISMinidoracatAnyCarDerust.new, 2) == "character" and debug.getlocal(ISMinidoracatAnyCarDerust.new, 3) == "vehicle"
+    and ISMinidoracatAnyCarDerust.Type == "ISMinidoracatAnyCarDerust", "new 的參數名是 character、vehicle；類別名稱與全域名相同")
+
+local function rusty(opts)
+    opts = opts or {}
+    local v = fakeVehicle("CarNormal", opts)
+    v.class, v.rust, v.wheels, v.sent, v.hooks = "BaseVehicle", opts.rust or 1, opts.wheels or 4, 0, opts.hooks or {}
+    function v:getScript() return { getName = function() return "CarNormal" end, getWheelCount = function() return v.wheels end } end
+    function v:getRust() return self.rust end
+    function v:setRust(rust) self.rust = rust end
+    function v:transmitRust() self.sent = self.sent + 1 end
+    function v:getPartById(id) return self.hooks[id] end
+    -- 車身區域中心（世界座標）：預設是車中心 100.5,200.5 四周
+    v.areas = opts.areas or { SeatFrontLeft = { 99.3, 200 }, SeatFrontRight = { 101.7, 200 }, SeatLeft = { 99.3, 201.2 },
+        SeatRight = { 101.7, 201.2 }, Engine = { 100.5, 197.8 }, TruckBed = { 100.5, 203.4 } }
+    function v:getAreaCenter(area)
+        local c = self.areas[area]
+        return c and { getX = function() return c[1] end, getY = function() return c[2] end } or nil
+    end
+    return v
+end
+-- 鋼絲絨：每次 UseAndSync 少一次，用完從容器拿走（DrainableComboItem 的行為）
+local function wool(n)
+    local item = fakeItem("Base.SteelWool", { uses = n })
+    function item:UseAndSync()
+        self.uses = self.uses - 1
+        if self.uses <= 0 then self.container:DoRemoveItem(self) end
+    end
+    return item
+end
+local function derust(p, v) return ISMinidoracatAnyCarDerust:new(p, v) end
+
+local p, inv = mechanic({}, { wool(5) })
+local car = rusty()
+check(derust(p, car).maxTime == 1000 and derust(p, car):isValid(), "時長 1000（20 秒）；有鏽的車可以做")
+check(derust(p, car):complete() == true and car.rust == 0 and car.sent == 1, "除鏽：鏽歸零、送給附近的玩家")
+check(inv:getCountTypeRecurse("Base.SteelWool") == 0, "用掉一整塊（5 次）")
+check(logLines[#logLines] == "DERUST player=tester vehicle=Base.CarNormal id=48213 rust=1.00>0 uses=5", "log：" .. logLines[#logLines])
+check(derust(p, car):isValid(), "鏽已經沒了：客戶端不停（做完那一刻的同步就會變 0，停下會清掉後面排的動作）")
+local p2, inv2 = mechanic({}, { wool(5) })
+check(derust(p2, car):complete() == false and inv2.main[1].uses == 5 and car.sent == 1, "已經除完（重送或別人先做完）：拒絕、不扣料")
+local w1, w2 = wool(3), wool(4)
+local p3, inv3 = mechanic({}, { w1 }, { w2 })
+local c3 = rusty({ rust = 0.6 })
+check(derust(p3, c3):complete() == true and c3.rust == 0 and inv3:getCountTypeRecurse("Base.SteelWool") == 1 and w2.uses == 2,
+    "主背包 3 次＋袋子裡 4 次：湊滿 5 次，剩 2 次")
+check(logLines[#logLines]:match(" rust=0%.60>0 uses=5$") ~= nil, "log 記除鏽前的鏽值：" .. logLines[#logLines])
+local p4, inv4 = mechanic({}, { wool(2) }, { wool(2) })
+local c4 = rusty()
+check(D.derustNeeds(p4, c4) == "materials" and derust(p4, c4):complete() == false and c4.rust == 1
+    and inv4.main[1].uses == 2 and inv4.bag[1].uses == 2, "只有 4 次：拒絕、一次都不扣")
+local deep = wool(1)
+local p5, inv5 = mechanic({}, { wool(4) }, { deep })
+deep.container = { getCharacter = function() return nil end } -- 超過 16 層的袋子：引擎找不到玩家，扣完送不出通知
+local c5 = rusty()
+check(D.derustNeeds(p5, c5) == "materials" and derust(p5, c5):complete() == false and c5.rust == 1
+    and inv5.main[1].uses == 4 and deep.uses == 1, "4 次＋太深的袋子裡 1 次：那 1 次不算，拒絕、一次都不扣")
+local empty = wool(0)
+local p6, inv6 = mechanic({}, { empty, wool(5) })
+check(derust(p6, rusty()):complete() == true and empty.uses == 0 and inv6:getCountTypeRecurse("Base.SteelWool") == 1,
+    "排在前面的那塊已經用完：跳過它，從下一塊扣")
+local loadedHook, emptyHook = { getInventoryItem = function() return {} end }, { getInventoryItem = function() return nil end }
+check(D.derustNeeds(mechanic({}, { wool(5) }), rusty({ wheels = 0 })) == "clean", "沒有車輪（燒毀殘骸）：看不到鏽，不做")
+check(D.derustNeeds(mechanic({}, { wool(5) }), rusty({ hooks = { ATAVehicleWrecker = loadedHook } })) == "clean"
+    and D.derustNeeds(mechanic({}, { wool(5) }), rusty({ hooks = { ATA2VehicleWrecker = loadedHook } })) == "clean", "tsarslib 拖吊車正載著車：不做")
+check(D.derustNeeds(mechanic({}, { wool(5) }), rusty({ hooks = { ATAVehicleWrecker = emptyHook } })) == nil, "拖吊車沒載車：可以做")
+local far, farInv = mechanic({}, { wool(5) }, nil, 107)
+check(derust(far, rusty()):complete() == false and farInv.main[1].uses == 5, "離車中心超過 6 格：拒絕、不扣料")
+local upstairs = rusty()
+upstairs.z = 1
+check(D.derustNeeds(mechanic({}, { wool(5) }), upstairs) == "far", "不在車那一層：太遠")
+SB.Derust = false
+local off, offP = rusty(), mechanic({}, { wool(5) })
+check(not derust(offP, off):isValid() and derust(offP, off):complete() == false and off.rust == 1, "沙盒關掉：不能做")
+SB.Derust = nil
+local notCar = derust(p, { class = "IsoPlayer" })
+check(not notCar:isValid() and notCar:complete() == false, "目標不是車：不做")
+local gone = rusty()
+gone.removed = true
+check(D.derustNeeds(mechanic({}, { wool(5) }), gone) == "gone", "車已經移除：不做")
+local quick = mechanic({}, {})
+function quick:isTimedActionInstant() return true end
+check(derust(quick, rusty()):getDuration() == 1, "即時動作：1")
+
+print("情境十七之一：Vehicle Manager 登記")
+local specs = {}
+MinidoracatVehicleManagerAPI = { registerActionAdapter = function(spec) specs[#specs + 1] = spec; return true end }
+for _, fn in ipairs(started) do fn() end
+local spec, vmCar = specs[#specs], rusty()
+check(spec and spec.class == "ISMinidoracatAnyCarDerust" and spec.action == "REPAIR" and spec.stages[1] == "complete" and #spec.stages == 1
+    and spec.vehicleOf({ vehicle = vmCar }) == vmCar, "登記成修理，只包 complete")
+check(spec.vehicleOf({ vehicle = { class = "IsoPlayer" } }) == nil, "目標不是車：交給 VM 的是 nil（VM 不判，由 complete 拒絕）")
+check(derust(mechanic({}, { wool(5) }), rusty()):complete() == true, "登記好：照做")
+MinidoracatVehicleManagerAPI = { registerActionAdapter = function() return false end }
+for _, fn in ipairs(started) do fn() end
+local vp, vInv = mechanic({}, { wool(5) })
+local vc = rusty()
+check(derust(vp, vc):complete() == false and vc.rust == 1 and vInv.main[1].uses == 5, "Vehicle Manager 不收登記：伺服器不做、不扣料")
+MinidoracatVehicleManagerAPI = { canUse = function() return true end }
+for _, fn in ipairs(started) do fn() end
+check(derust(mechanic({}, { wool(5) }), rusty()):complete() == false, "Vehicle Manager 沒有登記介面：伺服器不做")
+MinidoracatVehicleManagerAPI = nil
+for _, fn in ipairs(started) do fn() end
+check(derust(mechanic({}, { wool(5) }), rusty()):complete() == true, "沒裝 Vehicle Manager：照做")
+
+print("情境十七之二：右鍵選單")
+function getItemName(full) return full end
+local realServer, realClient = isServer, isClient
+isServer, isClient = function() return false end, function() return true end
+ISVehicleMenu.FillMenuOutsideVehicle = function() end -- 只看本 MOD 這一層
+require "MinidoracatAnyCar/DerustMenu"
+local menuPlayer, asked
+getSpecificPlayer = function() return menuPlayer end
+MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true end }
+local function menu(player, v, test)
+    menuPlayer, asked = player, {}
+    local context = { options = {} }
+    function context:addOption(name, target, fn, arg1)
+        local o = { name = name, target = target, fn = fn, arg1 = arg1 }
+        self.options[#self.options + 1] = o
+        return o
+    end
+    ISVehicleMenu.FillMenuOutsideVehicle(0, context, v, test)
+    return context.options
+end
+local mc = rusty()
+local o = menu(mechanic({}, { wool(5) }), mc)
+check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_Derust" and o[1].notAvailable == false and o[1].fn == D.onDerust and o[1].arg1 == mc,
+    "有鏽、鋼絲絨夠：除鏽可以選")
+check(o[1].toolTip.description:match("<RGB:1,1,1> Base%.SteelWool ContextMenu_Uses 5/5") ~= nil and table.concat(asked, ",") == "REPAIR",
+    "說明列出鋼絲絨次數；問 Vehicle Manager 修理權限")
+o = menu(mechanic({}, { wool(3) }), mc)
+check(o[1].notAvailable == true and o[1].toolTip.description:match("<RGB:1,0,0> Base%.SteelWool ContextMenu_Uses 3/5") ~= nil, "不夠：不能選、紅字列出")
+check(menu(mechanic({}, { wool(5) }, nil, 120), mc)[1].notAvailable == false, "太遠：可以選（會走過去）")
+check(#menu(p, rusty({ rust = 0 })) == 0 and #menu(p, rusty({ wheels = 0 })) == 0 and #menu(p, mc, true) == 0, "沒鏽、沒車輪、只是試探：不列")
+SB.Derust = false
+check(#menu(mechanic({}, { wool(5) }), mc) == 0, "沙盒關掉：不列")
+SB.Derust = nil
+MinidoracatVehicleManagerAPI.canUse = function() return false end
+o = menu(mechanic({}, { wool(5) }), mc)
+check(o[1].notAvailable == true and o[1].toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedPermission") ~= nil, "Vehicle Manager 不給：不能選、寫出原因")
+MinidoracatVehicleManagerAPI = nil
+local queued, realAdd, realPath, path = {}, ISTimedActionQueue.add, ISPathFindAction.pathToVehicleArea, nil
+ISPathFindAction.pathToVehicleArea = function(_, chr, v, area)
+    path = { Type = "ISPathFindAction", character = chr, vehicle = v, area = area, forceComplete = function(self) self.done = true end }
+    return path
+end
+ISTimedActionQueue.add = function(action) queued[#queued + 1] = action end
+local walkedTo, walkOk = nil, true
+luautils = { walkAdj = function(_, sq) walkedTo = sq; return walkOk end }
+local nearP, farP = mechanic({}, {}), mechanic({}, {}, nil, 110)
+D.onDerust(nearP, mc)
+check(#queued == 1 and queued[1].vehicle == mc and queued[1].character == nearP and path == nil and walkedTo == nil, "3 格內：就地做，不走")
+D.onDerust(farP, mc)
+check(#queued == 3 and queued[2] == path and path.area == "SeatRight" and queued[3].character == farP and walkedTo == nil,
+    "遠了：走到離自己最近的車身區域（不是車中心的鄰格）再排")
+local long = rusty({ areas = { TruckBed = { 105.5, 200.5 }, SeatFrontLeft = { 99.3, 200 } } })
+D.onDerust(farP, long)
+check(#queued == 5 and path.area == "SeatFrontLeft" and queued[5].vehicle == long, "離車中心超過 4 格的區域不挑：走到了也會被判太遠")
+local semi = rusty({ areas = { TruckBed = { 104.7, 200.5 }, TireRearRight = { 102.3, 201.5 }, TireFrontLeft = { 98.7, 199.5 } } })
+D.onDerust(farP, semi)
+check(#queued == 7 and path.area == "TireRearRight" and queued[7].vehicle == semi, "半掛拖車（貨斗區離中心 4.2 格）：走到最近的輪胎區域")
+local tyred = rusty({ areas = { SeatRight = { 101.7, 201.2 }, TireRearRight = { 102.3, 201.5 } } })
+D.onDerust(farP, tyred)
+check(#queued == 9 and path.area == "SeatRight", "座位區域走得到時照洗車的落點，不挑比較近的輪胎")
+queued = {}
+local bare = rusty({ areas = {} })
+D.onDerust(farP, bare)
+check(#queued == 1 and walkedTo == bare:getSquare() and queued[1].vehicle == bare, "車輛腳本沒有這些區域：走到車旁再排")
+walkOk, walkedTo = false, nil
+D.onDerust(farP, bare)
+check(#queued == 1 and walkedTo == bare:getSquare(), "走不到：不排")
+walkOk = true
+D.onDerust(farP, rusty({ areas = {}, noSquare = true }))
+check(#queued == 1, "車沒有格子（翻倒的高車可能算到上一層）：不排、不出錯")
+mc.removed = true
+D.onDerust(nearP, mc)
+check(#queued == 1, "車不見了：不排")
+local upP, under = mechanic({}, {}, nil, 101.7), rusty()
+function upP:getZ() return 1 end
+function under:isInArea(area) return area == "SeatRight" end -- 引擎只比平面
+D.onDerust(upP, under)
+path:update()
+check(path.area == "SeatRight" and not path.done, "站在樓上、平面位置在車身區域裡：照樣走下去，不當成已到")
+function upP:getZ() return 0 end
+D.onDerust(upP, under)
+check(#queued == 4 and queued[4].vehicle == under and queued[4].Type ~= "ISPathFindAction", "同一層而且在車旁：就地做")
+ISTimedActionQueue.add, ISPathFindAction.pathToVehicleArea, luautils = realAdd, realPath, nil
+isServer, isClient = realServer, realClient
 end)()
 
 print()

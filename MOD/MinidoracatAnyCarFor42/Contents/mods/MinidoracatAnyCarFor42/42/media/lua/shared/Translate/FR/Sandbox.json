@@ -31,5 +31,7 @@
     "Sandbox_MinidoracatAnyCar_InflateTimeMult": "Gonflage des pneus : multiplicateur de durée",
     "Sandbox_MinidoracatAnyCar_InflateTimeMult_tooltip": "Multiplie la durée pour gonfler un pneu avec la Pompe à pneu. 1.0 = jeu de base, 0.5 = deux fois plus rapide.",
     "Sandbox_MinidoracatAnyCar_Upright": "Remettre les véhicules sur leurs roues",
-    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permet aux joueurs d'utiliser un cric pour remettre sur ses roues un véhicule renversé, ou pour sortir du sol un véhicule qui s'y est enfoncé. Les administrateurs peuvent toujours le faire."
+    "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permet aux joueurs d'utiliser un cric pour remettre sur ses roues un véhicule renversé, ou pour sortir du sol un véhicule qui s'y est enfoncé. Les administrateurs peuvent toujours le faire.",
+    "Sandbox_MinidoracatAnyCar_Derust": "Enlever la rouille des véhicules",
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permet aux joueurs de retirer la rouille d'un véhicule avec de la laine d'acier, 5 utilisations par véhicule. Purement esthétique : les pièces ne sont pas affectées."
 }

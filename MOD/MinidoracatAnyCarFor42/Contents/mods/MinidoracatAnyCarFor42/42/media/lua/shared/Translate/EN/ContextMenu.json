@@ -19,5 +19,6 @@
     "ContextMenu_MinidoracatAnyCar_Recover": "Pull Vehicle Out of the Ground",
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Make a Trailer Key",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Lock Trailer Trunk",
-    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Unlock Trailer Trunk"
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Unlock Trailer Trunk",
+    "ContextMenu_MinidoracatAnyCar_Derust": "Remove Rust"
 }

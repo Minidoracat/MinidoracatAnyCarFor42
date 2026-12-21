@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "トレーラーの鍵で荷台に鍵をかけます。鍵がかかっている間は、自分を含めて誰のインベントリ画面にも荷台が表示されません。",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "トレーラーの鍵で荷台の鍵を開け、インベントリ画面に再び表示されるようにします。",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "荷台に鍵がかかっています。新しい鍵は、鍵が開いているときにしか作れません。",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "この車両でこの操作をする権限がありません"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "この車両でこの操作をする権限がありません",
+    "Tooltip_MinidoracatAnyCar_Derust": "車体の錆を落とします。見た目だけが変わり、部品の修理や塗装の変更はしません。"
 }

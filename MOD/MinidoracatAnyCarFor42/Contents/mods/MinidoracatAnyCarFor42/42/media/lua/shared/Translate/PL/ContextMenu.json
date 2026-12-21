@@ -19,5 +19,6 @@
     "ContextMenu_MinidoracatAnyCar_Recover": "Wyciągnij pojazd z ziemi",
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Dorób kluczyk do przyczepy",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Zamknij przyczepę na klucz",
-    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Otwórz przyczepę kluczem"
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Otwórz przyczepę kluczem",
+    "ContextMenu_MinidoracatAnyCar_Derust": "Usuń rdzę"
 }

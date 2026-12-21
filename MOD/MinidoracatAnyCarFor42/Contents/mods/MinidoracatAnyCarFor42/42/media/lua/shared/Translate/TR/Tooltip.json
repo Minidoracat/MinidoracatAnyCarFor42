@@ -22,5 +22,6 @@
     "Tooltip_MinidoracatAnyCar_TrailerLock": "Römorkun yük bölmesini anahtarıyla kilitler. Kilitliyken, sen de dahil kimsenin ganimet penceresinde görünmez.",
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Römorkun yük bölmesinin kilidini anahtarıyla açar, böylece ganimet penceresinde yeniden görünür.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Yük bölmesi kilitli. Yeni anahtar yalnızca kilit açıkken yapılabilir.",
-    "Tooltip_MinidoracatAnyCar_NeedPermission": "Bu araçta bunu yapma iznin yok"
+    "Tooltip_MinidoracatAnyCar_NeedPermission": "Bu araçta bunu yapma iznin yok",
+    "Tooltip_MinidoracatAnyCar_Derust": "Kasadaki pası temizler. Yalnızca görünümü değiştirir: parçaları onarmaz, boyayı değiştirmez."
 }

@@ -19,5 +19,6 @@
     "ContextMenu_MinidoracatAnyCar_Recover": "把車拉回地面",
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "配拖車鑰匙",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "鎖上拖車貨箱",
-    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "解鎖拖車貨箱"
+    "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "解鎖拖車貨箱",
+    "ContextMenu_MinidoracatAnyCar_Derust": "除鏽"
 }
