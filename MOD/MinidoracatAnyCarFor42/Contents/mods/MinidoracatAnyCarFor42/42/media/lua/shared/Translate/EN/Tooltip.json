@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Unlocks the trailer's trunk with its key, so it shows up in the loot window again.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "The trunk is locked. A new key can only be made while it is unlocked.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "You do not have permission to do this to this vehicle",
-    "Tooltip_MinidoracatAnyCar_Derust": "Scrubs the rust off the body. Looks only: it does not repair parts or change the paint job."
+    "Tooltip_MinidoracatAnyCar_Derust": "Scrubs the rust off the body. Looks only: it does not repair parts or change the paint job.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Walk to the vehicle and open Vehicle Mechanics.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Right-click a part to repair it.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Right-click the engine to rebuild it.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Repair Parts, Repair All Parts: open Vehicle Mechanics (default key: U) and right-click a part.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Rebuild Engine: open Vehicle Mechanics and right-click the engine.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Make a Key, Remove Hotwire: sit in the driver's seat of a hotwired vehicle and open the vehicle radial menu (default key: V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Copy Vehicle Key: right-click a vehicle key in your inventory.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Salvage Parts: right-click a removed part in your inventory.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Make a Trailer Key, Lock Trailer Trunk: right-click a trailer.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Flip Vehicle Upright: right-click an overturned vehicle. If a vehicle sank into the ground, right-click the ground near it.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remove Rust: right-click a rusty vehicle."
 }

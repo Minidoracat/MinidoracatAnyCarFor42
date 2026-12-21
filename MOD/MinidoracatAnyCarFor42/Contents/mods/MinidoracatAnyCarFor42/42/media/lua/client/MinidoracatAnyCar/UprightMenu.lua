@@ -1,11 +1,11 @@
--- 「翻正車輛」「把車拉回地面」的入口：右鍵點到車、右鍵任何地方（沉下去的車看不到、點不到）、車外輪盤。
+-- 「翻正車輛」「把車拉回地面」的入口：右鍵子選單（OutsideMenu.lua；點到的車、附近沉下去的車）、車外輪盤。
 -- 條件不足時照原版的做法：選項不能選、說明列出缺什麼；伺服器在 complete 重新檢查。
 require "Vehicles/ISUI/ISVehicleMenu"
-require "MinidoracatAnyCar/Menu" -- 先載入拆車選單，這裡包在它外面：殘骸提早 return 時也擋不到翻正
 require "MinidoracatAnyCar/Upright"
 
 local D = MinidoracatAnyCar
 
+local NEARBY = "ContextMenu_MinidoracatAnyCar_RecoverNear"
 local TEXT = { sunk = "ContextMenu_MinidoracatAnyCar_Recover", flipped = "ContextMenu_MinidoracatAnyCar_Upright" }
 local REASON = { occupied = "Tooltip_MinidoracatAnyCar_Occupied", towing = "Tooltip_MinidoracatAnyCar_Towing",
     busy = "Tooltip_MinidoracatAnyCar_UprightBusy" }
@@ -53,11 +53,11 @@ local function state(playerObj, vehicle)
     return true, ok, rows
 end
 
-local function addOption(context, playerObj, vehicle)
+local function addOption(menu, playerObj, vehicle, key)
     local show, ok, rows = state(playerObj, vehicle)
     if not show then return end
-    local name = getText(TEXT[D.uprightNeed(vehicle)])
-    local option = context:addOption(name, playerObj, D.onUpright, vehicle)
+    local name = getText(key or TEXT[D.uprightNeed(vehicle)])
+    local option = menu:addOption(name, playerObj, D.onUpright, vehicle)
     local tip = ISToolTip:new()
     tip:initialise()
     tip:setVisible(false)
@@ -71,37 +71,31 @@ local function addOption(context, playerObj, vehicle)
     option.notAvailable = not ok
 end
 
-local vanillaFill = ISVehicleMenu.FillMenuOutsideVehicle
-function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
-    local result = vanillaFill(player, context, vehicle, test)
-    if not test then addOption(context, getSpecificPlayer(player), vehicle) end
-    return result
+function D.fillUpright(menu, playerObj, vehicle)
+    if vehicle then addOption(menu, playerObj, vehicle, nil) end
 end
 
--- 右鍵任何地方：沉下去的車畫在地面下，滑鼠點不到。列附近一台：先挑能做的，都不能做才列第一台（說明寫原因）。
--- 點到的車已經列了：能做就不再列；不能做就保留它的原因，只另列一台能做的。
--- 手把先用 test 問有沒有選項（ISWorldObjectContextMenu.lua:121-127,210-216），有就 setTest
-local function onFillWorld(player, context, _, test)
-    local playerObj = getSpecificPlayer(player)
-    if playerObj:getVehicle() or not (D.isAdmin(playerObj) or D.sandbox("Upright", true)) then return end
-    local listed = not test and context:getOptionFromName(getText(TEXT.sunk))
-    if listed and not listed.notAvailable then return end
+-- 沉下去的車畫在地面下，滑鼠點不到：列附近一台，寫明是「附近」的車。先挑能做的，都不能做才列第一台（說明寫原因）。
+-- clicked：點到的車，對地面按右鍵時是 nil。它自己沉著時 D.fillUpright 已經列了：能做就不再列；不能做就保留它的原因，只另列一台能做的
+function D.fillNearbySunk(menu, playerObj, clicked)
+    if not (D.isAdmin(playerObj) or D.sandbox("Upright", true)) then return end
+    local listed, listedOk
+    if clicked and D.uprightNeed(clicked) == "sunk" then listed, listedOk = state(playerObj, clicked) end
+    if listedOk then return end
     local pick, pickOk
     local it = getCell():getVehicles():iterator() -- HashSet，沒有 get(i)（IsoCell.java:2732）
     while it:hasNext() do
         local vehicle = it:next()
-        if D.uprightNeed(vehicle) == "sunk" and not D.uprightFar(playerObj, vehicle) then
+        if vehicle ~= clicked and D.uprightNeed(vehicle) == "sunk" and not D.uprightFar(playerObj, vehicle) then
             local show, ok = state(playerObj, vehicle)
             if show then
-                if test then return ISWorldObjectContextMenu.setTest() end
                 pick = pick or vehicle
                 if ok then pick, pickOk = vehicle, true; break end
             end
         end
     end
-    if pick and (pickOk or not listed) then addOption(context, playerObj, pick) end
+    if pick and (pickOk or not listed) then addOption(menu, playerObj, pick, NEARBY) end
 end
-Events.OnFillWorldObjectContextMenu.Add(onFillWorld)
 
 -- 車外輪盤（V 鍵）：原版開著時這次是關掉、在車上時不是車外輪盤（ISVehicleMenu.lua:279-293），都不加
 local vanillaOutside = ISVehicleMenu.showRadialMenuOutside

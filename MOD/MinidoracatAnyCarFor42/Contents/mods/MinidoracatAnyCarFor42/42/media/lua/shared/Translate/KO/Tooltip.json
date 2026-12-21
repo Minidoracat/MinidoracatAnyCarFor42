@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "트레일러 열쇠로 짐칸 잠금을 풀어 인벤토리 창에 다시 나오게 합니다.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "짐칸이 잠겨 있습니다. 새 열쇠는 잠금을 푼 상태에서만 만들 수 있습니다.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "이 차량에 이 작업을 할 권한이 없습니다",
-    "Tooltip_MinidoracatAnyCar_Derust": "차체의 녹을 닦아 냅니다. 외관만 바뀌며 부품을 수리하거나 도색을 바꾸지 않습니다."
+    "Tooltip_MinidoracatAnyCar_Derust": "차체의 녹을 닦아 냅니다. 외관만 바뀌며 부품을 수리하거나 도색을 바꾸지 않습니다.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "차량까지 걸어가 차량 정비를 엽니다.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "부품을 우클릭하면 수리할 수 있습니다.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "엔진을 우클릭하면 오버홀할 수 있습니다.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "부품 수리, 모든 부품 수리: 차량 정비(기본 U 키)를 열고 부품을 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "엔진 오버홀: 차량 정비를 열고 엔진을 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "열쇠 만들기, 딴 배선 원래대로 하기: 배선을 딴 차량의 운전석에서 차량 메뉴(기본 V 키)를 열기.",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "차 열쇠 복제: 소지품의 차 열쇠를 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "부품 분해: 소지품의 떼어낸 부품을 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "트레일러 열쇠 만들기, 짐칸 잠그기: 트레일러를 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "차량 바로 세우기: 뒤집힌 차량을 우클릭. 차량이 땅속으로 가라앉았으면 근처 땅을 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "녹 제거: 녹슨 차량을 우클릭."
 }

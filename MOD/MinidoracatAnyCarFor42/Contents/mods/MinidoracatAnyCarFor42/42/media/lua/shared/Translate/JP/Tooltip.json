@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "トレーラーの鍵で荷台の鍵を開け、インベントリ画面に再び表示されるようにします。",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "荷台に鍵がかかっています。新しい鍵は、鍵が開いているときにしか作れません。",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "この車両でこの操作をする権限がありません",
-    "Tooltip_MinidoracatAnyCar_Derust": "車体の錆を落とします。見た目だけが変わり、部品の修理や塗装の変更はしません。"
+    "Tooltip_MinidoracatAnyCar_Derust": "車体の錆を落とします。見た目だけが変わり、部品の修理や塗装の変更はしません。",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "車両まで歩いて「車両整備」を開きます。",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "部品を右クリックすると修理できます。",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "エンジンを右クリックするとオーバーホールできます。",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "部品の修理、すべての部品の修理：「車両整備」（初期設定は U キー）を開いて部品を右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "エンジンのオーバーホール：「車両整備」を開いてエンジンを右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "鍵の作成、直結の取り外し：直結した車両の運転席で車両ラジアルメニュー（初期設定は V キー）を開く。",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "車両の鍵の複製：所持品の車両の鍵を右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "部品の分解：所持品の取り外した部品を右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "トレーラーの鍵の作成、荷台の施錠：トレーラーを右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "車両を起こす：横転した車両を右クリック。地面の下に沈んだ車両は、近くの地面を右クリック。",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "錆落とし：錆びた車両を右クリック。"
 }

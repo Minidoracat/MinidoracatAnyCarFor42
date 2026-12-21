@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Make a Trailer Key",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Lock Trailer Trunk",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Unlock Trailer Trunk",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Remove Rust"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Remove Rust",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Repair & Dismantle",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Repair Parts (Vehicle Mechanics)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Pull Nearby Vehicle Out of the Ground",
+    "ContextMenu_MinidoracatAnyCar_Where": "Where to Find Every Feature"
 }

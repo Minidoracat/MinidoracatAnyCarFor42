@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Römorkun yük bölmesinin kilidini anahtarıyla açar, böylece ganimet penceresinde yeniden görünür.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Yük bölmesi kilitli. Yeni anahtar yalnızca kilit açıkken yapılabilir.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "Bu araçta bunu yapma iznin yok",
-    "Tooltip_MinidoracatAnyCar_Derust": "Kasadaki pası temizler. Yalnızca görünümü değiştirir: parçaları onarmaz, boyayı değiştirmez."
+    "Tooltip_MinidoracatAnyCar_Derust": "Kasadaki pası temizler. Yalnızca görünümü değiştirir: parçaları onarmaz, boyayı değiştirmez.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Araca yürür ve Araç Tamiri penceresini açar.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Onarmak için bir parçaya sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Revize etmek için motora sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Parçaları onar, tüm parçaları onar: Araç Tamiri penceresini aç (varsayılan tuş: U) ve bir parçaya sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Motoru revize et: Araç Tamiri penceresini aç ve motora sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Anahtar yap, düz kontağı sök: düz kontak yapılmış aracın sürücü koltuğuna otur ve Araç İşlem Menüsünü aç (varsayılan tuş: V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Araba anahtarı kopyala: envanterindeki araba anahtarına sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Parçaları sök: envanterindeki çıkarılmış parçaya sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Römork anahtarı yap, römorku kilitle: römorka sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Aracı düzelt: devrilmiş araca sağ tıkla. Araç yere battıysa yakınındaki zemine sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Pası temizle: paslı araca sağ tıkla."
 }

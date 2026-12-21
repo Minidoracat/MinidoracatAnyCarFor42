@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Anhängerschlüssel anfertigen",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Anhänger abschließen",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Anhänger aufschließen",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Rost entfernen"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Rost entfernen",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Reparieren und demontieren",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Teile reparieren (Kfz-Mechanik)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Fahrzeug in der Nähe aus dem Boden ziehen",
+    "ContextMenu_MinidoracatAnyCar_Where": "Wo ist welche Funktion"
 }

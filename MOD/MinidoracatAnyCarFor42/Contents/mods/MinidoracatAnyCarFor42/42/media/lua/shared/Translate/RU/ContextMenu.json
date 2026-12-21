@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Сделать ключ от прицепа",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Запереть прицеп",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Отпереть прицеп",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Удалить ржавчину"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Удалить ржавчину",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Ремонт и разборка",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Починить детали (Автомеханика)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Вытащить автомобиль поблизости из-под земли",
+    "ContextMenu_MinidoracatAnyCar_Where": "Где найти все функции"
 }

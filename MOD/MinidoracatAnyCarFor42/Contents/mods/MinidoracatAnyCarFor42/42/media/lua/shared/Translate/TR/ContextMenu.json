@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Römork Anahtarı Yap",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Römorku Kilitle",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Römorkun Kilidini Aç",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Pası Temizle"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Pası Temizle",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Onar ve Sök",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Parçaları Onar (Araç Tamiri)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Yakındaki Aracı Yerden Çıkar",
+    "ContextMenu_MinidoracatAnyCar_Where": "Tüm Özellikler Nerede"
 }

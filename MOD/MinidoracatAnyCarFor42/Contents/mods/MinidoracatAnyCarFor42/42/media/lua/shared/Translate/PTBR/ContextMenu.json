@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Fazer uma Chave do Reboque",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Trancar o Reboque",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Destrancar o Reboque",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Remover a Ferrugem"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Remover a Ferrugem",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Reparar e Desmontar",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Reparar Peças (Mecânica do Veículo)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Tirar do Chão o Veículo Próximo",
+    "ContextMenu_MinidoracatAnyCar_Where": "Onde Fica Cada Função"
 }

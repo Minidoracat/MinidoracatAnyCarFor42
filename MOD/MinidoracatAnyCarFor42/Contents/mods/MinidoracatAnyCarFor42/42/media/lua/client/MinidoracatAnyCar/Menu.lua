@@ -1,5 +1,4 @@
--- 完好車的右鍵選單「拆解車輛」。燒毀與撞毀的車原版已有選項（ISVehicleMenu.lua:618-648），不重複加。
-require "Vehicles/ISUI/ISVehicleMenu"
+-- 右鍵子選單（OutsideMenu.lua）的「拆解車輛」「卸下零件後拆解」。燒毀與撞毀的車原版已有選項（ISVehicleMenu.lua:618-648），不重複加。
 require "MinidoracatAnyCar/Dismantle"
 require "TimedActions/ISTimedActionQueue"
 
@@ -136,14 +135,11 @@ function D.onStrip(playerObj, vehicle, tried)
     D.onDismantle(playerObj, vehicle)
 end
 
-local vanillaFill = ISVehicleMenu.FillMenuOutsideVehicle
-function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
-    local result = vanillaFill(player, context, vehicle, test)
-    if D.isWreck(vehicle) then return result end
+function D.fillDismantle(menu, playerObj, vehicle)
+    if not vehicle or D.isWreck(vehicle) then return end
 
-    local playerObj = getSpecificPlayer(player)
     local name = getText("ContextMenu_MinidoracatAnyCar_Dismantle")
-    local option = context:addOption(name, playerObj, D.onDismantle, vehicle)
+    local option = menu:addOption(name, playerObj, D.onDismantle, vehicle)
     local toolTip = ISToolTip:new()
     toolTip:initialise()
     toolTip:setVisible(false)
@@ -179,7 +175,7 @@ function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
 
     -- 先把卸得動的零件卸下來，再拆車
     local stripName = getText("ContextMenu_MinidoracatAnyCar_Strip")
-    local strip = context:addOption(stripName, playerObj, D.onStrip, vehicle, {})
+    local strip = menu:addOption(stripName, playerObj, D.onStrip, vehicle, {})
     local stripTip = ISToolTip:new()
     stripTip:initialise()
     stripTip:setVisible(false)
@@ -187,5 +183,4 @@ function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
     stripTip.description = getText("Tooltip_MinidoracatAnyCar_Strip") .. " <LINE> <LINE> " .. description
     strip.toolTip = stripTip
     strip.notAvailable = unavailable
-    return result
 end

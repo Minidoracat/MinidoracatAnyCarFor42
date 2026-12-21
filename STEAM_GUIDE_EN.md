@@ -1,7 +1,7 @@
 <!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195 -->
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat Repair & Dismantle Any Car MP Mod Guide: Part Repair, Dismantling and Sandbox Options -->
-<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, trailer keys and trunk locks, flipping vehicles upright, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
+<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, trailer keys and trunk locks, flipping vehicles upright, removing rust, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984184]Minidoracat Repair & Dismantle Any Car MP 完整說明[/url]
 
@@ -11,10 +11,11 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [*] [b]Game version[/b]: Build 42.23.0 or newer. No other mods required.
 [*] [b]Modes[/b]: single player, multiplayer and dedicated servers. In multiplayer the server must enable this mod.
 [*] [b]Add/remove mid-save[/b]: safe either way. After removal, repaired parts and rebuilt engines stay as they are; the repair methods, salvage recipes and tire sealant from this mod disappear, and intact vehicles go back to vanilla and cannot be dismantled.
+[*] [b]Where the menu is[/b]: stand outside a vehicle, right-click it and open "Repair & Dismantle". The last row, "Where to Find Every Feature", lists where everything else is.
 [/list]
 [h3]Repairing[/h3]
 [olist]
-[*] [b]Open Vehicle Mechanics[/b]: right-click a vehicle and choose "Vehicle Mechanics".
+[*] [b]Open Vehicle Mechanics[/b]: right-click a vehicle → "Repair & Dismantle" → "Repair Parts (Vehicle Mechanics)". Or press U (default) next to the vehicle.
 [*] [b]Right-click a part[/b]: right-click a damaged part, choose "Repair" and pick a method.
 [*] [b]Read the tooltip[/b]: hover over a method to see the materials, skills, how much it repairs and the chance of success.
 [*] [b]Start[/b]: your character walks to the part and starts the repair.
@@ -22,7 +23,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [h3]Dismantling[/h3]
 [olist]
 [*] [b]Get the tools[/b]: a welding mask and a full propane torch (10 uses left).
-[*] [b]Right-click[/b]: right-click a vehicle and choose "Dismantle Vehicle".
+[*] [b]Right-click[/b]: right-click a vehicle → "Repair & Dismantle" → "Dismantle Vehicle".
 [*] [b]Confirm[/b]: if items are still inside, you are asked first.
 [*] [b]Done[/b]: the vehicle is gone for good and the materials are in one garbage bag where it stood.
 [/olist]
@@ -152,7 +153,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 === 🧰 Dismantling a Vehicle
 {{img:01-menu-en.jpg}}
 [list]
-[*] [b]Which vehicles[/b]: all of them. Intact cars and trailers show "Dismantle Vehicle". Burnt and smashed vehicles show the vanilla "Dismantle Car Wreck".
+[*] [b]Which vehicles[/b]: all of them. Intact cars and trailers have "Dismantle Vehicle" in the "Repair & Dismantle" right-click menu. Burnt and smashed vehicles show the vanilla "Dismantle Car Wreck".
 [*] [b]Tools[/b]: the same as dismantling a wreck in vanilla. One welding mask and 10 uses of a propane torch, which is one full torch. The tooltip lists what you are missing.
 [*] [b]Welding requirement[/b]: a sandbox option can require a Welding level to dismantle intact vehicles. The default is none. Wrecks stay vanilla.
 [*] [b]Cost[/b]: each vehicle uses 10 torch uses, a whole torch.
@@ -167,7 +168,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [h3]Remove Parts, Then Dismantle[/h3]
 {{img:06-strip-en.jpg}}
 [list]
-[*] [b]Where[/b]: right-click an intact vehicle and choose "Remove Parts, Then Dismantle".
+[*] [b]Where[/b]: right-click an intact vehicle → "Repair & Dismantle" → "Remove Parts, Then Dismantle".
 [*] [b]What it does[/b]: removes every part you are able to remove, one by one, then dismantles the vehicle. This takes a long time.
 [*] [b]Parts you cannot remove[/b]: removing follows the vanilla rules. Parts you lack the tools, skills or recipe for, a gas tank that is not empty, and parts vanilla never lets you remove (such as the glove box) stay on the vehicle and are destroyed with it.
 [*] [b]Dismantle requirements[/b]: the same as "Dismantle Vehicle", so bring a welding mask and a full propane torch.
@@ -178,7 +179,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3838982743
 [list]
 [*] [b]Confirmation[/b]: if the trunk, glove box or seats still hold items, the mod shows how many first.
 [*] [b]After you confirm[/b]: the items are destroyed with the vehicle. They do not drop on the ground, so take out what you want to keep.
-[*] [b]If the item count goes up after you confirm[/b]: when the vehicle holds more items than you confirmed, the dismantle stops and the vehicle and items stay. Right-click and choose "Dismantle Vehicle" again to confirm the new count.
+[*] [b]If the item count goes up after you confirm[/b]: when the vehicle holds more items than you confirmed, the dismantle stops and the vehicle and items stay. Choose "Dismantle Vehicle" in the right-click menu again to confirm the new count.
 [*] [b]Installed parts[/b]: tires, battery, seats and other parts still on the vehicle are destroyed too. Uninstall them first if you want them, or use "Remove Parts, Then Dismantle".
 [/list]
 === 🔑 Vehicle Keys
@@ -216,11 +217,11 @@ A hotwired vehicle can get its first key. Then remove the hotwire, and from then
 [*] [b]Keys on you[/b]: like starting the engine in vanilla, only keys in your main inventory or on a key ring count; keys inside a bag do not.
 [/list]
 [h3]Trailer Keys and Trunk Locks[/h3]
-A trailer has no driver's seat, so its key is made from the trailer's right-click menu. The key then locks the trunk.
+A trailer has no driver's seat, so its key is made from "Repair & Dismantle" in the trailer's right-click menu. The key then locks the trunk.
 [list]
-[*] [b]Make a Trailer Key[/b]: right-click the trailer and choose "Make a Trailer Key". You need a File (not used up), 1 Small Sheet Metal and Welding 3 (the same sandbox option as Make a Key). Time 600. It does not show while you carry a key for this trailer.
-[*] [b]Lock Trailer Trunk[/b]: with this trailer's key on you, right-click the trailer and choose "Lock Trailer Trunk". While locked, the trunk does not show up in anyone's loot window, yours included.
-[*] [b]Unlock Trailer Trunk[/b]: with the key on you, choose "Unlock Trailer Trunk" and the trunk shows up again.
+[*] [b]Make a Trailer Key[/b]: right-click the trailer → "Repair & Dismantle" → "Make a Trailer Key". You need a File (not used up), 1 Small Sheet Metal and Welding 3 (the same sandbox option as Make a Key). Time 600. It does not show while you carry a key for this trailer.
+[*] [b]Lock Trailer Trunk[/b]: with this trailer's key on you, choose "Lock Trailer Trunk" in the same menu. While locked, the trunk does not show up in anyone's loot window, yours included.
+[*] [b]Unlock Trailer Trunk[/b]: with the key on you, choose "Unlock Trailer Trunk" in the same menu and the trunk shows up again.
 [*] [b]Who can open it[/b]: like vanilla vehicle keys, whoever carries the key can open it, no matter who owns the trailer. Only keys in your main inventory or on a key ring count.
 [*] [b]Lost the key[/b]: in multiplayer, no new key can be made while the trunk is locked; unlock it with a key first. In single player you can still make one. With Minidoracat Vehicle Manager, the owner of a claimed trailer can make a new key even while it is locked, if they locked it themselves after claiming it (if the menu still says to unlock it first and the Vehicle Manager menu shows "Verify vehicle", choose that first). Admins can get a trailer key with "Get Key" in the vehicle spawn window while standing next to the trailer and facing it.
 [*] [b]Animal trailers[/b]: the lock covers the feed trough and the egg box. Animals are not affected.
@@ -228,18 +229,27 @@ A trailer has no driver's seat, so its key is made from the trailer's right-clic
 === 🚗 Flip Vehicles Upright
 When a vehicle rolls over, or gets stuck below the ground, use a jack to put it back on the ground.
 [list]
-[*] [b]Where[/b]: right-click an overturned vehicle and choose "Flip Vehicle Upright"; for a vehicle that sank into the ground, choose "Pull Vehicle Out of the Ground". If it sank too deep to click, right-click the ground near it. The radial menu outside a vehicle (V by default) has it too.
+[*] [b]Where[/b]: right-click an overturned vehicle → "Repair & Dismantle" → "Flip Vehicle Upright"; for a vehicle that sank into the ground it is "Pull Vehicle Out of the Ground". If it sank too deep to click, right-click the ground near it and choose "Pull Nearby Vehicle Out of the Ground". The radial menu outside a vehicle (V by default) has it too.
 [*] [b]You need[/b]: a Jack on you (not used up). Your character walks to the vehicle; the action takes about 10 seconds.
 [*] [b]Result[/b]: the vehicle stands on its wheels on the ground, facing the same direction.
 [*] [b]When you cannot[/b]: someone is inside, a trailer is attached (detach it first), or the vehicle is being moved. The option turns red and its tooltip says why.
 [*] [b]Admins[/b]: no jack and no walking; it happens right away. Admins can still use it when the sandbox option is off.
 [/list]
+=== 🧽 Remove Rust
+When the body of a vehicle is rusty, scrub all of it off with Steel Wool.
+[list]
+[*] [b]Where[/b]: right-click a rusty vehicle → "Repair & Dismantle" → "Remove Rust". It does not show on a vehicle with no visible rust.
+[*] [b]You need[/b]: 5 uses of Steel Wool, which is one full piece. Several partly used pieces add up, and the ones in your bags count. No skill needed, and no XP.
+[*] [b]Time[/b]: about 20 seconds for the whole vehicle.
+[*] [b]Looks only[/b]: it does not repair parts or change the paint job. Rust that is painted on as part of a paint job is not rust and stays.
+[*] [b]When you cannot[/b]: burnt wrecks cannot be cleaned. A tsarslib tow truck cannot be cleaned while it carries a vehicle; unload it first.
+[/list]
 === 🌐 Multiplayer Servers
 [list]
-[*] [b]Server re-check[/b]: the server re-checks every dismantle, part repair (parts with no part item included), engine rebuild, part salvage, key making, hotwire removal, key copy, trailer key and trunk lock, and vehicle flip before applying the result.
-[*] [b]If a check fails[/b]: a vehicle being dismantled stays and no materials drop; a part being repaired or rebuilt stays the same and no materials are used; no key is made and no material is used; a hotwire being removed stays; a trailer trunk keeps its lock state; a vehicle being flipped stays where it is.
-[*] [b]No new network commands[/b]: dismantling, repairs and hotwiring reuse the vanilla actions, so vehicle protection mods that guard those vanilla actions work without changes. Flipping a vehicle upright and the trailer key and trunk lock are this mod's own actions, and they are registered with Minidoracat Vehicle Manager.
-[*] [b]Vehicle protection mods[/b]: with Minidoracat Vehicle Manager, a claimed vehicle can only be dismantled by its owner or an admin. Only the owner (someone with permission to manage it) can make a key for it. Removing the hotwire and flipping the vehicle upright need permission to drive it. To flip someone else's claimed vehicle, an admin must turn on the override in Vehicle Manager first. For a claimed trailer, making a key needs permission to manage it, and locking or unlocking the trunk needs trunk permission plus the key.
+[*] [b]Server re-check[/b]: the server re-checks every dismantle, part repair (parts with no part item included), engine rebuild, part salvage, key making, hotwire removal, key copy, trailer key and trunk lock, vehicle flip, and rust removal before applying the result.
+[*] [b]If a check fails[/b]: a vehicle being dismantled stays and no materials drop; a part being repaired or rebuilt stays the same and no materials are used; no key is made and no material is used; a hotwire being removed stays; a trailer trunk keeps its lock state; a vehicle being flipped stays where it is; rust stays and no Steel Wool is used.
+[*] [b]No new network commands[/b]: dismantling, repairs and hotwiring reuse the vanilla actions, so vehicle protection mods that guard those vanilla actions work without changes. Flipping a vehicle upright, the trailer key and trunk lock, and removing rust are this mod's own actions, and they are registered with Minidoracat Vehicle Manager.
+[*] [b]Vehicle protection mods[/b]: with Minidoracat Vehicle Manager, a claimed vehicle can only be dismantled by its owner or an admin. Only the owner (someone with permission to manage it) can make a key for it. Removing the hotwire and flipping the vehicle upright need permission to drive it. To flip someone else's claimed vehicle, an admin must turn on the override in Vehicle Manager first. For a claimed trailer, making a key needs permission to manage it, and locking or unlocking the trunk needs trunk permission plus the key. Removing rust from a claimed vehicle needs permission to repair it.
 [*] [b]Server log[/b]: the server writes one line per event to the MinidoracatAnyCar log file in the Logs folder:
 [list]
 [*] Dismantle: account, vehicle type, vehicle id, coordinates, number of parts and number of items inside.
@@ -247,6 +257,7 @@ When a vehicle rolls over, or gets stuck below the ground, use a jack to put it 
 [*] Engine rebuild and repairs of parts with no part item: account, vehicle type, vehicle id, and the value before and after; a rebuild also logs how many Spare Engine Parts it used (one line per step), and the latter logs the part name.
 [*] Make a Key, Remove Hotwire, Make a Trailer Key, and locking or unlocking a trailer trunk: account, vehicle type, vehicle id and key id.
 [*] Flip Vehicle Upright: account, vehicle type, vehicle id, coordinates, overturned or sunk, whether the player is an admin, and the height before and after.
+[*] Remove Rust: account, vehicle type, vehicle id, rust before, and how many uses of Steel Wool it took.
 [*] Copy Vehicle Key: account and key id.
 [/list]
 [/list]
@@ -270,6 +281,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [tr][td]Make a Key: Mechanics Level Required[/td][td]3[/td][td]Mechanics level needed to make a key for a hotwired vehicle, from 0 to 10. Trailers do not need Mechanics.[/td][/tr]
 [tr][td]Tire Inflation: Time Multiplier[/td][td]1.0[/td][td]Multiplies the time to inflate a tire with a Tire Pump, from 0.1 to 1, so it can only be made faster. 1.0 is vanilla; 0.5 is twice as fast.[/td][/tr]
 [tr][td]Flip Vehicles Upright[/td][td]On[/td][td]Lets players use a Jack to flip an overturned vehicle back onto its wheels, or to pull a vehicle that sank into the ground back up. Off stops regular players; admins can still do it.[/td][/tr]
+[tr][td]Remove Vehicle Rust[/td][td]On[/td][td]Lets players scrub the rust off a vehicle with Steel Wool, using 5 uses per vehicle. Looks only: parts are not affected.[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]
@@ -326,6 +338,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [/list]
 [h3]There is no "Dismantle Vehicle" option?[/h3]
 [list]
+[*] It is inside the "Repair & Dismantle" row. Hover over that row to open it.
 [*] Make sure the mod is enabled. In multiplayer the server must enable it too.
 [*] Burnt and smashed vehicles show the vanilla "Dismantle Car Wreck" instead.
 [/list]

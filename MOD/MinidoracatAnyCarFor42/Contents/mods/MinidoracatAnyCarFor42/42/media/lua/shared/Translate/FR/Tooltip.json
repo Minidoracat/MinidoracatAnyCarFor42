@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Déverrouille le coffre de la remorque avec sa clé, pour qu'il réapparaisse dans la fenêtre de butin.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Le coffre est verrouillé. Une nouvelle clé ne peut être faite que lorsqu'il est déverrouillé.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "Vous n'avez pas le droit de faire ceci sur ce véhicule",
-    "Tooltip_MinidoracatAnyCar_Derust": "Retire la rouille de la carrosserie. Purement esthétique : ne répare aucune pièce et ne change pas la peinture."
+    "Tooltip_MinidoracatAnyCar_Derust": "Retire la rouille de la carrosserie. Purement esthétique : ne répare aucune pièce et ne change pas la peinture.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Rejoint le véhicule et ouvre Mécanique du véhicule.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Clic droit sur une pièce pour la réparer.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Clic droit sur le moteur pour le refaire.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Réparer des pièces, réparer toutes les pièces : ouvrez Mécanique du véhicule (touche U par défaut), puis clic droit sur une pièce.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Refaire le moteur : ouvrez Mécanique du véhicule, puis clic droit sur le moteur.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Faire une clé, défaire les fils : installez-vous au volant d'un véhicule démarré aux fils et ouvrez le menu radial du véhicule (touche V par défaut).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Copier une clé de voiture : clic droit sur une clé de voiture dans l'inventaire.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Démonter des pièces : clic droit sur une pièce retirée dans l'inventaire.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Faire une clé de remorque, verrouiller la remorque : clic droit sur une remorque.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Remettre le véhicule sur ses roues : clic droit sur un véhicule retourné. Si un véhicule s'est enfoncé dans le sol, clic droit sur le sol à côté.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Enlever la rouille : clic droit sur un véhicule rouillé."
 }

@@ -1,7 +1,6 @@
--- 「配拖車鑰匙」「鎖上拖車貨箱」「解鎖拖車貨箱」：右鍵點到拖車。
+-- 右鍵子選單（OutsideMenu.lua）的「配拖車鑰匙」「鎖上拖車貨箱」「解鎖拖車貨箱」：點到拖車才列。
 -- 條件不足時照原版的做法：選項不能選、說明列出缺什麼；伺服器在 complete 重新檢查。
-require "Vehicles/ISUI/ISVehicleMenu"
-require "MinidoracatAnyCar/UprightMenu" -- 包在拆車、翻正選單外面；也用它的 D.vmAllows
+require "MinidoracatAnyCar/UprightMenu" -- D.vmAllows
 require "MinidoracatAnyCar/RepairMenu" -- D.walkToPart
 require "MinidoracatAnyCar/TrailerKey"
 
@@ -21,7 +20,7 @@ function D.onTrailerKey(playerObj, vehicle, job)
     ISTimedActionQueue.add(ISMinidoracatAnyCarTrailerKey:new(playerObj, vehicle, job))
 end
 
-local function addOption(context, playerObj, vehicle, job)
+local function addOption(menu, playerObj, vehicle, job)
     local why, rows = D.trailerNeeds(playerObj, vehicle, job)
     local lines = {}
     for _, row in ipairs(rows) do
@@ -36,7 +35,7 @@ local function addOption(context, playerObj, vehicle, job)
     for _, line in ipairs(lines) do ok = ok and line[1] end
 
     local name = getText(TEXT[job])
-    local option = context:addOption(name, playerObj, D.onTrailerKey, vehicle, job)
+    local option = menu:addOption(name, playerObj, D.onTrailerKey, vehicle, job)
     local tip = ISToolTip:new()
     tip:initialise()
     tip:setVisible(false)
@@ -51,14 +50,10 @@ local function addOption(context, playerObj, vehicle, job)
 end
 
 -- 身上沒有這台拖車的鑰匙才列配鑰匙；鎖上或打開看現在的狀態，沒鑰匙時不能選
-local vanillaFill = ISVehicleMenu.FillMenuOutsideVehicle
-function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
-    local result = vanillaFill(player, context, vehicle, test)
-    if test or not D.sandbox("Keys", true) then return result end
+function D.fillTrailerKey(menu, playerObj, vehicle)
+    if not vehicle or not D.sandbox("Keys", true) then return end
     local bins = D.trailerBins(vehicle)
-    if #bins == 0 then return result end
-    local playerObj = getSpecificPlayer(player)
-    if playerObj:getInventory():haveThisKeyId(vehicle:getKeyId()) == nil then addOption(context, playerObj, vehicle, "make") end
-    addOption(context, playerObj, vehicle, D.trailerLocked(bins) and "unlock" or "lock")
-    return result
+    if #bins == 0 then return end
+    if playerObj:getInventory():haveThisKeyId(vehicle:getKeyId()) == nil then addOption(menu, playerObj, vehicle, "make") end
+    addOption(menu, playerObj, vehicle, D.trailerLocked(bins) and "unlock" or "lock")
 end

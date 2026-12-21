@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "配拖車鑰匙",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "鎖上拖車貨箱",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "解鎖拖車貨箱",
-    "ContextMenu_MinidoracatAnyCar_Derust": "除鏽"
+    "ContextMenu_MinidoracatAnyCar_Derust": "除鏽",
+    "ContextMenu_MinidoracatAnyCar_Menu": "修車與拆車",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "修理零件（車輛資訊）",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "把附近的車拉回地面",
+    "ContextMenu_MinidoracatAnyCar_Where": "全部功能在哪裡"
 }

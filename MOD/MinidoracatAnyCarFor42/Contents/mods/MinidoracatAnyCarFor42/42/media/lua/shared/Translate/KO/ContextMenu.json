@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "트레일러 열쇠 만들기",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "트레일러 짐칸 잠그기",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "트레일러 짐칸 잠금 풀기",
-    "ContextMenu_MinidoracatAnyCar_Derust": "녹 제거"
+    "ContextMenu_MinidoracatAnyCar_Derust": "녹 제거",
+    "ContextMenu_MinidoracatAnyCar_Menu": "차량 수리와 분해",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "부품 수리하기 (차량 정비)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "근처 차량을 땅 위로 끌어올리기",
+    "ContextMenu_MinidoracatAnyCar_Where": "모든 기능 위치"
 }

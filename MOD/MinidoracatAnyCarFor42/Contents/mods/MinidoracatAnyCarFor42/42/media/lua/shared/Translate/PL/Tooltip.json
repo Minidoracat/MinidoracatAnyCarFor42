@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Otwiera schowek przyczepy jej kluczykiem, żeby znów pojawiał się w oknie łupów.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Schowek jest zamknięty. Nowy kluczyk można dorobić tylko wtedy, gdy jest otwarty.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "Nie masz uprawnień, żeby zrobić to z tym pojazdem",
-    "Tooltip_MinidoracatAnyCar_Derust": "Zdziera rdzę z karoserii. Zmienia tylko wygląd: nie naprawia części ani nie zmienia lakieru."
+    "Tooltip_MinidoracatAnyCar_Derust": "Zdziera rdzę z karoserii. Zmienia tylko wygląd: nie naprawia części ani nie zmienia lakieru.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Podchodzi do pojazdu i otwiera okno Naprawa pojazdów.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Kliknij część prawym przyciskiem, aby ją naprawić.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Kliknij silnik prawym przyciskiem, aby go wyremontować.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Napraw części, napraw wszystkie części: otwórz okno Naprawa pojazdów (domyślnie U) i kliknij część prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Wyremontuj silnik: otwórz okno Naprawa pojazdów i kliknij silnik prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Dorób kluczyk, usuń połączenie na krótko: usiądź za kierownicą pojazdu odpalonego na krótko i otwórz menu kołowe pojazdu (domyślnie V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Skopiuj kluczyki do samochodu: kliknij kluczyki w ekwipunku prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Rozmontuj części: kliknij zdjętą część w ekwipunku prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Dorób kluczyk do przyczepy, zamknij przyczepę: kliknij przyczepę prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Postaw pojazd na koła: kliknij przewrócony pojazd prawym przyciskiem. Jeśli pojazd zapadł się pod ziemię, kliknij prawym przyciskiem ziemię obok niego.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Usuń rdzę: kliknij zardzewiały pojazd prawym przyciskiem."
 }

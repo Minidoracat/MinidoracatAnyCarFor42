@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Destranca o compartimento do reboque com a chave dele, para que volte a aparecer na janela de saque.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "O compartimento está trancado. Só dá para fazer uma chave nova enquanto ele estiver destrancado.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "Você não tem permissão para fazer isso neste veículo",
-    "Tooltip_MinidoracatAnyCar_Derust": "Remove a ferrugem da lataria. Só muda a aparência: não conserta peças nem muda a pintura."
+    "Tooltip_MinidoracatAnyCar_Derust": "Remove a ferrugem da lataria. Só muda a aparência: não conserta peças nem muda a pintura.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Vai até o veículo e abre Mecânica do Veículo.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Clique com o botão direito em uma peça para repará-la.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Clique com o botão direito no motor para retificá-lo.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Reparar peças, reparar todas as peças: abra Mecânica do Veículo (tecla padrão: U) e clique com o botão direito em uma peça.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Retificar motor: abra Mecânica do Veículo e clique com o botão direito no motor.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Fazer uma chave, desfazer ligação direta: sente no banco do motorista de um veículo com ligação direta e abra o menu radial do veículo (tecla padrão: V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Copiar chave do veículo: clique com o botão direito em uma chave de veículo no inventário.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Desmontar peças: clique com o botão direito em uma peça removida no inventário.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Fazer uma chave do reboque, trancar o reboque: clique com o botão direito em um reboque.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Desvirar veículo: clique com o botão direito em um veículo capotado. Se um veículo afundou no chão, clique com o botão direito no chão perto dele.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remover a ferrugem: clique com o botão direito em um veículo enferrujado."
 }

@@ -18,10 +18,10 @@ Adds repair methods for every vehicle part, so you can repair parts while they a
 
 [h2]🚀 Quick Start[/h2]
 [olist]
-[*] Right-click a vehicle and open "Vehicle Mechanics", then right-click a damaged part and choose "Repair"
+[*] Right-click a vehicle → "Repair & Dismantle" → "Repair Parts (Vehicle Mechanics)", then right-click a damaged part and choose "Repair"
 [*] To fix everything at once, right-click a part and choose "Repair All Parts"
 [*] To dismantle a vehicle, bring a welding mask and a full propane torch
-[*] Right-click the vehicle and choose "Dismantle Vehicle"; if items are still inside, you are asked first
+[*] Choose "Dismantle Vehicle" in the same right-click menu; if items are still inside, you are asked first
 [/olist]
 
 [h2]✨ Features[/h2]
@@ -37,6 +37,7 @@ Adds repair methods for every vehicle part, so you can repair parts while they a
 [*] [b]Vehicle keys[/b]: Make a key for a hotwired vehicle, remove the hotwire, and copy vehicle keys
 [*] [b]Trailer keys[/b]: Make a key for a trailer and lock its trunk with it
 [*] [b]Flip vehicles upright[/b]: Use a jack to put an overturned vehicle, or one that sank into the ground, back on the ground
+[*] [b]Remove rust[/b]: Scrub the rust off a vehicle with Steel Wool
 [*] [b]Works on multiplayer servers[/b]: The server re-checks every result before applying it
 [/list]
 📖 [b]Full guide and FAQ: [/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195]Minidoracat Repair & Dismantle Any Car MP Mod Guide[/url]

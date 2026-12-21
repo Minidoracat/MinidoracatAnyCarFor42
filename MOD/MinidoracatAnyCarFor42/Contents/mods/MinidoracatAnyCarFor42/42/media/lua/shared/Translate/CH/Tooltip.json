@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "用這台拖車的鑰匙解鎖貨箱，物品欄就會再列出它。",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "貨箱鎖著。要先解鎖，才能再配新的鑰匙。",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "你沒有這台車的這項權限",
-    "Tooltip_MinidoracatAnyCar_Derust": "刷掉車身的鏽。只改外觀，不修零件、不改塗裝。"
+    "Tooltip_MinidoracatAnyCar_Derust": "刷掉車身的鏽。只改外觀，不修零件、不改塗裝。",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "走到車旁，打開車輛資訊。",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "對零件按右鍵可以修理。",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "對引擎按右鍵可以翻新。",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "修理零件、修理全部零件：打開車輛資訊（預設 U 鍵），對零件按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "翻新引擎：打開車輛資訊，對引擎按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "配鑰匙、拆除短接：短接過的車，坐上駕駛座打開車輛輪盤（預設 V 鍵）。",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "複製車鑰匙：在背包裡對車鑰匙按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "拆解零件：在背包裡對卸下來的零件按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "配拖車鑰匙、鎖貨箱：對拖車按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "翻正車輛：對翻倒的車按右鍵；車沉到地面下時，對附近的地面按右鍵。",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "除鏽：對有鏽的車按右鍵。"
 }

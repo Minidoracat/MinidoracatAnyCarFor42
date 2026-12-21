@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Schließt den Stauraum des Anhängers mit seinem Schlüssel auf, damit er wieder im Beutefenster erscheint.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Der Stauraum ist abgeschlossen. Ein neuer Schlüssel lässt sich nur anfertigen, solange er aufgeschlossen ist.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "Du darfst das bei diesem Fahrzeug nicht tun",
-    "Tooltip_MinidoracatAnyCar_Derust": "Schrubbt den Rost von der Karosserie. Nur optisch: repariert keine Teile und ändert die Lackierung nicht."
+    "Tooltip_MinidoracatAnyCar_Derust": "Schrubbt den Rost von der Karosserie. Nur optisch: repariert keine Teile und ändert die Lackierung nicht.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Geht zum Fahrzeug und öffnet die Kfz-Mechanik.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Rechtsklick auf ein Teil, um es zu reparieren.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Rechtsklick auf den Motor, um ihn zu überholen.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Teile reparieren, alle Teile reparieren: Kfz-Mechanik öffnen (Standardtaste U), dann Rechtsklick auf ein Teil.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Motor überholen: Kfz-Mechanik öffnen, dann Rechtsklick auf den Motor.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Schlüssel anfertigen, Kurzschluss entfernen: auf den Fahrersitz eines kurzgeschlossenen Fahrzeugs setzen und das Fahrzeugradialmenü öffnen (Standardtaste V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Autoschlüssel kopieren: Rechtsklick auf einen Autoschlüssel im Inventar.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Teile zerlegen: Rechtsklick auf ein ausgebautes Teil im Inventar.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Anhängerschlüssel anfertigen, Anhänger abschließen: Rechtsklick auf einen Anhänger.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Fahrzeug aufrichten: Rechtsklick auf ein umgekipptes Fahrzeug. Ist ein Fahrzeug im Boden versunken, Rechtsklick auf den Boden daneben.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Rost entfernen: Rechtsklick auf ein rostiges Fahrzeug."
 }

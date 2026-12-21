@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "トレーラーの鍵を作る",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "トレーラーの荷台に鍵をかける",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "トレーラーの荷台の鍵を開ける",
-    "ContextMenu_MinidoracatAnyCar_Derust": "錆を落とす"
+    "ContextMenu_MinidoracatAnyCar_Derust": "錆を落とす",
+    "ContextMenu_MinidoracatAnyCar_Menu": "車の修理と解体",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "部品を修理する（車両整備）",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "近くの車両を地面に引き上げる",
+    "ContextMenu_MinidoracatAnyCar_Where": "全機能の場所"
 }

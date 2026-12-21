@@ -1,7 +1,6 @@
--- 「除鏽」：右鍵點到看得到鏽的車。
+-- 右鍵子選單（OutsideMenu.lua）的「除鏽」：點到看得到鏽的車才列。
 -- 條件不足時照原版的做法：選項不能選、說明列出缺什麼；伺服器在 complete 重新檢查。
-require "Vehicles/ISUI/ISVehicleMenu"
-require "MinidoracatAnyCar/TrailerKeyMenu" -- 包在拆車、翻正、拖車鑰匙選單外面；也用 UprightMenu 的 D.vmAllows
+require "MinidoracatAnyCar/UprightMenu" -- D.vmAllows
 require "MinidoracatAnyCar/RepairMenu" -- D.walkToArea
 require "MinidoracatAnyCar/Derust"
 
@@ -41,7 +40,8 @@ function D.onDerust(playerObj, vehicle)
     end
 end
 
-local function addOption(context, playerObj, vehicle)
+function D.fillDerust(menu, playerObj, vehicle)
+    if not vehicle then return end
     local why, have = D.derustNeeds(playerObj, vehicle)
     if why == "gone" or why == "disabled" or why == "clean" then return end
     local spec = D.DERUST
@@ -51,7 +51,7 @@ local function addOption(context, playerObj, vehicle)
     for _, line in ipairs(lines) do ok = ok and line[1] end
 
     local name = getText("ContextMenu_MinidoracatAnyCar_Derust")
-    local option = context:addOption(name, playerObj, D.onDerust, vehicle)
+    local option = menu:addOption(name, playerObj, D.onDerust, vehicle)
     local tip = ISToolTip:new()
     tip:initialise()
     tip:setVisible(false)
@@ -63,11 +63,4 @@ local function addOption(context, playerObj, vehicle)
     tip.description = description
     option.toolTip = tip
     option.notAvailable = not ok
-end
-
-local vanillaFill = ISVehicleMenu.FillMenuOutsideVehicle
-function ISVehicleMenu.FillMenuOutsideVehicle(player, context, vehicle, test)
-    local result = vanillaFill(player, context, vehicle, test)
-    if not test then addOption(context, getSpecificPlayer(player), vehicle) end
-    return result
 end

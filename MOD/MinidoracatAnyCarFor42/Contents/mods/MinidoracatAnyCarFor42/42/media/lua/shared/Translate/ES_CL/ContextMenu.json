@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Hacer una llave del remolque",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Cerrar el remolque con llave",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Abrir el remolque con llave",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Quitar el óxido"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Quitar el óxido",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Arreglar y desmontar",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Arreglar piezas (Mecánica de Vehículo)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Sacar del suelo el vehículo cercano",
+    "ContextMenu_MinidoracatAnyCar_Where": "Dónde está cada función"
 }

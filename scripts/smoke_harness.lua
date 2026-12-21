@@ -2262,7 +2262,6 @@ ISToolTip = { new = function() return { initialise = function() end, setVisible 
 function getItemName() return "Jack" end
 local menuPlayer
 getSpecificPlayer = function() return menuPlayer end
-local fillWorld
 -- 車外輪盤：原版先跑（開著時是關掉），再看游標指的車
 local radialCar, radialOpen, slices = nil, false, {}
 ISVehicleMenu.showRadialMenuOutside = function() end
@@ -2272,18 +2271,16 @@ function getPlayerRadialMenu()
     return { isReallyVisible = function() return radialOpen end,
         addSlice = function(_, text, _, command, _, car) slices[#slices + 1] = { text = text, command = command, car = car } end }
 end
-Events = setmetatable({ OnFillWorldObjectContextMenu = { Add = function(fn) fillWorld = fn end } }, { __index = realEvents })
 require "MinidoracatAnyCar/UprightMenu"
-Events = realEvents
-local function menuFor(player, car)
-    menuPlayer = player
-    local context = { options = {} }
-    function context:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
-    ISVehicleMenu.FillMenuOutsideVehicle(0, context, car, false)
-    return context.options[#context.options]
+local function rowsOf(fill, player, car)
+    local menu = { options = {} }
+    function menu:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
+    fill(menu, player, car)
+    return menu.options
 end
-local burnt = function(opts) opts = opts or {}; opts.script = "CarNormalBurnt"; return flipped(opts) end -- 殘骸：拆車選單提早 return
-check(menuFor(bob, uprightCar({ script = "CarNormalBurnt" })) == nil, "正常的車：沒有選項")
+local function menuFor(player, car) return rowsOf(D.fillUpright, player, car)[1] end
+local burnt = function(opts) opts = opts or {}; opts.script = "CarNormalBurnt"; return flipped(opts) end
+check(menuFor(bob, uprightCar()) == nil and menuFor(bob, nil) == nil, "正常的車、沒點到車：沒有選項")
 local o = menuFor(bob, burnt())
 check(o and o.name == "ContextMenu_MinidoracatAnyCar_Upright" and o.notAvailable == false and o.fn == D.onUpright, "翻倒、有千斤頂：翻正可以選")
 o = menuFor(bob, sunk({ script = "CarNormalBurnt" }))
@@ -2298,24 +2295,15 @@ MinidoracatVehicleManagerAPI.canUse = function() return false end
 o = menuFor(bob, burnt())
 check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedDrive") ~= nil, "Vehicle Manager 不給駕駛：不能選")
 MinidoracatVehicleManagerAPI.canUse = nil
-local function worldMenu(player, listed)
-    menuPlayer = player
-    local context = { options = listed or {} }
-    function context:addOption(name, target, fn, arg) local o = { name = name, fn = fn, arg = arg }; self.options[#self.options + 1] = o; return o end
-    function context:getOptionFromName(name) for _, opt in ipairs(self.options) do if opt.name == name then return opt end end end
-    fillWorld(0, context, {}, false)
-    return context.options
-end
+local function nearby(player, clicked) return rowsOf(D.fillNearbySunk, player, clicked) end
 function bob:getVehicle() return self.seat end
 local sunkNear = sunk()
 cellCars = { flipped(), sunkNear }
-local opts = worldMenu(bob)
-check(#opts == 1 and opts[1].name == "ContextMenu_MinidoracatAnyCar_Recover" and opts[1].arg == sunkNear, "右鍵任何地方：列出附近沉下去的車，翻倒的不列")
-function far:getVehicle() return nil end
-check(#worldMenu(far) == 0, "右鍵任何地方：太遠的沉車不列")
-bob.seat = uprightCar()
-check(#worldMenu(bob) == 0, "右鍵任何地方：坐在車上不列")
-bob.seat = nil
+local opts = nearby(bob, nil)
+check(#opts == 1 and opts[1].name == "ContextMenu_MinidoracatAnyCar_RecoverNear" and opts[1].arg == sunkNear, "對地面按右鍵：列出附近沉下去的車、寫明附近，翻倒的不列")
+opts = nearby(bob, uprightCar())
+check(#opts == 1 and opts[1].arg == sunkNear, "點到正常的車：附近的沉車照列")
+check(#nearby(far, nil) == 0, "太遠的沉車不列")
 do
     local walked
     luautils = { walkAdj = function(_, sq) walked = sq; return false end }
@@ -2336,31 +2324,26 @@ do
     luautils = nil
 end
 do
-    local tested = 0
-    ISWorldObjectContextMenu = { setTest = function() tested = tested + 1; return true end }
-    cellCars = { sunk() }
-    menuPlayer = bob
-    local ctx = { options = {} }
-    check(fillWorld(0, ctx, {}, true) == true and tested == 1 and #ctx.options == 0, "手把先問：附近有沉車就 setTest、不加選項")
     local blockedSunk, okSunk = sunk({ towing = {} }), sunk()
     cellCars = { blockedSunk, okSunk }
-    local got = worldMenu(bob)
+    local got = nearby(bob, nil)
     check(#got == 1 and got[1].arg == okSunk, "先遇到不能做的沉車：列後面能做的那台")
-    cellCars = { blockedSunk }
-    got = worldMenu(bob)
+    cellCars = { blockedSunk, sunk({ towing = {} }) }
+    got = nearby(bob, nil)
     check(#got == 1 and got[1].arg == blockedSunk and got[1].notAvailable == true, "都不能做：列第一台、寫原因")
-    local clicked = { name = "ContextMenu_MinidoracatAnyCar_Recover", arg = blockedSunk, notAvailable = true }
     cellCars = { blockedSunk, okSunk }
-    got = worldMenu(bob, { clicked })
-    check(#got == 2 and got[1] == clicked and got[2].arg == okSunk and got[2].notAvailable == false,
-        "點到的沉車不能做：保留它的原因，另列附近能做的那台")
-    check(#worldMenu(bob, { { name = "ContextMenu_MinidoracatAnyCar_Recover", arg = okSunk, notAvailable = false } }) == 1,
-        "點到的沉車可以做：不再列")
-    cellCars = { blockedSunk }
-    check(#worldMenu(bob, { clicked }) == 1, "點到的不能做、附近也沒有能做的：不再列第二個")
+    got = nearby(bob, blockedSunk)
+    check(#got == 1 and got[1].arg == okSunk and got[1].notAvailable == false, "點到的沉車不能做：另列附近能做的那台")
+    cellCars = { okSunk, sunk() }
+    check(#nearby(bob, okSunk) == 0, "點到的沉車可以做：旁邊還有別台能做的也不再列")
+    cellCars = { blockedSunk, sunk({ towing = {} }) }
+    check(#nearby(bob, blockedSunk) == 0, "點到的不能做、附近也沒有能做的：不再列第二個")
     SB.Upright = false
     local scans = cellScans
-    check(#worldMenu(bob) == 0 and cellScans == scans, "沙盒關掉：一般玩家不掃車")
+    check(#nearby(bob, nil) == 0 and cellScans == scans, "沙盒關掉：一般玩家不掃車")
+    function boss:getX() return 101.5 end
+    check(#nearby(boss, nil) == 1, "沙盒關掉：管理員照列")
+    boss.getX = far.getX
     SB.Upright = nil
 end
 function bob:getPlayerNum() return 0 end
@@ -2532,20 +2515,18 @@ print("情境十六之四：右鍵選單")
 function getItemName(full) return full end
 local realClient = isClient
 isServer, isClient = function() return false end, function() return true end
-ISVehicleMenu.FillMenuOutsideVehicle = function() end -- 只看本 MOD 這一層
 require "MinidoracatAnyCar/TrailerKeyMenu"
-local menuPlayer, asked
-getSpecificPlayer = function() return menuPlayer end
+local asked
 MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true, "UNCLAIMED" end }
-local function menu(player, v, test)
-    menuPlayer, asked = player, {}
+local function menu(player, v)
+    asked = {}
     local context = { options = {} }
     function context:addOption(name, target, fn, arg1, arg2)
         local o = { name = name, fn = fn, arg1 = arg1, arg2 = arg2 }
         self.options[#self.options + 1] = o
         return o
     end
-    ISVehicleMenu.FillMenuOutsideVehicle(0, context, v, test)
+    D.fillTrailerKey(context, player, v)
     return context.options
 end
 local mt = trailer()
@@ -2574,7 +2555,7 @@ MinidoracatVehicleManagerAPI.canUse = function() return false end
 o = menu(holder, mt)
 check(o[1].notAvailable == true and o[1].toolTip.description:match("Tooltip_MinidoracatAnyCar_NeedPermission") ~= nil, "Vehicle Manager 不給：不能選")
 MinidoracatVehicleManagerAPI = nil
-check(#menu(holder, car) == 0 and #menu(holder, mt, true) == 0, "不是拖車、只是試探：不列")
+check(#menu(holder, car) == 0 and #menu(holder, nil) == 0, "不是拖車、沒點到車：不列")
 SB.Keys = false
 check(#menu(holder, mt) == 0, "沙盒關掉：不列")
 SB.Keys = nil
@@ -2661,6 +2642,7 @@ D.vanillaAccess, __classmetatables = nil, nil
 loaded["MinidoracatAnyCar/TrailerKey"] = nil
 check(pcall(require, "MinidoracatAnyCar/TrailerKey") and D.vanillaAccess == nil, "找不到方法表：照樣載入、不裝鎖")
 check(D.trailerNeeds(smith({ carKey(555) }), trailer(), "lock") == "disabled", "鎖沒裝上：當成功能關閉，不讓人鎖")
+D.vanillaAccess = vanillaAccess -- 情境十八也要用鎖
 Events = realEvents
 end)()
 
@@ -2780,20 +2762,18 @@ print("情境十七之二：右鍵選單")
 function getItemName(full) return full end
 local realServer, realClient = isServer, isClient
 isServer, isClient = function() return false end, function() return true end
-ISVehicleMenu.FillMenuOutsideVehicle = function() end -- 只看本 MOD 這一層
 require "MinidoracatAnyCar/DerustMenu"
-local menuPlayer, asked
-getSpecificPlayer = function() return menuPlayer end
+local asked
 MinidoracatVehicleManagerAPI = { canUse = function(_, _, action) asked[#asked + 1] = action; return true end }
-local function menu(player, v, test)
-    menuPlayer, asked = player, {}
+local function menu(player, v)
+    asked = {}
     local context = { options = {} }
     function context:addOption(name, target, fn, arg1)
         local o = { name = name, target = target, fn = fn, arg1 = arg1 }
         self.options[#self.options + 1] = o
         return o
     end
-    ISVehicleMenu.FillMenuOutsideVehicle(0, context, v, test)
+    D.fillDerust(context, player, v)
     return context.options
 end
 local mc = rusty()
@@ -2805,7 +2785,7 @@ check(o[1].toolTip.description:match("<RGB:1,1,1> Base%.SteelWool ContextMenu_Us
 o = menu(mechanic({}, { wool(3) }), mc)
 check(o[1].notAvailable == true and o[1].toolTip.description:match("<RGB:1,0,0> Base%.SteelWool ContextMenu_Uses 3/5") ~= nil, "不夠：不能選、紅字列出")
 check(menu(mechanic({}, { wool(5) }, nil, 120), mc)[1].notAvailable == false, "太遠：可以選（會走過去）")
-check(#menu(p, rusty({ rust = 0 })) == 0 and #menu(p, rusty({ wheels = 0 })) == 0 and #menu(p, mc, true) == 0, "沒鏽、沒車輪、只是試探：不列")
+check(#menu(p, rusty({ rust = 0 })) == 0 and #menu(p, rusty({ wheels = 0 })) == 0 and #menu(p, nil) == 0, "沒鏽、沒車輪、沒點到車：不列")
 SB.Derust = false
 check(#menu(mechanic({}, { wool(5) }), mc) == 0, "沙盒關掉：不列")
 SB.Derust = nil
@@ -2859,6 +2839,180 @@ function upP:getZ() return 0 end
 D.onDerust(upP, under)
 check(#queued == 4 and queued[4].vehicle == under and queued[4].Type ~= "ISPathFindAction", "同一層而且在車旁：就地做")
 ISTimedActionQueue.add, ISPathFindAction.pathToVehicleArea, luautils = realAdd, realPath, nil
+isServer, isClient = realServer, realClient
+end)()
+
+;(function()
+print("情境十八：車外右鍵的子選單")
+local P, TIP = "ContextMenu_MinidoracatAnyCar_", "Tooltip_MinidoracatAnyCar_"
+local realServer, realClient = isServer, isClient
+isServer, isClient = function() return false end, function() return true end
+-- 原版選單的形狀：空選單 numOptions == 1，子選單用 addSubMenu 掛上（ISContextMenu.lua:1075-1102,1199）
+ISContextMenu = {}
+ISContextMenu.__index = ISContextMenu
+local function newMenu() return setmetatable({ options = {}, numOptions = 1 }, ISContextMenu) end
+function ISContextMenu:getNew() return newMenu() end
+function ISContextMenu:isEmpty() return self.numOptions == 1 end
+local function row(name, target, fn, param1, param2) return { name = name, target = target, onSelect = fn, param1 = param1, param2 = param2 } end
+function ISContextMenu:addOption(...)
+    local o = row(...)
+    self.options[self.numOptions], self.numOptions = o, self.numOptions + 1
+    return o
+end
+function ISContextMenu:addOptionOnTop(...)
+    local o = row(...)
+    table.insert(self.options, 1, o)
+    self.numOptions = self.numOptions + 1
+    return o
+end
+function ISContextMenu:getOptionFromName(name) for _, o in ipairs(self.options) do if o.name == name then return o end end end
+function ISContextMenu:addSubMenu(option, menu) option.sub = menu end
+local vanillaRows = 0
+ISVehicleMenu.FillMenuOutsideVehicle = function(_, context, _, test)
+    if not test then context:addOption("vanilla"); vanillaRows = vanillaRows + 1 end
+    return "kept"
+end
+ISVehicleMenu.onMechanic = function() end
+local fillWorld
+local realEvents = Events
+Events = setmetatable({ OnFillWorldObjectContextMenu = { Add = function(fn) fillWorld = fn end } }, { __index = realEvents })
+require "MinidoracatAnyCar/OutsideMenu"
+Events = realEvents
+
+local menuPlayer
+getSpecificPlayer = function() return menuPlayer end
+local cellCars = {}
+getCell = function()
+    return { getGridSquare = function() return { getFloor = function() return {} end } end, getVehicles = function()
+        return { iterator = function()
+            local i = 0
+            return { hasNext = function() return i < #cellCars end, next = function() i = i + 1; return cellCars[i] end }
+        end }
+    end }
+end
+local function player(admin)
+    local p, inv = mechanic({ MetalWelding = 10 }, { fakeItem("Base.Jack") })
+    function inv:containsEvalRecurse() return true end
+    function inv:getBestTypeEvalRecurse() return { getCurrentUses = function() return 10 end } end
+    function p:getVehicle() return self.seat end
+    function p:getRole() return admin and { hasCapability = function() return true end } or nil end
+    return p
+end
+-- 一台車可以同時翻倒、生鏽、是拖車：每一列都會出現
+local function car(opts)
+    local v = fakeVehicle(opts.script or "CarNormal", {})
+    v.class = "BaseVehicle"
+    local bin = { hasModData = function() return false end, getItemContainer = function() return { getItems = function() return javaList({}) end } end,
+        getInventoryItem = function() return nil end }
+    function v:getPartCount() return opts.trailer and 1 or 0 end
+    function v:getPartByIndex() return bin end
+    function v:getPartById(id) return id == "Engine" and not opts.trailer and bin or nil end
+    function v:getKeyId() return 555 end
+    function v:getRust() return opts.rust or 0 end
+    function v:getUpVectorDot() return opts.up or 1 end
+    function v:getNetPlayerId() return -1 end
+    function v:getVehicleTowing() return opts.towing end
+    function v:getVehicleTowedBy() return nil end
+    function v:getScript()
+        local function y(n) return { y = function() return n end } end
+        return { getName = function() return opts.script or "CarNormal" end, getPassengerCount = function() return opts.trailer and 0 or 4 end,
+            getWheelCount = function() return 1 end, getModelOffset = function() return y(0) end,
+            getWheel = function() return { getOffset = function() return y(-0.2) end } end,
+            getCenterOfMassOffset = function() return y(0) end, getExtents = function() return y(1.2) end }
+    end
+    function v:getDebugZ() return (opts.oy or 0.27) / 2.44949 end
+    function v:getWorldTransform() return { getOrigin = function() return { y = function() return opts.oy or 0.27 end } end } end
+    return v
+end
+local me, admin = player(false), player(true)
+-- 點到車：原版的處理先呼叫 FillMenuOutsideVehicle，同一個事件再輪到本 MOD
+local function click(who, v)
+    menuPlayer = who
+    local context = newMenu()
+    if v then
+        check(ISVehicleMenu.FillMenuOutsideVehicle(0, context, v, false) == "kept" and context.options[1].name == "vanilla", "原版選項先列、回傳值照傳")
+    end
+    fillWorld(0, context, {}, false)
+    local entries, sub = 0, nil
+    for _, o in ipairs(context.options) do
+        if o.name == P .. "Menu" then entries, sub = entries + 1, o.sub end
+    end
+    check(entries <= 1 and #context.options == (v and 1 or 0) + entries, "最外層最多一個入口，沒有別的列")
+    local names = {}
+    for _, o in ipairs(sub and sub.options or {}) do names[#names + 1] = o.name:gsub("^" .. P, "") end
+    return table.concat(names, " "), sub and sub.options or {}
+end
+local function hints(rows)
+    for _, o in ipairs(rows) do
+        if o.name == P .. "Where" then return (o.toolTip.description:gsub(TIP .. "Where_", ""):gsub(" <LINE> ", " ")), o end
+    end
+end
+local sunkCar = car({ oy = -32 })
+cellCars = { sunkCar }
+local all = car({ trailer = true, rust = 1, up = -0.9, oy = 1.08 })
+local names, rows = click(me, all)
+check(names == "Upright Mechanics Derust TrailerKey TrailerLock RecoverNear Dismantle Strip Where", "全部都有時的順序：" .. names)
+check(rows[2].target == me and rows[2].onSelect == ISVehicleMenu.onMechanic and rows[2].param1 == all and not rows[2].notAvailable
+    and rows[2].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts", "修理零件：打開這台車的車輛資訊；拖車沒有引擎，不寫翻新")
+check(rows[6].param1 == sunkCar and rows[1].param1 == all, "翻正是點到的車、附近那列是附近的車")
+local text, where = hints(rows)
+check(text == "Parts Engine Hotwire CopyKey Salvage Trailer Upright Derust" and where.isDisabled == true and where.onSelect == nil, "說明列：灰字、點了沒反應、八行：" .. text)
+cellCars = {}
+local holder = player(false)
+function holder:getInventory() return setmetatable({ haveThisKeyId = function() return {} end }, { __index = me:getInventory() }) end
+names, rows = click(holder, car({ trailer = true }))
+check(names == "Mechanics TrailerLock Dismantle Strip Where" and rows[2].notAvailable == false, "身上有鑰匙的拖車：只列鎖貨箱，可以選：" .. names)
+names, rows = click(me, car({}))
+check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description
+    == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts <LINE> " .. TIP .. "MechanicsEngine", "正常的車：修理零件在最上面，寫修理與翻新")
+check(click(me, sunkCar) == "Recover Mechanics Dismantle Strip Where", "點到沉車：拉回地面在最上面、不重複列附近")
+local blocked = car({ oy = -32, towing = {} })
+cellCars = { blocked, sunkCar }
+names, rows = click(me, blocked)
+check(names == "Recover Mechanics RecoverNear Dismantle Strip Where" and rows[1].notAvailable == true and rows[3].param1 == sunkCar, "點到的沉車不能做：另列附近能做的")
+cellCars = {}
+
+SB.Repair = false
+names, rows = click(me, car({}))
+check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsEngine"
+    and hints(rows) == "Engine Hotwire CopyKey Salvage Trailer Upright Derust", "關掉修理：修理那行拿掉，引擎照列")
+SB.EngineRebuild = false
+names, rows = click(me, car({}))
+check(names == "Where Dismantle Strip" and rows[1].isDisabled == true, "修理與翻新都關：第一列會是拆車，說明列改放最上面")
+SB.EngineRebuild = nil
+check(click(me, car({ trailer = true })) == "TrailerKey TrailerLock Dismantle Strip Where", "只開翻新的拖車：沒有引擎，不列修理零件")
+SB.EngineRebuild = false
+check(click(me, car({ rust = 1 })) == "Derust Dismantle Strip Where", "前面還有別的列：說明列照舊放最後")
+SB.Repair = nil
+names, rows = click(me, car({}))
+check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts", "只關翻新：說明只剩修理")
+SB.EngineRebuild = nil
+SB.Keys, SB.Salvage, SB.Derust, SB.Upright = false, false, false, false
+names, rows = click(me, all)
+check(names == "Mechanics Dismantle Strip Where" and hints(rows) == "Parts Engine", "關掉的功能：列和說明都不出現")
+names, rows = click(admin, all)
+check(names == "Upright Mechanics Dismantle Strip Where" and hints(rows) == "Parts Engine Upright", "翻正關掉時管理員照樣看得到")
+SB.Repair, SB.EngineRebuild = false, false
+names, rows = click(me, all)
+check(names == "Where Dismantle Strip" and rows[1].isDisabled == true and rows[1].onSelect == nil
+    and rows[1].toolTip.description == TIP .. "Dismantle" and rows[2].onSelect == D.onDismantle, "功能全關：第一列照樣是灰字，說明寫拆車")
+check(click(me, car({ script = "CarNormalBurnt" })) == "", "功能全關時的殘骸：不出現入口")
+SB.Keys, SB.Salvage, SB.Derust, SB.Upright, SB.Repair, SB.EngineRebuild = nil, nil, nil, nil, nil, nil
+
+check(click(me, car({ script = "CarNormalBurnt" })) == "", "殘骸沒有可做的：不出現入口")
+check(click(me, car({ script = "CarNormalSmashedFront", up = -0.9, oy = 1.08, rust = 1 })) == "Upright Derust Where", "翻倒的撞毀車：不列修理零件與拆車")
+check(click(me, nil) == "", "對地面按右鍵、附近沒有沉車：不出現入口")
+cellCars = { sunkCar }
+names, rows = click(me, nil)
+check(names == "RecoverNear Where" and rows[1].param1 == sunkCar, "對地面按右鍵：只列附近的沉車")
+me.seat = all
+check(click(me, nil) == "", "坐在車上：不列")
+me.seat = nil
+menuPlayer = me
+local probe, before = newMenu(), vanillaRows
+check(ISVehicleMenu.FillMenuOutsideVehicle(0, probe, all, true) == "kept" and vanillaRows == before, "手把先問：照傳給原版")
+fillWorld(0, probe, {}, true)
+check(#probe.options == 0, "手把先問：不建選單")
 isServer, isClient = realServer, realClient
 end)()
 

@@ -20,5 +20,9 @@
     "ContextMenu_MinidoracatAnyCar_TrailerKey": "Faire une clé de remorque",
     "ContextMenu_MinidoracatAnyCar_TrailerLock": "Verrouiller la remorque",
     "ContextMenu_MinidoracatAnyCar_TrailerUnlock": "Déverrouiller la remorque",
-    "ContextMenu_MinidoracatAnyCar_Derust": "Enlever la rouille"
+    "ContextMenu_MinidoracatAnyCar_Derust": "Enlever la rouille",
+    "ContextMenu_MinidoracatAnyCar_Menu": "Réparer et démonter",
+    "ContextMenu_MinidoracatAnyCar_Mechanics": "Réparer des pièces (Mécanique du véhicule)",
+    "ContextMenu_MinidoracatAnyCar_RecoverNear": "Sortir du sol le véhicule à proximité",
+    "ContextMenu_MinidoracatAnyCar_Where": "Où trouver chaque fonction"
 }

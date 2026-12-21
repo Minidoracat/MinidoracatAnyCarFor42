@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Abre con llave el compartimento del remolque para que vuelva a aparecer en la ventana de botín.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "El compartimento está cerrado con llave. Solo se puede hacer una llave nueva mientras esté abierto.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "No tienes permiso para hacer esto con este vehículo",
-    "Tooltip_MinidoracatAnyCar_Derust": "Quita el óxido de la carrocería. Solo cambia el aspecto: no repara piezas ni cambia la pintura."
+    "Tooltip_MinidoracatAnyCar_Derust": "Quita el óxido de la carrocería. Solo cambia el aspecto: no repara piezas ni cambia la pintura.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Camina hasta el vehículo y abre Mecánica de Vehículo.",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Haz clic derecho en una pieza para arreglarla.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Haz clic derecho en el motor para reconstruirlo.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Arreglar piezas, arreglar todas las piezas: abre Mecánica de Vehículo (tecla U por defecto) y haz clic derecho en una pieza.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Reconstruir motor: abre Mecánica de Vehículo y haz clic derecho en el motor.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Hacer una llave, quitar el puente: siéntate al volante de un vehículo con el puente hecho y abre el menú radial de vehículo (tecla V por defecto).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Copiar llave del auto: haz clic derecho en una llave de auto de tu inventario.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Desmontar piezas: en tu inventario, haz clic derecho en una pieza que hayas quitado del vehículo.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Hacer una llave del remolque, cerrar el remolque con llave: haz clic derecho en un remolque.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Enderezar vehículo: haz clic derecho en un vehículo volcado. Si un vehículo se hundió en el suelo, haz clic derecho en el suelo cercano.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Quitar el óxido: haz clic derecho en un vehículo oxidado."
 }

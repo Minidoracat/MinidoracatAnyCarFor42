@@ -23,5 +23,16 @@
     "Tooltip_MinidoracatAnyCar_TrailerUnlock": "Отпирает кузов прицепа его ключом, чтобы он снова был виден в окне добычи.",
     "Tooltip_MinidoracatAnyCar_TrailerLocked": "Кузов заперт. Новый ключ можно сделать, только пока он не заперт.",
     "Tooltip_MinidoracatAnyCar_NeedPermission": "У вас нет права делать это с этим автомобилем",
-    "Tooltip_MinidoracatAnyCar_Derust": "Счищает ржавчину с кузова. Меняет только внешний вид: не чинит детали и не меняет окраску."
+    "Tooltip_MinidoracatAnyCar_Derust": "Счищает ржавчину с кузова. Меняет только внешний вид: не чинит детали и не меняет окраску.",
+    "Tooltip_MinidoracatAnyCar_Mechanics": "Подойти к автомобилю и открыть окно «Автомеханика».",
+    "Tooltip_MinidoracatAnyCar_MechanicsParts": "Щёлкните деталь правой кнопкой, чтобы починить её.",
+    "Tooltip_MinidoracatAnyCar_MechanicsEngine": "Щёлкните двигатель правой кнопкой, чтобы перебрать его.",
+    "Tooltip_MinidoracatAnyCar_Where_Parts": "Починить детали, починить все детали: откройте «Автомеханику» (по умолчанию U) и щёлкните деталь правой кнопкой.",
+    "Tooltip_MinidoracatAnyCar_Where_Engine": "Перебрать двигатель: откройте «Автомеханику» и щёлкните двигатель правой кнопкой.",
+    "Tooltip_MinidoracatAnyCar_Where_Hotwire": "Сделать ключ, убрать перемычку зажигания: сядьте за руль автомобиля со взломанным зажиганием и откройте радиальное меню транспорта (по умолчанию V).",
+    "Tooltip_MinidoracatAnyCar_Where_CopyKey": "Скопировать ключ от автомобиля: щёлкните ключ в инвентаре правой кнопкой.",
+    "Tooltip_MinidoracatAnyCar_Where_Salvage": "Разобрать детали: щёлкните снятую деталь в инвентаре правой кнопкой.",
+    "Tooltip_MinidoracatAnyCar_Where_Trailer": "Сделать ключ от прицепа, запереть прицеп: щёлкните прицеп правой кнопкой.",
+    "Tooltip_MinidoracatAnyCar_Where_Upright": "Поставить автомобиль на колёса: щёлкните перевёрнутый автомобиль правой кнопкой. Если автомобиль провалился под землю, щёлкните правой кнопкой землю рядом с ним.",
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Удалить ржавчину: щёлкните ржавый автомобиль правой кнопкой."
 }
