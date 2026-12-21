@@ -44,6 +44,7 @@
 
 [h2]🔗 Minidoracat シリーズ[/h2]
 他の作品は[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat コレクション[/url]にまとめています。必要なものだけサブスクライブしてください。
+作者のサーバー：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE サーバー MOD コレクション[/url]（台湾ホスト・PVE 専用）。
 
 [h2]💬 報告・交流[/h2]
 [list]
