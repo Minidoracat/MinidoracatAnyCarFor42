@@ -1,4 +1,4 @@
--- 除鏽：用鋼絲絨把整台車的鏽刷掉。只改外觀，不修零件、不改塗裝。
+-- 除鏽：用鋼絲球把整台車的鏽刷掉。只改外觀，不修零件、不改塗裝。
 -- 放在 shared：多人時 complete 在伺服器執行，條件由伺服器重新檢查。
 -- 原版沒有除鏽的動作可包（洗車只洗血跡），所以另開類別，再登記給 Vehicle Manager 成「修理」（檔尾）。
 require "TimedActions/ISBaseTimedAction"
@@ -19,7 +19,7 @@ function D.derustCarrying(vehicle)
     return false
 end
 
--- 多人時伺服器扣完一塊要通知玩家拿掉它；引擎從物品所在的容器往外最多找 16 層玩家（ItemContainer.getCharacter），
+-- 多人時伺服器扣完一個要通知玩家拿掉它；引擎從物品所在的容器往外最多找 16 層玩家（ItemContainer.getCharacter），
 -- 更深的袋子收不到通知，所以只算、只扣找得到玩家的那些
 local function usable(item)
     return item:getCurrentUses() > 0 and item:getContainer():getCharacter() ~= nil
@@ -31,7 +31,7 @@ local function woolUses(character)
     return total
 end
 
--- 回傳：不能做的原因（可以做是 nil）、身上（含袋子）鋼絲絨的次數。兩個參數都要傳。
+-- 回傳：不能做的原因（可以做是 nil）、身上（含袋子）鋼絲球的次數。兩個參數都要傳。
 -- far 排最後：選單把它當成可以選（選了會走過去）
 function D.derustNeeds(character, vehicle)
     if not instanceof(vehicle, "BaseVehicle") or vehicle:isRemovedFromWorld() then return "gone", 0 end

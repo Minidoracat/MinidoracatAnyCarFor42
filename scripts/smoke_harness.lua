@@ -2674,7 +2674,7 @@ local function rusty(opts)
     end
     return v
 end
--- 鋼絲絨：每次 UseAndSync 少一次，用完從容器拿走（DrainableComboItem 的行為）
+-- 鋼絲球：每次 UseAndSync 少一次，用完從容器拿走（DrainableComboItem 的行為）
 local function wool(n)
     local item = fakeItem("Base.SteelWool", { uses = n })
     function item:UseAndSync()
@@ -2689,7 +2689,7 @@ local p, inv = mechanic({}, { wool(5) })
 local car = rusty()
 check(derust(p, car).maxTime == 1000 and derust(p, car):isValid(), "時長 1000（20 秒）；有鏽的車可以做")
 check(derust(p, car):complete() == true and car.rust == 0 and car.sent == 1, "除鏽：鏽歸零、送給附近的玩家")
-check(inv:getCountTypeRecurse("Base.SteelWool") == 0, "用掉一整塊（5 次）")
+check(inv:getCountTypeRecurse("Base.SteelWool") == 0, "用掉一整個（5 次）")
 check(logLines[#logLines] == "DERUST player=tester vehicle=Base.CarNormal id=48213 rust=1.00>0 uses=5", "log：" .. logLines[#logLines])
 check(derust(p, car):isValid(), "鏽已經沒了：客戶端不停（做完那一刻的同步就會變 0，停下會清掉後面排的動作）")
 local p2, inv2 = mechanic({}, { wool(5) })
@@ -2713,7 +2713,7 @@ check(D.derustNeeds(p5, c5) == "materials" and derust(p5, c5):complete() == fals
 local empty = wool(0)
 local p6, inv6 = mechanic({}, { empty, wool(5) })
 check(derust(p6, rusty()):complete() == true and empty.uses == 0 and inv6:getCountTypeRecurse("Base.SteelWool") == 1,
-    "排在前面的那塊已經用完：跳過它，從下一塊扣")
+    "排在前面的那個已經用完：跳過它，從下一個扣")
 local loadedHook, emptyHook = { getInventoryItem = function() return {} end }, { getInventoryItem = function() return nil end }
 check(D.derustNeeds(mechanic({}, { wool(5) }), rusty({ wheels = 0 })) == "clean", "沒有車輪（燒毀殘骸）：看不到鏽，不做")
 check(D.derustNeeds(mechanic({}, { wool(5) }), rusty({ hooks = { ATAVehicleWrecker = loadedHook } })) == "clean"
@@ -2779,9 +2779,9 @@ end
 local mc = rusty()
 local o = menu(mechanic({}, { wool(5) }), mc)
 check(#o == 1 and o[1].name == "ContextMenu_MinidoracatAnyCar_Derust" and o[1].notAvailable == false and o[1].fn == D.onDerust and o[1].arg1 == mc,
-    "有鏽、鋼絲絨夠：除鏽可以選")
+    "有鏽、鋼絲球夠：除鏽可以選")
 check(o[1].toolTip.description:match("<RGB:1,1,1> Base%.SteelWool ContextMenu_Uses 5/5") ~= nil and table.concat(asked, ",") == "REPAIR",
-    "說明列出鋼絲絨次數；問 Vehicle Manager 修理權限")
+    "說明列出鋼絲球次數；問 Vehicle Manager 修理權限")
 o = menu(mechanic({}, { wool(3) }), mc)
 check(o[1].notAvailable == true and o[1].toolTip.description:match("<RGB:1,0,0> Base%.SteelWool ContextMenu_Uses 3/5") ~= nil, "不夠：不能選、紅字列出")
 check(menu(mechanic({}, { wool(5) }, nil, 120), mc)[1].notAvailable == false, "太遠：可以選（會走過去）")
