@@ -1,63 +1,50 @@
-[h1]🔧 Minidoracat Repair & Dismantle Any Car MP[/h1]
-[h3]By Minidoracat[/h3]
+[b]部品は取り付けたまま修理でき、車両を丸ごと資材に解体できます。[/b]
+直結した車の鍵を作ったり、ひっくり返った車両を起こしたりもできます。
 
-[b]42.23 Ready[/b]
+[img]https://images.steamusercontent.com/ugc/12862401201023822736/0EC9B08C10B626180D4AF26A84EC0AA27E94E45D/[/img]
+[i]溶接が終わると車はまるごと消え、資材は地面の袋に入っています。[/i] ▶ [url=https://youtu.be/9UXv99zEHec]紹介動画を見る[/url]
 
-[hr][/hr]
+必須：他の MOD は不要｜シングル・マルチ両対応｜途中から追加可能
+⚠️ [b]この MOD を外すと、パンク修理剤が消え、トレーラーの荷台の鍵も効かなくなります。[/b]
 
-車両のすべての部品に修理方法を追加し、取り付けたまま修理できます。プロパントーチでどんな車両も金属資材に解体できます。シングルでもマルチサーバーでも使え、マルチではサーバーが結果を再チェックします。
+[h2]✨ 3つのポイント[/h2]
+[h3]部品は取り付けたまま修理[/h3]
+[img]https://images.steamusercontent.com/ugc/11927170063855746271/1D775D8648DC08F8FDC4D90DE6E82AB2DD427ABE/[/img]
+「すべての部品を修理する」を一度選ぶだけで、いま修理できる部品を順番に 1 回ずつ修理します。ブレーキとサスペンションは、先に同じ側のタイヤを外してください。車両 MOD の部品もほとんど修理できます。
 
-[h2]📦 必要なもの[/h2]
-[list]
-[*] シングル・マルチ両対応。マルチではサーバー側で本 MOD を有効にしてください
-[*] 他の MOD は不要です
-[*] 他の車両解体 MOD と同時に有効にしないでください
-[*] [b]途中追加・削除：[/b]どちらも可能
-[*] [b]対応言語：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
-[/list]
+[h3]車両を丸ごと、袋ひとつの資材に[/h3]
+まだ走れる車やトレーラーも解体できます。資材はすべて 1 つのごみ袋にまとまり、地面に散らばりません。
 
-[h2]🚀 クイックスタート[/h2]
+[h3]直結した車の鍵を作る[/h3]
+鍵を作って直結を外すと、初期設定では、始動に鍵か再度の直結が必要になります。トレーラーの鍵も作れて、荷台に鍵をかけられます。
+
+[h2]🚀 はじめ方[/h2]
 [olist]
-[*] 車両を右クリック →「車の修理と解体」→「部品を修理する（車両整備）」を開き、傷んだ部品を右クリックして「修理する」を選びます
-[*] まとめて直すときは、部品を右クリックして「すべての部品を修理する」を選びます
-[*] 解体するときは、溶接マスクと満タンのプロパントーチを用意します
-[*] 同じ右クリックメニューで「車両を解体する」を選びます。車内にアイテムがあると先に確認が出ます
+[*] [b]修理する：[/b]車両を右クリック →「車の修理と解体」→「部品を修理する（車両整備）」。傷んだ部品を右クリック →「修理する」または「すべての部品を修理する」
+[*] [b]解体する：[/b]溶接マスクと満タンのプロパントーチを持ち、車両を右クリック →「車の修理と解体」→「車両を解体する」
+[*] [b]鍵を作る：[/b]初期設定では「溶接加工」と「車両整備」が各 3 必要です。スクリュードライバー、ヤスリ、「鋼板 - 小」を持って直結した車の運転席に座り、エンジンを切って V キーで「鍵を作る」を選び、続けて「直結を外す」（「電気工学」1 と「車両整備」2 が必要、泥棒はスキル不要）を選びます。その車の鍵をすでに持っているなら「直結を外す」だけで済みます
+[*] [b]車両を起こす：[/b]ジャッキを持ち、ひっくり返った車両を右クリック →「車の修理と解体」→「車両を起こす」
 [/olist]
 
-[h2]✨ 主な機能[/h2]
-[list]
-[*] [b]部品修理[/b]：すべての車両部品に修理方法があり、取り付けたまま直せます
-[*] [b]車両 MOD にも対応[/b]：新しい車の部品も自動で分類され、更新を待つ必要はありません
-[*] [b]すべての部品を修理[/b]：材料が足りる修理方法を選び、1 つずつ直します
-[*] [b]部品分解[/b]：取り外した部品を資材に分解できます
-[*] [b]エンジンのオーバーホール[/b]：予備のエンジン部品でエンジン品質を上げます
-[*] [b]パンク修理剤[/b]：新アイテム。1 缶でタイヤを 1 回修理します
-[*] [b]どんな車両も解体[/b]：壊れていない車やトレーラーもプロパントーチで解体できます
-[*] [b]資材はごみ袋ひとつに[/b]：解体で出た資材は 1 つのごみ袋にまとまり、地面のアイテムが増えすぎて周りのプレイヤーが重くなるのを防ぎます
-[*] [b]車両の鍵[/b]：直結した車の鍵を作り、直結を外せます。車両の鍵の複製もできます
-[*] [b]トレーラーの鍵[/b]：トレーラーの鍵を作り、その鍵で荷台に鍵をかけられます
-[*] [b]車両を起こす[/b]：ジャッキで、ひっくり返った車両や地面に沈んだ車両を地面の上に戻せます
-[*] [b]錆落とし[/b]：スチールウールで車体の錆を落とせます
-[*] [b]マルチサーバー対応[/b]：サーバーが結果を再チェックしてから反映します
-[/list]
-📖 [b]詳しい説明とよくある質問：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195]Minidoracat Repair & Dismantle Any Car MP Mod Guide（英語）[/url]
+[h2]❓ よくある質問[/h2]
+[b]KI5 などの車両 MOD と一緒に使える？[/b]使えます。部品の修理は KI5 の 91 Range Rover で確認しました。丸ごとの解体に車種の制限はありませんが、この車では試していません。
+[b]まだ走れる車も解体できる？[/b]できます。解体した車は元に戻せません。
+[b]解体する前に中身を出したほうがいい？[/b]はい、中のアイテムは車と一緒に消えます。この MOD での解体なら、何か残っていれば先に確認が出ますが、バニラの「車両の残骸を解体する」では出ません。残したい部品は先に自分で外してください。「部品を外してから解体する」でも外せますが、すべて外せるとは限りません。
+[b]解体した資材はどこ？[/b]車があった場所のごみ袋の中です。重くて拾えないときは、そばに立って持ち物画面を開き、袋のアイコンをクリックして取り出します。
+[b]Vehicle Repair Overhaul との違いは？[/b]この MOD は部品を自動で分類し、部品の修理も車両の解体もこれひとつでできます。他の車両解体 MOD とは同時に使わないでください。
+[b]古いバージョンのゲームでも使える？[/b]使えません。先に現在の Build 42 安定版に更新してください。
 
-[h2]🔗 Minidoracat シリーズ[/h2]
-他の作品は[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat コレクション[/url]にまとめています。必要なものだけサブスクライブしてください。
-作者のサーバー：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE サーバー MOD コレクション[/url]（台湾ホスト・PVE 専用）。
+[h2]➕ ほかにもあります[/h2]
+予備のエンジン部品でエンジンをオーバーホール／外した部品を資材に分解／パンク修理剤は 1 缶でタイヤを 1 回修理／地面に沈んだ車両を引き上げ／スチールウールで車体の錆落としもできます。
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195]詳しい説明：部品ごとの修理方法と材料、サンドボックス設定、既知の制限[/url]（英語）
 
-[h2]💬 報告・交流[/h2]
-[list]
-[*] GitHub Issues：https://github.com/Minidoracat/MinidoracatAnyCarFor42/issues
-[*] Discord：https://discord.gg/Gur2V67
-[/list]
+[h2]📦 任意MODと対応言語[/h2]
+任意：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3813972279]Minidoracat Vehicle Manager[/url]（登録済みの車両は持ち主だけが解体できます。管理者は先にオーバーライドをオンにします）
+対応言語：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
 
-[h2]☕ 作者を支援[/h2]
-役に立ったら、このページで 👍 を、GitHub で ⭐ をお願いします。より多くのプレイヤーに届きます。
-MOD はずっと無料です。気に入ったらコーヒーをおごってください。支援はサーバーと MOD の開発に使います。ソースコードは GitHub で公開しています。
-[url=https://ko-fi.com/minidoracat][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_kofi.png[/img][/url] [url=https://github.com/Minidoracat/MinidoracatAnyCarFor42][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_github.png[/img][/url]
-
-[b]#Minidoracat[/b]
+🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全シリーズ[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者のサーバーのMODコレクション[/url]（台湾ホスト・PVE 専用）
+💬 [url=https://github.com/Minidoracat/MinidoracatAnyCarFor42/issues]不具合の報告（GitHub）[/url]｜[url=https://discord.gg/Gur2V67]Discord[/url]
+☕ 役に立ったら、このページで 👍 をお願いします。MODはずっと無料です。[url=https://ko-fi.com/minidoracat]コーヒーをおごる[/url]こともできます。
 
 Workshop ID: 3838982743
 Mod ID: MinidoracatAnyCarFor42

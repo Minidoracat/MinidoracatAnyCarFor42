@@ -1,0 +1,9 @@
+youtube:4or_Qx10S6g
+gif/dismantle.gif
+gif/flip-upright.gif
+gif/repair-all-en.gif
+gif/key-make-en.gif
+gif/rebuild-en.gif
+gif/derust.gif
+en/01-menu-en.jpg
+en/07-salvage-en.jpg
