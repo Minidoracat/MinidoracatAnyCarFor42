@@ -1181,6 +1181,22 @@ loaded["TimedActions/ISTimedActionQueue"] = true
 require "MinidoracatAnyCar/Menu"
 local q = setmetatable({ queue = {} }, { __index = ISTimedActionQueue })
 ISTimedActionQueue.getTimedActionQueue = function() return q end
+do
+local realCount, shownText, carItems = D.count, nil, 1
+D.count = function() return 5, carItems end
+JoypadState = { players = {} }
+ISModalDialog = { new = function(_, _, _, _, _, text)
+    shownText = text
+    return { initialise = function() end, addToUIManager = function() end }
+end }
+local asker = { getPlayerNum = function() return 0 end }
+D.onDismantle(asker, {})
+check(shownText == "IGUI_MinidoracatAnyCar_ConfirmItem", "車內 1 件物品：確認框用單數句")
+carItems = 2
+D.onDismantle(asker, {})
+check(shownText == "IGUI_MinidoracatAnyCar_ConfirmItems", "車內 2 件物品：確認框用複數句")
+D.count, ISModalDialog, JoypadState = realCount, nil, nil
+end
 local dismantled = 0
 D.onDismantle = function() dismantled = dismantled + 1 end
 local stripCar, stripParts = fakeVehicle("CarNormal"), {}

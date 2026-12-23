@@ -1,3 +1,4 @@
 {
-    "IGUI_MinidoracatAnyCar_ConfirmItems": "Aún quedan %1 objeto(s) dentro de este vehículo.\nSe destruirán junto con él. ¿Desmontar de todos modos?"
+    "IGUI_MinidoracatAnyCar_ConfirmItem": "Aún queda %1 objeto dentro de este vehículo.\nSe destruirá junto con él. ¿Desmontar de todos modos?",
+    "IGUI_MinidoracatAnyCar_ConfirmItems": "Aún quedan %1 objetos dentro de este vehículo.\nSe destruirán junto con él. ¿Desmontar de todos modos?"
 }

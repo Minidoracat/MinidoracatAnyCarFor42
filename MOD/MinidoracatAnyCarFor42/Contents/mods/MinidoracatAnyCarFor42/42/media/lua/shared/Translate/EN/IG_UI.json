@@ -1,3 +1,4 @@
 {
-    "IGUI_MinidoracatAnyCar_ConfirmItems": "There are still %1 item(s) inside this vehicle.\nThey will be destroyed along with it. Dismantle anyway?"
+    "IGUI_MinidoracatAnyCar_ConfirmItem": "There is still %1 item inside this vehicle.\nIt will be destroyed too. Dismantle anyway?",
+    "IGUI_MinidoracatAnyCar_ConfirmItems": "There are still %1 items inside this vehicle.\nThey will be destroyed along with it. Dismantle anyway?"
 }

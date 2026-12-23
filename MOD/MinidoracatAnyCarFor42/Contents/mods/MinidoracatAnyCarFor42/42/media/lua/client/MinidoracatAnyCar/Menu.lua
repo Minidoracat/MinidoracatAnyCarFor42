@@ -49,8 +49,9 @@ function D.onDismantle(playerObj, vehicle)
     end
     -- 寫法照 ISVehicleMechanics.onCheatRemove（ISVehicleMechanics.lua:607-618）
     local playerNum = playerObj:getPlayerNum()
-    local modal = ISModalDialog:new(0, 0, 350, 150, getText("IGUI_MinidoracatAnyCar_ConfirmItems", items),
-        true, items, onConfirm, playerNum, playerObj, vehicle)
+    local text = items == 1 and getText("IGUI_MinidoracatAnyCar_ConfirmItem", items)
+        or getText("IGUI_MinidoracatAnyCar_ConfirmItems", items)
+    local modal = ISModalDialog:new(0, 0, 350, 150, text, true, items, onConfirm, playerNum, playerObj, vehicle)
     modal:initialise()
     modal.moveWithMouse = true
     modal:addToUIManager()
