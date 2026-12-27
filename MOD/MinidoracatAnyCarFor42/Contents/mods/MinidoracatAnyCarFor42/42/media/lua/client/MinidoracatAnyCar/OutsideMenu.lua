@@ -1,10 +1,11 @@
 -- 車外右鍵的子選單「修車與拆車」：本 MOD 在車外的右鍵選項都收在這裡，上下順序也只寫在這裡；每個功能的列由各自的選單檔填。
--- 這個檔要在四個選單檔之後載入：FILLERS 載入時就取值，寫在前面的檔裡會拿到 nil，ipairs 停在第一格，一列都不會出現。
+-- 這個檔要在各選單檔之後載入：FILLERS 載入時就取值，寫在前面的檔裡會拿到 nil，ipairs 停在第一格，一列都不會出現。
 require "Vehicles/ISUI/ISVehicleMenu"
 require "MinidoracatAnyCar/Menu"
 require "MinidoracatAnyCar/UprightMenu"
 require "MinidoracatAnyCar/TrailerKeyMenu"
 require "MinidoracatAnyCar/DerustMenu"
+require "MinidoracatAnyCar/SelectCars"
 
 local D = MinidoracatAnyCar
 
@@ -14,6 +15,7 @@ local MENU = "ContextMenu_MinidoracatAnyCar_Menu"
 local HINTS = {
     { "Parts", "Repair" }, { "Engine", "EngineRebuild" }, { "Hotwire", "Keys" }, { "CopyKey", "Keys" },
     { "Salvage", "Salvage" }, { "Trailer", "Keys" }, { "Upright", "Upright" }, { "Derust", "Derust" },
+    { "Select", "MultiDismantle" },
 }
 
 local function setTip(option, lines)
@@ -22,7 +24,7 @@ local function setTip(option, lines)
     tip:setVisible(false)
     tip:setName(option.name)
     tip.description = table.concat(lines, " <LINE> ")
-    tip.maxLineWidth = 500 -- 原版約 220 就換行（ISToolTip.lua:193-199）：英文的八行說明會變成很高的一條
+    tip.maxLineWidth = 500 -- 原版約 220 就換行（ISToolTip.lua:193-199）：英文的九行說明會變成很高的一條
     option.toolTip = tip
 end
 
@@ -55,7 +57,7 @@ local function addHints(menu, playerObj, onTop)
 end
 
 -- 救車在上，會讓車消失的在下
-local FILLERS = { D.fillUpright, fillMechanics, D.fillDerust, D.fillTrailerKey, D.fillNearbySunk, D.fillDismantle }
+local FILLERS = { D.fillUpright, fillMechanics, D.fillDerust, D.fillTrailerKey, D.fillNearbySunk, D.fillDismantle, D.fillSelect }
 
 -- vehicle：點到的車；對地面按右鍵時是 nil，只會有附近沉車那一列
 local function build(context, playerObj, vehicle)

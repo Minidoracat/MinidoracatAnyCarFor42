@@ -157,3 +157,11 @@ option MinidoracatAnyCar.Derust
     page = MinidoracatAnyCar,
     translation = MinidoracatAnyCar_Derust,
 }
+
+option MinidoracatAnyCar.MultiDismantle
+{
+    type = boolean,
+    default = true,
+    page = MinidoracatAnyCar,
+    translation = MinidoracatAnyCar_MultiDismantle,
+}

@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "車両を起こす",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "プレイヤーがジャッキを使って、ひっくり返った車両を起こしたり、地面に沈んだ車両を引き上げたりできます。管理者はこの設定に関係なく使えます。",
     "Sandbox_MinidoracatAnyCar_Derust": "車両の錆落とし",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "プレイヤーがスチールウールで車体の錆を落とせます。1台につき5回分を使います。見た目だけが変わり、部品には影響しません。"
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "プレイヤーがスチールウールで車体の錆を落とせます。1台につき5回分を使います。見た目だけが変わり、部品には影響しません。",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "複数の車両を順に解体",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "プレイヤーがマウスで近くの車両を最大5台まで選び、1台ずつ順に解体できます。オフにすると、一度に解体できるのは1台だけです。"
 }

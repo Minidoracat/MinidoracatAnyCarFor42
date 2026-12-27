@@ -24,5 +24,6 @@
     "ContextMenu_MinidoracatAnyCar_Menu": "車の修理と解体",
     "ContextMenu_MinidoracatAnyCar_Mechanics": "部品を修理する（車両整備）",
     "ContextMenu_MinidoracatAnyCar_RecoverNear": "近くの車両を地面に引き上げる",
-    "ContextMenu_MinidoracatAnyCar_Where": "全機能の場所"
+    "ContextMenu_MinidoracatAnyCar_Where": "全機能の場所",
+    "ContextMenu_MinidoracatAnyCar_Select": "ドラッグで選んで順に解体する"
 }

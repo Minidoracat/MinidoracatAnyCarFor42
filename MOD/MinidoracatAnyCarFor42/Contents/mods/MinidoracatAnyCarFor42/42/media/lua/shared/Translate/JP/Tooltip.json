@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "部品の分解：所持品の取り外した部品を右クリック。",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "トレーラーの鍵の作成、荷台の施錠：トレーラーを右クリック。",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "車両を起こす：横転した車両を右クリック。地面の下に沈んだ車両は、近くの地面を右クリック。",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "錆落とし：錆びた車両を右クリック。"
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "錆落とし：錆びた車両を右クリック。",
+    "Tooltip_MinidoracatAnyCar_Select": "マウスで近くの車両を最大 %1 台まで選び、1台ずつ順に解体します。 <LINE> 車両の上からドラッグ：なぞった車両を選択。何もない地面からドラッグ：枠内の車両を選択。 <LINE> 道具、トーチの使用量、必要なスキルは1台だけ解体するときと同じです。アイテムが入っている車両は選べません。",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "複数の車両の解体：近くの車両か残骸を右クリックして「ドラッグで選んで順に解体する」を選択。"
 }

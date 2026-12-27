@@ -24,5 +24,6 @@
     "ContextMenu_MinidoracatAnyCar_Menu": "Reparar y desmontar",
     "ContextMenu_MinidoracatAnyCar_Mechanics": "Reparar piezas (Mecánica del vehículo)",
     "ContextMenu_MinidoracatAnyCar_RecoverNear": "Sacar del suelo el vehículo cercano",
-    "ContextMenu_MinidoracatAnyCar_Where": "Dónde está cada función"
+    "ContextMenu_MinidoracatAnyCar_Where": "Dónde está cada función",
+    "ContextMenu_MinidoracatAnyCar_Select": "Arrastrar para elegir y desmontar"
 }

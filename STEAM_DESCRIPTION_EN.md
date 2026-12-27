@@ -35,7 +35,7 @@ Make the key, then remove the hotwire. By default, starting the car then takes a
 [b]Does it work on older game versions?[/b] No. Please update to the current stable Build 42 first.
 
 [h2]➕ Also included[/h2]
-Rebuild an engine with Spare Engine Parts; salvage removed parts for materials; Tire Sealant, one can per tire repair; pull up a vehicle that sank into the ground; scrub off rust with Steel Wool.
+Rebuild an engine with Spare Engine Parts; salvage removed parts for materials; Tire Sealant, one can per tire repair; pull up a vehicle that sank into the ground; scrub off rust with Steel Wool; pick several nearby cars with the mouse and dismantle them one after another.
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195]Full guide: repair methods and materials for every part type, sandbox options, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]

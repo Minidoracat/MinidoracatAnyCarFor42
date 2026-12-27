@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Desmontar piezas: en tu inventario, haz clic derecho en una pieza que hayas quitado del vehículo.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Hacer una llave del remolque, cerrar el remolque con llave: haz clic derecho en un remolque.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Enderezar vehículo: haz clic derecho en un vehículo volcado. Si un vehículo se hundió en el suelo, haz clic derecho en el suelo cercano.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Quitar el óxido: haz clic derecho en un vehículo oxidado."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Quitar el óxido: haz clic derecho en un vehículo oxidado.",
+    "Tooltip_MinidoracatAnyCar_Select": "Elige con el mouse hasta %1 vehículos cercanos y desmóntalos uno tras otro. <LINE> Si empiezas a arrastrar sobre un vehículo: los que cruces. Si empiezas en el suelo vacío: los que queden dentro del recuadro. <LINE> Las herramientas, los usos de la antorcha de soldadura y las habilidades son los mismos que al desmontar un solo vehículo. No se pueden elegir vehículos con objetos dentro.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Desmontar varios vehículos: haz clic derecho en cualquier vehículo cercano o en restos de vehículo y elige \"Arrastrar para elegir y desmontar\"."
 }

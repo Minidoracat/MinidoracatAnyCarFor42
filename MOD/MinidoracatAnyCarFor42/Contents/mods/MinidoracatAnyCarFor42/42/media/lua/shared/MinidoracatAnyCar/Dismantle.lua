@@ -31,6 +31,9 @@ function D.far(character, vehicle, dist)
     return dx * dx + dy * dy > dist * dist or math.abs(character:getZ() - vehicle:getZ()) >= 1
 end
 
+-- 拖著別的車，或被別的車拖著
+function D.towed(vehicle) return vehicle:getVehicleTowing() ~= nil or vehicle:getVehicleTowedBy() ~= nil end
+
 -- 完好車的金工門檻（沙盒 DismantleWelding）；殘骸照原版不看技能
 function D.dismantleSkill(vehicle)
     return D.isWreck(vehicle) and 0 or D.sandbox("DismantleWelding", 0)
@@ -40,22 +43,26 @@ end
 -- confirmedItems：玩家在確認框看到的車內物品數；nil 不檢查。三個參數都要傳（Kahlua 不替少傳的參數補 nil）
 function D.blocked(character, vehicle, confirmedItems)
     if vehicle:isRemovedFromWorld() then return "gone" end
-    -- 先查車的狀態再查距離：玩家從遠處按右鍵時，選單也要顯示這兩個原因
+    -- 距離放最後：從遠處按右鍵或選好幾台車時，要先說別的原因，回 "far" 就表示其他都過了
     if vehicle:hasPassenger() then return "occupied" end -- BaseVehicle.java:1848
     if vehicle:getAnimals():size() > 0 then return "animals" end -- BaseVehicle.java:10713
-    if D.far(character, vehicle, D.MAX_DIST) then return "far" end
     local skill = D.dismantleSkill(vehicle)
     if skill > 0 and character:getPerkLevel(Perks.MetalWelding) < skill then return "skill" end
     if confirmedItems ~= nil then
         local _, items = D.count(vehicle)
         if items > confirmedItems then return "items" end
     end
+    if D.far(character, vehicle, D.MAX_DIST) then return "far" end
     return nil
 end
 
--- 車內物品數的確認；沒經過本 MOD 選單的動作（原版殘骸入口、其他 MOD）沒有，回 nil
-local function confirmedItems(action)
-    return action.confirmed and action.confirmed.dismantleItems or nil
+-- 這個動作不能做的原因。confirmed：玩家確認過的車內物品數與「不拆拖掛中的車」（一台接一台拆）；
+-- 沒經過本 MOD 選單的動作（原版殘骸入口、其他 MOD）沒有
+local function refusal(action)
+    local confirmed = action.confirmed
+    local why = D.blocked(action.character, action.vehicle, confirmed and confirmed.dismantleItems or nil)
+    if not why and confirmed and confirmed.untowed and D.towed(action.vehicle) then return "towing" end
+    return why
 end
 
 -- 完好車的拆解時間乘沙盒 DismantleTimeMult；殘骸照原版
@@ -67,7 +74,7 @@ function ISRemoveBurntVehicle:getDuration()
 end
 
 -- 參數名要和動作表的欄位同名：引擎照 new 的參數名從動作表取值送到伺服器，再用它們重建動作。
--- confirmed 是 { dismantleItems = n }，不是裸數字：別人只傳兩個參數時，Kahlua 可能留下別的值，表加欄位名才認得出來
+-- confirmed 是 { dismantleItems = n, untowed = 真假 }，不是裸數字：別人只傳兩個參數時，Kahlua 可能留下別的值，表加欄位名才認得出來
 -- confirmed 不能改成 ... 接：多人只把 new 的固定參數送到伺服器（NetTimedAction.java:41-51）
 local vanillaNew = ISRemoveBurntVehicle.new
 function ISRemoveBurntVehicle:new(character, vehicle, confirmed)
@@ -84,7 +91,7 @@ end
 local vanillaIsValid = ISRemoveBurntVehicle.isValid
 function ISRemoveBurntVehicle:isValid()
     if not vanillaIsValid(self) then return false end
-    return D.blocked(self.character, self.vehicle, confirmedItems(self)) == nil
+    return refusal(self) == nil
 end
 
 -- 噴燈進度條上的字：完好車顯示本 MOD 的選項名稱，殘骸照原版
@@ -163,7 +170,7 @@ function ISRemoveBurntVehicle:complete()
     local character, vehicle = self.character, self.vehicle
     if not character or not vehicle then return false end
     local who = D.who(character)
-    local why = D.blocked(character, vehicle, confirmedItems(self))
+    local why = refusal(self)
     if why then
         print(D.LOG .. "refused (" .. why .. "): " .. who)
         return false

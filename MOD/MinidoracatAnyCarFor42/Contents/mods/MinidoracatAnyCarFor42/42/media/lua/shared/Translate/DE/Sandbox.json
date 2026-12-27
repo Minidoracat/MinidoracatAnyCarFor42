@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "Fahrzeuge aufrichten",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Spieler können mit einem Wagenheber ein umgekipptes Fahrzeug wieder auf die Räder stellen oder ein im Boden versunkenes Fahrzeug herausziehen. Admins können das immer.",
     "Sandbox_MinidoracatAnyCar_Derust": "Rost von Fahrzeugen entfernen",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Spieler können mit Stahlwolle den Rost von einem Fahrzeug schrubben; pro Fahrzeug werden 5 Anwendungen verbraucht. Nur optisch: Teile sind nicht betroffen."
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Spieler können mit Stahlwolle den Rost von einem Fahrzeug schrubben; pro Fahrzeug werden 5 Anwendungen verbraucht. Nur optisch: Teile sind nicht betroffen.",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "Mehrere Fahrzeuge nacheinander demontieren",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "Spieler können mit der Maus bis zu 5 Fahrzeuge in der Nähe auswählen und nacheinander demontieren. Aus = immer nur ein Fahrzeug auf einmal."
 }

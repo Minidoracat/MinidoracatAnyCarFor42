@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Parçaları sök: envanterindeki çıkarılmış parçaya sağ tıkla.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Römork anahtarı yap, römorku kilitle: römorka sağ tıkla.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Aracı düzelt: devrilmiş araca sağ tıkla. Araç yere battıysa yakınındaki zemine sağ tıkla.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Pası temizle: paslı araca sağ tıkla."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Pası temizle: paslı araca sağ tıkla.",
+    "Tooltip_MinidoracatAnyCar_Select": "Fareyle yakındaki en fazla %1 aracı seç, sonra sırayla sök. <LINE> Sürüklemeye bir aracın üzerinde başlarsan: üzerinden geçtiğin araçlar. Boş zeminde başlarsan: çerçevenin içindeki araçlar. <LINE> Aletler, hamlaç kullanımı ve beceriler tek bir aracı sökmekle aynıdır. İçinde eşya olan araçlar seçilemez.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Birden fazla araç sök: yakındaki bir araca veya hurdaya sağ tıkla ve \"Sürükleyerek Seç ve Sök\" seçeneğini seç."
 }

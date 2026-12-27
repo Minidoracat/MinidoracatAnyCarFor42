@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "Remettre les véhicules sur leurs roues",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permet aux joueurs d'utiliser un cric pour remettre sur ses roues un véhicule renversé, ou pour sortir du sol un véhicule qui s'y est enfoncé. Les administrateurs peuvent toujours le faire.",
     "Sandbox_MinidoracatAnyCar_Derust": "Enlever la rouille des véhicules",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permet aux joueurs de retirer la rouille d'un véhicule avec de la paille de fer, 5 utilisations par véhicule. Purement esthétique : les pièces ne sont pas affectées."
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permet aux joueurs de retirer la rouille d'un véhicule avec de la paille de fer, 5 utilisations par véhicule. Purement esthétique : les pièces ne sont pas affectées.",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "Démonter plusieurs véhicules à la suite",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "Permet aux joueurs de choisir à la souris jusqu'à 5 véhicules à proximité et de les démonter l'un après l'autre. Désactivé = un seul véhicule à la fois."
 }

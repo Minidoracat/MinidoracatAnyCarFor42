@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "부품 분해: 소지품의 떼어낸 부품을 우클릭.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "트레일러 열쇠 만들기, 짐칸 잠그기: 트레일러를 우클릭.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "차량 바로 세우기: 뒤집힌 차량을 우클릭. 차량이 땅속으로 가라앉았으면 근처 땅을 우클릭.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "녹 제거: 녹슨 차량을 우클릭."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "녹 제거: 녹슨 차량을 우클릭.",
+    "Tooltip_MinidoracatAnyCar_Select": "마우스로 근처 차량을 최대 %1대까지 선택해 한 대씩 차례로 분해합니다. <LINE> 차량에서 드래그 시작: 마우스가 지나간 차량을 선택합니다. 빈 땅에서 드래그 시작: 영역 안의 차량을 선택합니다. <LINE> 도구, 토치 사용량, 기술 조건은 한 대만 분해할 때와 같습니다. 아이템이 들어 있는 차량은 선택할 수 없습니다.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "여러 차량 분해: 근처 차량이나 잔해를 우클릭하고 \"드래그로 선택해 차례로 분해하기\"를 선택."
 }

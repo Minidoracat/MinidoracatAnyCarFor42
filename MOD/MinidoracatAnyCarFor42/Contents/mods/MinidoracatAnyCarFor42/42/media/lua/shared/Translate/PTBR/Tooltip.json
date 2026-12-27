@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Desmontar peças: clique com o botão direito em uma peça removida no inventário.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Fazer uma chave do reboque, trancar o reboque: clique com o botão direito em um reboque.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Desvirar veículo: clique com o botão direito em um veículo capotado. Se um veículo afundou no chão, clique com o botão direito no chão perto dele.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remover a ferrugem: clique com o botão direito em um veículo enferrujado."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remover a ferrugem: clique com o botão direito em um veículo enferrujado.",
+    "Tooltip_MinidoracatAnyCar_Select": "Escolha com o mouse até %1 veículos próximos e desmonte um após o outro. <LINE> Se começar a arrastar em um veículo: os que você cruzar. Se começar no chão vazio: os que ficarem dentro do retângulo. <LINE> As ferramentas, os usos do maçarico e as habilidades são os mesmos de desmontar um só veículo. Não dá para escolher veículos com itens dentro.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Desmontar vários veículos: clique com o botão direito em qualquer veículo ou carcaça por perto e escolha \"Arrastar para Escolher e Desmontar\"."
 }

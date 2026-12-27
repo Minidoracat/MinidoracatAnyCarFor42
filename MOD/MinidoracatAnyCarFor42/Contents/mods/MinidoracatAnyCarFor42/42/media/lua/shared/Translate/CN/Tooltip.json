@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "拆解零件：在背包里对卸下来的零件按右键。",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "配拖车钥匙、锁货箱：对拖车按右键。",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "翻正车辆：对翻倒的车按右键；车沉到地面下时，对附近的地面按右键。",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "除锈：对有锈的车按右键。"
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "除锈：对有锈的车按右键。",
+    "Tooltip_MinidoracatAnyCar_Select": "用鼠标选中附近最多 %1 辆车，再一辆接一辆拆解。 <LINE> 从车上开始拖：选中经过的车。从空地开始拖：选中框内的车。 <LINE> 工具、喷灯用量和技能要求与单独拆解一辆车相同。车内有物品的车不能选。",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "依次拆解多辆车：对附近任意一辆车或残骸按右键，选择\"拖动选车，依次拆解\"。"
 }

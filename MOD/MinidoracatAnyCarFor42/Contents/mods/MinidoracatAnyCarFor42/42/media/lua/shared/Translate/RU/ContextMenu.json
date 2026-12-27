@@ -24,5 +24,6 @@
     "ContextMenu_MinidoracatAnyCar_Menu": "Ремонт и разборка",
     "ContextMenu_MinidoracatAnyCar_Mechanics": "Починить детали (Автомеханика)",
     "ContextMenu_MinidoracatAnyCar_RecoverNear": "Вытащить автомобиль поблизости из-под земли",
-    "ContextMenu_MinidoracatAnyCar_Where": "Где найти все функции"
+    "ContextMenu_MinidoracatAnyCar_Where": "Где найти все функции",
+    "ContextMenu_MinidoracatAnyCar_Select": "Выделить мышью и разобрать"
 }
