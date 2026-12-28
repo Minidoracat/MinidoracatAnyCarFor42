@@ -180,6 +180,8 @@ Right-click a vehicle → "Repair & Dismantle" → "Dismantle Vehicle":
 [/list]
 [h3]Drag to Select and Dismantle[/h3]
 Pick several nearby cars with the mouse and your character dismantles them one after another.
+{{img:12-select-en.jpg}}
+[i]Sweep: drag from the first car to the third and every car you cross is selected.[/i]
 [olist]
 [*] [b]Start selecting[/b]: right-click any nearby car or wreck → "Repair & Dismantle" → "Drag to Select and Dismantle". A bar at the top of the screen shows how many are selected, how many your torches can handle, and roughly how long it takes.
 [*] [b]Sweep[/b]: hold the left button on a car and drag. Every car you cross is selected, and a thick line follows the cursor.
@@ -187,6 +189,8 @@ Pick several nearby cars with the mouse and your character dismantles them one a
 [*] [b]Add or remove[/b]: click a car to add or remove it. Hold Ctrl while dragging to remove the cars you cross or frame.
 [*] [b]Start[/b]: letting go only selects. Press "Dismantle" on the bar, or Enter, to begin. If any of them is not a wreck you are asked again, and you have to click "Yes, dismantle" with the mouse, or press X again on a controller.
 [/olist]
+{{img:13-select-frame-en.jpg}}
+[i]Frame: drag from empty ground and the cars inside are added. The numbers are the order they are dismantled in. Cars that are crossed out can't be selected.[/i]
 [list]
 [*] [b]Sweep or frame?[/b] If the cursor is on a car when you press, it is a sweep; if it touches no car, it is a frame. Ground hidden behind a car counts as that car. The bar tells you which one before you press, and it does not change until you let go.
 [*] [b]What counts as selected?[/b] When sweeping, the car you press on always counts; for the others the cursor has to cross the middle part of the car, and brushing the ends or sides does not count. When framing, the center of the car has to be inside the frame.
