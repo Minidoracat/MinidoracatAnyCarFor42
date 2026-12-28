@@ -1951,7 +1951,16 @@ end
 function ISBaseTimedAction.new(cls, character) return setmetatable({ character = character, maxTime = -1 }, cls) end
 function ISBaseTimedAction:perform() self.performed = true end
 loaded["TimedActions/ISBaseTimedAction"] = true
-Vector3f = { new = function() return {} end }
+-- 照引擎把結果寫進傳進來的向量再回傳它：同一個向量重複用會互相蓋掉
+Vector3f = { new = function()
+    local v = { 0, 0, 0 }
+    function v:set(x, y, z) self[1], self[2], self[3] = x, y, z; return self end
+    function v:x() return self[1] end
+    function v:y() return self[2] end
+    function v:z() return self[3] end
+    function v:length() return math.sqrt(self[1] ^ 2 + self[2] ^ 2 + self[3] ^ 2) end
+    return v
+end }
 Transform = { new = function() return {} end }
 Metabolics = { MediumWork = 1 }
 Capability = { ManipulateVehicle = "ManipulateVehicle" }
@@ -1964,11 +1973,11 @@ MinidoracatVehicleManagerAPI = { registerActionAdapter = function(spec) vmSpecs[
 GameTime = { getServerTimeMills = function() return nowMs - 1e12 end } -- 伺服器的單調時鐘，起點可以是負數；租約不看 getTimestampMs
 -- cell：cellFloors 的那幾層格子有地板（預設只有 0 層），0 層以上有格子、地面下只有地下室有；
 -- 車是 cellCars（HashSet，只有 size 與 iterator，IsoCell.java:2732；用 get(i) 會在實機丟錯）
-local cellCars, cellScans, cellFloors, cellSlope = {}, 0, { [0] = true }, 0 -- cellSlope：坡面比樓層地板高幾層
+local cellCars, cellScans, cellFloors, cellSlope = {}, 0, { [0] = true }, function() return 0 end -- cellSlope(x, y)：0 層的坡面高幾層
 getCell = function()
     return { getGridSquare = function(_, x, y, z)
             if z < 0 and not cellFloors[z] then return nil end
-            return { z = z, getFloor = function() return cellFloors[z] and {} or nil end, getSlopedSurfaceHeight = function() return cellSlope end }
+            return { z = z, getFloor = function() return cellFloors[z] and {} or nil end, getSlopedSurfaceHeight = function(_, dx, dy) return z == 0 and cellSlope(x + dx, y + dy) or 0 end }
         end,
         getVehicles = function()
             cellScans = cellScans + 1
@@ -1987,8 +1996,9 @@ for _, fn in ipairs(gameStart) do fn() end -- 登記 Vehicle Manager：有它卻
 
 local M = 2.44949
 local nextCarId = 40
--- oy：物理原點高度（公尺）；up：getUpVectorDot（繞車頭方向側倒）。停放高度照 D.restHeight：輪子底 0−0.2−0.5＝−0.7、車身底 0−1.2/2＝−0.6 → 0.7
--- 輪子探測地面的起點：−0.2＋懸吊 0.5＝+0.3。spring＝懸吊長；body＝{ 車身中心高, 車身高 }；wheels＝各輪中心高；shapes＝碰撞箱
+-- oy：物理原點高度（公尺）；up：getUpVectorDot（繞車頭方向側倒）；nose：車頭每公尺翹高幾公尺。停放高度照 D.restHeight：輪子底 0−0.2−0.5＝−0.7、車身底 0−1.2/2＝−0.6 → 0.7
+-- 輪子探測地面的起點：−0.2＋懸吊 0.5＝+0.3。spring＝懸吊長；body＝{ 車身中心高, 車身高 }；wheels＝各輪 { 中心高, 前後位置 }；
+-- shapes＝碰撞箱；chassis＝物理底盤箱；model＝模型偏移高；bare＝輪胎全卸掉
 local function uprightCar(opts)
     opts = opts or {}
     local v = fakeVehicle(opts.script or "CarNormal", { passengers = opts.passengers })
@@ -1998,23 +2008,30 @@ local function uprightCar(opts)
     vehiclesById[v.id] = v
     local name = opts.script or "CarNormal"
     function v:getScript()
-        local function vec3(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end
-        local wheels, body, shapes = opts.wheels or { -0.2, -0.2 }, opts.body or { 0, 1.2 }, opts.shapes or {}
+        local function vec3(x, y, z) return Vector3f.new():set(x, y, z) end
+        local wheels, body, shapes, chassis = opts.wheels or { { -0.2, 1.4 }, { -0.2, -1.4 } }, opts.body or { 0, 1.2 }, opts.shapes or {}, opts.chassis
         return { getName = function() return name end, getWheelCount = function() return #wheels end,
-            getModelOffset = function() return not opts.noModel and vec3(0, 0, 0) or nil end, getSuspensionRestLength = function() return opts.spring or 0.5 end,
-            getWheel = function(_, i) return { getOffset = function() return vec3(0, wheels[i + 1], 0) end } end,
+            getModelOffset = function() return not opts.noModel and vec3(0, opts.model or 0, 0) or nil end,
+            getSuspensionRestLength = function() return opts.spring or 0.5 end,
+            getWheel = function(_, i)
+                return { getOffset = function() return vec3(0, wheels[i + 1][1], wheels[i + 1][2]) end, getId = function() return "Wheel" .. i end }
+            end,
             getCenterOfMassOffset = function() return vec3(0, body[1], 0) end, getExtents = function() return vec3(1.2, body[2], 4) end,
-            hasPhysicsChassisShape = function() return false end, useChassisPhysicsCollision = function() return true end,
+            hasPhysicsChassisShape = function() return chassis ~= nil end, useChassisPhysicsCollision = function() return not opts.noChassis end,
+            getPhysicsChassisShape = function() return vec3(1.2, chassis or 0, 4) end,
             getPhysicsShapeCount = function() return #shapes end,
             getPhysicsShape = function(_, i)
                 local s = shapes[i + 1]
                 return { getTypeString = function() return s.radius and "sphere" or "box" end, getRadius = function() return s.radius end,
-                    getOffset = function() return vec3(0, s.y, 0) end, getExtents = function() return vec3(1.2, s.high, 4) end }
+                    getOffset = function() return vec3(0, s.y, s.z or 0) end, getExtents = function() return vec3(1.2, s.high, s.long or 4) end }
             end }
     end
-    function v:getWorldPos(x, y)
-        local h = self:getDebugZ() + y * self.up + x * math.sqrt(1 - self.up * self.up)
-        return { z = function() return h end }
+    function v:getPartById(id)
+        return id:match("^TireWheel%d$") and { getInventoryItem = function() return not opts.bare and {} or nil end } or nil
+    end
+    function v:getWorldPos(x, y, z, out)
+        local nose = self.nose or 0
+        return out:set(self.x + x, self.y + z, self:getDebugZ() + y * self.up + x * math.sqrt(1 - self.up * self.up) + z * nose)
     end
     function v:getId() return self.id end
     function v:getUpVectorDot() return self.up end
@@ -2022,7 +2039,7 @@ local function uprightCar(opts)
     function v:getNetPlayerId() return self.netId end
     function v:isLocalPhysicSim() return self.localSim == true end
     function v:setPhysicsActive(active) self.active = active end
-    function v:getLinearVelocity() local car = self; return { length = function() return car.speed or 0 end } end
+    function v:getLinearVelocity(out) return out:set(0, self.speed or 0, 0) end
     function v:getVehicleTowing() return opts.towing end
     function v:getVehicleTowedBy() return opts.towedBy end
     function v:getDriver() return self.driver end
@@ -2032,7 +2049,10 @@ local function uprightCar(opts)
     end
     function v:authorizationChanged(chr) self.changed[#self.changed + 1] = chr or "server"; self.netId = chr and chr:getOnlineID() or -1 end
     function v:getForwardVector() return { x = function() return 0.6 end, z = function() return 0.8 end } end
-    function v:setAngles(x, y, z) self.angles = { x, y, z } end
+    function v:setAngles(x, y, z)
+        self.angles = { x, y, z }
+        if self.active then self.up, self.nose = 1, 0 end
+    end
     function v:getWorldTransform()
         local car = self
         local origin = { y = function() return car.oy end, x = function() return 0 end, z = function() return 0 end }
@@ -2399,60 +2419,110 @@ print("情境十五之五：底盤高的車（GitHub issue #5）")
 ;(function()
     local server, client, slope = isServer, isClient, cellSlope
     isServer, isClient = function() return false end, function() return false end
-    -- 照實測的 F350：車底 +0.129、輪子探測起點 +0.12（輪子中心 −0.18），陷住時原點 −0.129；停放高度 0.68
+    local SLOPE = 0.05 -- 原版坡道每格升 5% 層
+    -- 照實測：F350 車底 +0.129、車頂 1.400、輪子探測起點 +0.12、停放高度 0.56，陷住時原點 −0.129；M923 是 +0.348、2.144、+0.264、0.38、−0.348
     local function f350(opts)
         opts = opts or {}
-        opts.body, opts.wheels = opts.body or { 0.829, 1.4 }, opts.wheels or { -0.18, -0.18, -0.18, -0.18 }
-        opts.spring = 0.3
+        opts.body, opts.spring = { 0.7645, 1.271 }, 0.18
+        opts.wheels = opts.wheels or { { -0.06, 1.95 }, { -0.06, 1.95 }, { -0.06, -1.95 }, { -0.06, -1.95 } }
+        return uprightCar(opts)
+    end
+    local function m923(opts)
+        opts.body, opts.spring, opts.wheels = { 1.246, 1.796 }, 0.144, { { 0.12, 2.6 }, { 0.12, -1.4 }, { 0.12, -2.6 } }
+        return uprightCar(opts)
+    end
+    -- 原版馬廂拖車：輪子的探測起點比原點低 0.46，正常停著原點約在地面上 1.04
+    local function horsebox(opts)
+        opts.body, opts.spring, opts.wheels = { -0.045, 1.572 }, 0.2, { { -0.66, 0.5 }, { -0.66, -0.5 } }
         return uprightCar(opts)
     end
     local stuckCar = f350({ oy = -0.129 })
     check(D.uprightNeed(stuckCar) == "sunk" and D.uprightBlocked(bob, stuckCar) == nil, "輪子全貼到地板以下、停穩：算沉車，可以拉回地面")
     stuckCar.speed = 1
     check(D.uprightNeed(stuckCar) == nil, "還在動（正常落地回彈）：不算沉車")
-    stuckCar.speed = nil
-    check(D.uprightNeed(f350({ oy = 0.334 })) == nil and D.uprightNeed(f350({ oy = 0.069 })) == nil, "正常停著、載重壓低懸吊：不算沉車")
-    check(D.uprightNeed(f350({ oy = -0.129, wheels = { -0.18, -0.18, -0.18, -0.1 } })) == nil, "有一個輪子的起點還在地板上：不算沉車")
+    isServer = function() return true end
+    check(D.uprightNeed(stuckCar) == "sunk", "多人沒人持權：速度是最後一包留下的，不看")
+    stuckCar.netId = 7
+    check(D.uprightNeed(stuckCar) == nil, "多人有人持權、還在動：不算沉車")
+    stuckCar.netId, stuckCar.speed, isServer = -1, nil, function() return false end
+    check(D.uprightNeed(f350({ oy = 0.334 })) == nil and D.uprightNeed(f350({ oy = 0.069 })) == nil and D.uprightNeed(m923({ oy = 0.097 })) == nil
+        and D.uprightNeed(m923({ oy = -0.146 })) == nil, "正常停著、載重壓低懸吊（M923 2200、2600 公斤）：不算沉車")
+    local tilted = f350({ oy = -0.129 })
+    tilted.nose = 0.05
+    check(D.uprightNeed(tilted) == nil, "車頭翹起、前輪的起點還在地板上：不算沉車")
+    check(D.uprightNeed(f350({ oy = 0, model = -0.2 })) == "sunk", "模型偏移算進輪子的高度")
+    check(D.uprightNeed(f350({ oy = -0.129, bare = true })) == nil, "輪胎全卸掉、車底本來就著地：不算沉車")
     check(D.uprightNeed(f350({ oy = -0.129, wheels = {} })) == nil and D.uprightNeed(f350({ oy = -0.129, noModel = true })) == nil,
         "沒有輪子、沒有模型：略過、不出錯")
-    check(D.uprightNeed(f350({ oy = M - 0.129 + 0.4, z = 1 })) == nil, "停在二樓：照那一層的地板算")
     check(D.uprightNeed(f350({ oy = -0.129, up = -1 })) == "flipped", "翻倒的先算翻倒")
 
+    -- 坡道上段的車：引擎算成 1 層，那一層有格子、沒有地板
+    check(D.uprightNeed(horsebox({ oy = 2.44, z = 1 })) == nil, "停在坡道上段、被引擎算成上一層的拖車：不算沉車")
+    cellFloors[1] = true
+    check(D.uprightNeed(f350({ oy = M + 0.334, z = 1 })) == nil and D.uprightNeed(f350({ oy = M - 0.05, z = 1, model = -0.2 })) == "sunk",
+        "二樓有地板：照二樓的地板算")
+    cellFloors[1] = nil
+
     local made, realNew = 0, Vector3f.new
+    local still = f350({ oy = 0.334 })
+    local script = still:getScript()
+    local fixed = { off = script:getWheel(0):getOffset(), model = script:getModelOffset() }
+    function script:getModelOffset() return fixed.model end
+    function script:getWheel() return { getOffset = function() return fixed.off end } end
+    function still:getScript() return script end
     Vector3f.new = function() made = made + 1; return realNew() end
-    for _ = 1, 5 do D.uprightNeed(stuckCar) end
+    for _ = 1, 5 do D.uprightNeed(still) end
     Vector3f.new = realNew
-    check(made == 0, "判斷不配置新物件")
+    check(made == 0, "判斷不配置新的向量")
 
     local row = menuFor(bob, stuckCar)
     check(row and row.name == "ContextMenu_MinidoracatAnyCar_Recover" and row.notAvailable == false, "點到陷住的車：拉回地面")
-    cellCars = { f350({ oy = 0.334 }), stuckCar }
+    local away = f350({ oy = 0.334 })
+    away.x = 160
+    function away:getWorldPos() error("遠處的車不用算") end
+    cellCars = { away, f350({ oy = 0.334 }), stuckCar }
     row = nearby(bob, nil)
-    check(#row == 1 and row[1].arg == stuckCar, "對地面按右鍵：只列陷住的，不列正常停著的")
+    check(#row == 1 and row[1].arg == stuckCar, "對地面按右鍵：只列陷住的，不列正常停著的，遠處的車不算輪子")
     cellCars = {}
 
     local function posed(car, want, label)
         check(D.uprightPose(car) == true and math.abs(car.oy - want) < 1e-6, label .. "（" .. car.oy .. "，要 " .. want .. "）")
     end
-    posed(stuckCar, 0.68, "陷住的車：放回停放高度")
+    posed(stuckCar, 0.56, "陷住的車：放回停放高度")
     local nudged = f350({ oy = -0.129 })
     nudged.speed = 1 -- 客戶端剛接手物理的那一刻可能有速度
-    posed(nudged, 0.68, "陷住的車剛好有速度：照樣擺")
+    posed(nudged, 0.56, "陷住的車剛好有速度：照樣擺")
     check(D.uprightPose(f350({ oy = 0.334 })) == false, "已經正常：不擺")
-    posed(f350({ oy = 1.529, up = -1 }), 0.68, "車頂朝下壓在地上：從停放高度放下，不保留翻倒時的高度")
-    posed(f350({ oy = 1.529 + 0.5, up = -1 }), 1.18, "車頂朝下壓在 0.5 公尺高的東西上：從那個高度放下")
-    posed(f350({ oy = M + 1.529, up = -1, z = 1 }), M + 0.68, "二樓：放在二樓的停放高度")
-    -- 碰撞箱：車頂朝下時最低的是最高那一塊；球形看半徑
-    posed(f350({ oy = 2.3, up = -1, shapes = { { y = 0.5, high = 1 }, { y = 1.5, high = 1 } } }), 0.98, "多個碰撞箱：取最低的一點")
-    posed(f350({ oy = 2.3, up = -1, shapes = { { y = 0.5, high = 1 }, { y = 1.5, radius = 0.4 } } }), 1.08, "球形碰撞箱：看半徑")
-    cellSlope = 0.3
-    posed(f350({ oy = 0.3 * M + 1.2, up = -1 }), 0.3 * M + 0.68, "坡道：最低的一角在下坡側，改從車中心的坡面算起")
+    posed(f350({ oy = 1.4, up = -1 }), 0.56, "F350 車頂朝下壓在地上：從停放高度放下，不保留翻倒時的高度")
+    posed(m923({ oy = 2.144, up = -1 }), 0.38, "M923 車頂朝下：同上")
+    posed(f350({ oy = 1.4 + 0.5, up = -1 }), 1.06, "車頂朝下壓在 0.5 公尺高的東西上：從那個高度放下")
+    cellFloors[1] = true
+    posed(f350({ oy = M + 1.4, up = -1, z = 1 }), M + 0.56, "二樓：放在二樓的停放高度")
+    cellFloors[1] = nil
+    -- 碰撞箱：照引擎的規則挑（有底盤箱就加底盤箱，都沒有才用外框），取最低的一點；球形看半徑
+    posed(f350({ oy = 2.3, up = -1, shapes = { { y = 0.5, high = 1 }, { y = 1.5, high = 1 } } }), 0.86, "多個碰撞箱：取最低的一點")
+    posed(f350({ oy = 2.3, up = -1, shapes = { { y = 0.5, high = 1 }, { y = 1.5, radius = 0.4 } } }), 0.96, "球形碰撞箱：看半徑")
+    posed(f350({ oy = 2.3, up = -1, chassis = 2, shapes = { { y = 0.5, high = 1 } } }), 2.3 - 1.7645 + 0.56, "有物理底盤箱：算進去")
+    posed(f350({ oy = 2.3, up = -1, chassis = 2, noChassis = true, shapes = { { y = 0.5, high = 1 } } }), 1.86, "底盤箱不參與碰撞：不算")
+    local nosed = f350({ oy = 1.9, up = -1 })
+    nosed.nose = 0.2
+    posed(nosed, 1.9 - 1.4 - 0.2 * 2 + 0.56, "車頭朝下斜插：前後長度算進最低點")
+
+    -- 坡道：沿車頭方向每格升 5% 層（車長 4 公尺，上坡側比車中心高 0.245 公尺）
+    cellSlope = function(_, y) return 0.3 + SLOPE * (y - 200.5) end
+    posed(f350({ oy = 0.3 * M + 1.2, up = -1 }), 0.3 * M + 0.56, "坡道：最低的一角在下坡側，改從車中心的坡面算起")
+    posed(uprightCar({ oy = 0.3 * M + 0.09, up = -1, wheels = {}, body = { 0, 0.18 } }), (0.3 + 2 * SLOPE) * M + 0.09,
+        "坡道上沒有輪子的燒毀車：車底不低於上坡側的坡面")
+    -- 高車翻在坡上：原點超過一整層、引擎算成 1 層，那一層沒有地板
+    local high = m923({ oy = 0.3 * M + 2.144, up = -1, z = 1 })
+    check(D.uprightLevel(high) == 0, "原點高過一整層、那一層沒有地板：算下一層")
+    posed(high, 0.3 * M + 0.38, "坡道上翻倒的高車：照坡面放，不從上一層放下")
     cellSlope = slope
 
     isServer, isClient = server, client
-    local lost = flipped({ body = { 0.829, 1.4 }, wheels = { -0.18, -0.18 }, spring = 0.3 })
+    local lost = flipped({ body = { 0.7645, 1.271 }, wheels = { { -0.06, 1.95 }, { -0.06, -1.95 } }, spring = 0.18 })
     ends("擺好後陷住", lost, function(c) c.oy, c.up = -0.129, 1 end, 20, "ttl", 1)
-    local bounce = flipped({ body = { 0.829, 1.4 }, wheels = { -0.18, -0.18 }, spring = 0.3 })
+    local bounce = flipped({ body = { 0.7645, 1.271 }, wheels = { { -0.06, 1.95 }, { -0.06, -1.95 } }, spring = 0.18 })
     check(grant(bounce), "回彈：放行")
     bounce.oy, bounce.up, bounce.speed = -0.152, 1, 2
     step(1)

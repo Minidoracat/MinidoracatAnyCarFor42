@@ -19,7 +19,7 @@ function D.onUpright(playerObj, vehicle)
     local dx, dy = playerObj:getX() - vehicle:getX(), playerObj:getY() - vehicle:getY()
     -- 管理員不必走過去（伺服器不查管理員的距離）；已經在車旁也不走。單人的沉車也不走：它在地下一直往下掉，
     -- 側翻的會邊掉邊漂，地面上留著看不見的路徑障礙，走過去可能一直繞路（單人不查距離）
-    if D.isAdmin(playerObj) or (not isClient() and D.uprightNeed(vehicle) == "sunk")
+    if D.isAdmin(playerObj) or (not isClient() and D.uprightDeep(vehicle))
         or (dx * dx + dy * dy <= NEAR * NEAR and math.abs(playerObj:getZ() - level) < 1) then
         return ISTimedActionQueue.add(ISMinidoracatAnyCarUpright:new(playerObj, vehicle))
     end
@@ -86,7 +86,7 @@ function D.fillNearbySunk(menu, playerObj, clicked)
     local it = getCell():getVehicles():iterator() -- HashSet，沒有 get(i)（IsoCell.java:2732）
     while it:hasNext() do
         local vehicle = it:next()
-        if vehicle ~= clicked and D.uprightNeed(vehicle) == "sunk" and not D.uprightFar(playerObj, vehicle) then
+        if vehicle ~= clicked and not D.uprightFar(playerObj, vehicle) and D.uprightNeed(vehicle) == "sunk" then
             local show, ok = state(playerObj, vehicle)
             if show then
                 pick = pick or vehicle
