@@ -265,10 +265,10 @@ A trailer has no driver's seat, so its key is made from "Repair & Dismantle" in 
 {{img:sunk-recover.gif}}
 [i]A vehicle that sank below the ground, with only its shadow showing, can be pulled back up.[/i]
 [list]
-[*] [b]Where[/b]: right-click an overturned vehicle → "Repair & Dismantle" → "Flip Vehicle Upright"; for a vehicle that sank into the ground it is "Pull Vehicle Out of the Ground".
+[*] [b]Where[/b]: right-click an overturned vehicle → "Repair & Dismantle" → "Flip Vehicle Upright"; for a vehicle that sank into the ground, or rests on its belly with its wheels stuck in the ground, it is "Pull Vehicle Out of the Ground".
 [*] [b]Sank too deep to click[/b]: stand on the same floor within 6 tiles of the vehicle's center, right-click the ground → "Repair & Dismantle" → "Pull Nearby Vehicle Out of the Ground".
 [*] [b]Radial menu[/b]: the radial menu outside a vehicle (V by default) has it too, for the vehicle right next to you.
-[*] [b]You need[/b]: a Jack on you (not used up). Your character walks to the vehicle, and the action takes about 10 seconds. In single player, pulling up a sunken vehicle needs no walking.
+[*] [b]You need[/b]: a Jack on you (not used up). Your character walks to the vehicle, and the action takes about 10 seconds. In single player, pulling up a vehicle that sank until only its shadow shows needs no walking.
 [*] [b]When you cannot[/b]: someone is inside, the vehicle is towing or being towed (detach it first), or it is being moved. The option turns red and its tooltip says why.
 [*] [b]Admins[/b]: no jack and no walking; it happens right away. Admins can still use it when the sandbox option is off.
 [/list]
@@ -404,8 +404,8 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [/list]
 [h3]There is no "Flip Vehicle Upright" or "Pull Vehicle Out of the Ground"?[/h3]
 [list]
-[*] The vehicle has to be overturned (on its side or upside down) or sunk into the ground. A slight tilt does not count.
-[*] Only a vehicle that sank at ground level can be pulled out. A vehicle that sank on an upper floor (such as a parking garage deck) or right above a basement is not detected, so the option does not show.
+[*] The vehicle has to be overturned (on its side or upside down), sunk into the ground, or resting on its belly with its wheels stuck in the ground. A slight tilt does not count.
+[*] Only a vehicle that sank at ground level can be pulled out. A vehicle that sank on an upper floor (such as a parking garage deck) or right above a basement, or got stuck on a ramp, is not detected, so the option does not show.
 [*] Stand outside the vehicle; it does not show while you are inside one.
 [*] You cannot click the sunken vehicle: stand on the same floor within 6 tiles of its center, right-click the ground → "Repair & Dismantle" → "Pull Nearby Vehicle Out of the Ground".
 [*] Check that the sandbox option "Flip Vehicles Upright" is on.
