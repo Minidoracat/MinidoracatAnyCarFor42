@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "Flip Vehicles Upright",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Lets players use a Jack to flip an overturned vehicle back onto its wheels, or to pull a vehicle that sank into the ground back up. Admins can always do it.",
     "Sandbox_MinidoracatAnyCar_Derust": "Remove Vehicle Rust",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Lets players scrub the rust off a vehicle with Steel Wool, using 5 uses per vehicle. Looks only: parts are not affected."
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Lets players scrub the rust off a vehicle with Steel Wool, using 5 uses per vehicle. Looks only: parts are not affected.",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "Dismantle Several Cars in a Row",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "Players can pick up to 5 nearby cars with the mouse and dismantle them one after another. When off, cars are dismantled one at a time."
 }

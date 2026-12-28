@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Démonter des pièces : clic droit sur une pièce retirée dans l'inventaire.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Faire une clé de remorque, verrouiller la remorque : clic droit sur une remorque.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Remettre le véhicule sur ses roues : clic droit sur un véhicule retourné. Si un véhicule s'est enfoncé dans le sol, clic droit sur le sol à côté.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Enlever la rouille : clic droit sur un véhicule rouillé."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Enlever la rouille : clic droit sur un véhicule rouillé.",
+    "Tooltip_MinidoracatAnyCar_Select": "Choisissez à la souris jusqu'à %1 véhicules à proximité, puis démontez-les l'un après l'autre. <LINE> Glissez à partir d'un véhicule : tous ceux que vous survolez. Glissez à partir d'un sol vide : tous ceux dans le cadre. <LINE> Les outils, l'usage du chalumeau et les compétences sont les mêmes que pour un seul véhicule. Les véhicules contenant des objets ne peuvent pas être sélectionnés.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Démonter plusieurs véhicules : clic droit sur n'importe quel véhicule ou épave à proximité, puis choisissez \"Glisser pour sélectionner et démonter\"."
 }

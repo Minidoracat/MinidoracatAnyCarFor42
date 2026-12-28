@@ -21,9 +21,9 @@
     "Sandbox_MinidoracatAnyCar_EngineRebuildParts": "エンジンのオーバーホール：品質10ごとの予備のエンジン部品数",
     "Sandbox_MinidoracatAnyCar_EngineRebuildParts_tooltip": "車両整備がちょうど必要レベルのとき、エンジン品質を10上げるごとに使う予備のエンジン部品の数。部品が足りないときは数に応じて上がり、1個に満たない分も1個として数えます。",
     "Sandbox_MinidoracatAnyCar_EngineRebuildSkillDiscount": "エンジンのオーバーホール：車両整備1レベルごとに減る部品の割合（パーセント）",
-    "Sandbox_MinidoracatAnyCar_EngineRebuildSkillDiscount_tooltip": "車両整備が車の必要レベルを1上回るごとに、使う予備のエンジン部品がこの割合だけ減ります（10：ほとんどの車でレベル10なら半分）。0なら車両整備のレベルは部品数に影響しません。1個に満たない分も1個として数えます。",
+    "Sandbox_MinidoracatAnyCar_EngineRebuildSkillDiscount_tooltip": "車両整備が車の必要レベルを1上回るごとに、使う予備のエンジン部品がこの割合だけ減ります（10：ほとんどの車でレベル10なら半分）。\n0なら車両整備のレベルは部品数に影響しません。1個に満たない分も1個として数えます。",
     "Sandbox_MinidoracatAnyCar_Keys": "車両の鍵",
-    "Sandbox_MinidoracatAnyCar_Keys_tooltip": "直結した車両やトレーラーの鍵を作る、鍵でトレーラーの荷台に鍵をかける、直結を外す、車両の鍵を複製する、を使えるようにします。オフにするとどれも使えず、鍵のかかったトレーラーの荷台も開けられるようになります。",
+    "Sandbox_MinidoracatAnyCar_Keys_tooltip": "直結した車両やトレーラーの鍵を作る、鍵でトレーラーの荷台に鍵をかける、直結を外す、車両の鍵を複製する、を使えるようにします。\nオフにするとどれも使えず、鍵のかかったトレーラーの荷台も開けられるようになります。",
     "Sandbox_MinidoracatAnyCar_KeysWelding": "鍵を作る：必要な溶接加工レベル",
     "Sandbox_MinidoracatAnyCar_KeysWelding_tooltip": "直結した車両やトレーラーの鍵を作るのに必要な溶接加工レベル。",
     "Sandbox_MinidoracatAnyCar_KeysMechanics": "鍵を作る：必要な車両整備レベル",
@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "車両を起こす",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "プレイヤーがジャッキを使って、ひっくり返った車両を起こしたり、地面に沈んだ車両を引き上げたりできます。管理者はこの設定に関係なく使えます。",
     "Sandbox_MinidoracatAnyCar_Derust": "車両の錆落とし",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "プレイヤーがスチールウールで車体の錆を落とせます。1台につき5回分を使います。見た目だけが変わり、部品には影響しません。"
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "プレイヤーがスチールウールで車体の錆を落とせます。1台につき5回分を使います。見た目だけが変わり、部品には影響しません。",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "複数の車両を順に解体",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "プレイヤーがマウスで近くの車両を最大5台まで選び、1台ずつ順に解体できます。オフにすると、一度に解体できるのは1台だけです。"
 }

@@ -28,14 +28,31 @@ local function nearestArea(playerObj, vehicle, areas)
     return best
 end
 
+-- 已經在車旁，或排好走過去：回 true，可以接著排動作。一台接一台拆也用。
+-- onFail：排好了、走到一半才發現過不去時呼叫（自己停下的不算）；不用就傳 nil
+function D.walkToCar(playerObj, vehicle, onFail)
+    local dx, dy = playerObj:getX() - vehicle:getX(), playerObj:getY() - vehicle:getY()
+    if dx * dx + dy * dy <= NEAR * NEAR and math.abs(playerObj:getZ() - vehicle:getZ()) < 1 then return true end
+    local queue = ISTimedActionQueue.getTimedActionQueue(playerObj).queue
+    local before = queue[#queue]
+    if not D.walkToArea(playerObj, vehicle, nearestArea(playerObj, vehicle, AREAS) or nearestArea(playerObj, vehicle, TIRES)) then return false end
+    local walk = queue[#queue]
+    if not onFail or walk == before then return true end
+    if walk.setOnFail then -- 走到車身區域
+        walk:setOnFail(onFail)
+    else -- 走到旁邊的空格（燒毀車）：沒有回呼，只留下 result（WalkToTimedAction.lua:18-23）
+        local stop = walk.stop
+        walk.stop = function(self)
+            if self.result == BehaviorResult.Failed then onFail() end
+            return stop(self)
+        end
+    end
+    return true
+end
+
 function D.onDerust(playerObj, vehicle)
     if vehicle:isRemovedFromWorld() then return end
-    local dx, dy = playerObj:getX() - vehicle:getX(), playerObj:getY() - vehicle:getY()
-    if dx * dx + dy * dy <= NEAR * NEAR and math.abs(playerObj:getZ() - vehicle:getZ()) < 1 then
-        return ISTimedActionQueue.add(ISMinidoracatAnyCarDerust:new(playerObj, vehicle))
-    end
-    local area = nearestArea(playerObj, vehicle, AREAS) or nearestArea(playerObj, vehicle, TIRES)
-    if D.walkToArea(playerObj, vehicle, area) then
+    if D.walkToCar(playerObj, vehicle, nil) then
         ISTimedActionQueue.add(ISMinidoracatAnyCarDerust:new(playerObj, vehicle))
     end
 end

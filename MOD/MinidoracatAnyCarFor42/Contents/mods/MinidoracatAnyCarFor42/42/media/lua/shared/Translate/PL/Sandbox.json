@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "Stawianie pojazdów na koła",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Gracze mogą użyć podnośnika, aby postawić przewrócony pojazd z powrotem na koła albo wyciągnąć pojazd, który zapadł się pod ziemię. Administratorzy mogą to robić zawsze.",
     "Sandbox_MinidoracatAnyCar_Derust": "Usuwanie rdzy z pojazdów",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Gracze mogą zedrzeć rdzę z pojazdu wełną stalową, zużywając 5 użyć na pojazd. Zmienia tylko wygląd: części pozostają bez zmian."
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Gracze mogą zedrzeć rdzę z pojazdu wełną stalową, zużywając 5 użyć na pojazd. Zmienia tylko wygląd: części pozostają bez zmian.",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "Rozmontowanie kilku pojazdów z rzędu",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "Gracze mogą zaznaczyć myszą do 5 pobliskich pojazdów i rozmontować je jeden po drugim. Wyłączone = tylko jeden pojazd naraz."
 }

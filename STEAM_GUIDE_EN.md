@@ -1,7 +1,7 @@
 <!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3838984195 -->
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat Repair & Dismantle Any Car MP Mod Guide: Part Repair, Dismantling and Sandbox Options -->
-<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, trailer keys and trunk locks, flipping vehicles upright, removing rust, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
+<!-- 摘要：Full guide for the mod that repairs and dismantles any vehicle: how to repair parts, repair methods and materials for each part type, Repair All Parts, engine rebuild, part salvage, tire sealant, dismantling vehicles, making keys and removing hotwires, trailer keys and trunk locks, flipping vehicles upright, removing rust, dismantling several cars in a row, what a multiplayer server checks, sandbox options, known limits and FAQ. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838984184]Minidoracat Repair & Dismantle Any Car MP 完整說明[/url]
 
@@ -178,6 +178,31 @@ Right-click a vehicle → "Repair & Dismantle" → "Dismantle Vehicle":
 [*] [b]Failed removals[/b]: as in vanilla, removing a part can fail. A part that fails is not tried again and is destroyed with the vehicle. Take off the parts you must keep yourself first.
 [*] [b]If it stops[/b]: if you cancel one of the removals, the rest do not continue and the vehicle is not dismantled. Parts already removed stay with you or on the ground.
 [/list]
+[h3]Drag to Select and Dismantle[/h3]
+Pick several nearby cars with the mouse and your character dismantles them one after another.
+{{img:12-select-en.jpg}}
+[i]Sweep: drag from the first car to the third and every car you cross is selected.[/i]
+[olist]
+[*] [b]Start selecting[/b]: right-click any nearby car or wreck → "Repair & Dismantle" → "Drag to Select and Dismantle". A bar at the top of the screen shows how many are selected, how many your torches can handle, and roughly how long it takes.
+[*] [b]Sweep[/b]: hold the left button on a car and drag. Every car you cross is selected, and a thick line follows the cursor.
+[*] [b]Frame[/b]: hold the left button on empty ground and drag. A frame appears on the ground, and every car inside it is selected.
+[*] [b]Add or remove[/b]: click a car to add or remove it. Hold Ctrl while dragging to remove the cars you cross or frame.
+[*] [b]Start[/b]: letting go only selects. Press "Dismantle" on the bar, or Enter, to begin. If any of them is not a wreck you are asked again, and you have to click "Yes, dismantle" with the mouse, or press X again on a controller.
+[/olist]
+{{img:13-select-frame-en.jpg}}
+[i]Frame: drag from empty ground and the cars inside are added. The numbers are the order they are dismantled in. Cars that are crossed out can't be selected.[/i]
+[list]
+[*] [b]Sweep or frame?[/b] If the cursor is on a car when you press, it is a sweep; if it touches no car, it is a frame. Ground hidden behind a car counts as that car. The bar tells you which one before you press, and it does not change until you let go.
+[*] [b]What counts as selected?[/b] When sweeping, the car you press on always counts; for the others the cursor has to cross the middle part of the car, and brushing the ends or sides does not count. When framing, the center of the car has to be inside the frame.
+[*] [b]Range[/b]: cars within 15 tiles, on the same floor, that you can see. Up to 5 at a time.
+[*] [b]Cars you can't select[/b]: with items inside, with someone inside, trailers with animals, towing or being towed, a Welding level that is too low, or another player's protected car. They are crossed out with the reason. Dismantle a car with items inside on its own; it asks you first.
+[*] [b]Cars you have the key for[/b]: dragging over them does not select them. Click them instead.
+[*] [b]Tools[/b]: the same as a single car. Each one uses up a full Welding Torch, and you need a Welder Mask. Each car's materials go in their own bag.
+[*] [b]Skipped[/b]: if a car cannot be reached, someone got in, or items were added when its turn comes, it is skipped and the next one starts. The bar shows how many were skipped.
+[*] [b]Stopping[/b]: moving, aiming, being attacked or pressing "Stop" ends the whole run. The rest do not continue on their own.
+[*] [b]Leaving[/b]: right-click or Esc. Holding right-click aims right away. Selection also ends by itself when a zombie you can see comes within 3 tiles or you get hit.
+[*] [b]Controller[/b]: D-pad for the next car, A to add or remove, X to start, B to leave.
+[/list]
 === 📦 When Items Are Still Inside
 {{img:02-confirm-en.jpg}}
 [list]
@@ -302,6 +327,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [tr][td]Tire Inflation: Time Multiplier[/td][td]1.0[/td][td]Multiplies the time to inflate a tire with a Tire Pump, from 0.1 to 1, so it can only be made faster. 1.0 is vanilla; 0.5 is twice as fast.[/td][/tr]
 [tr][td]Flip Vehicles Upright[/td][td]On[/td][td]Lets players use a Jack to flip an overturned vehicle back onto its wheels, or to pull a vehicle that sank into the ground back up. Off stops regular players; admins can still do it.[/td][/tr]
 [tr][td]Remove Vehicle Rust[/td][td]On[/td][td]Lets players scrub the rust off a vehicle with Steel Wool, using 5 uses per vehicle. Looks only: parts are not affected.[/td][/tr]
+[tr][td]Dismantle Several Cars in a Row[/td][td]On[/td][td]Pick up to 5 nearby cars with the mouse and dismantle them one after another. Off allows one at a time.[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]
@@ -364,7 +390,7 @@ On the "Repair & Dismantle Any Car" page of the sandbox options. In multiplayer 
 [/list]
 [h3]"Dismantle Vehicle" is red?[/h3]
 [list]
-[*] Hover over it. The tooltip lists what is missing in red: Welder Mask, Welding Torch uses, Welding level, someone inside, or animals in the trailer.
+[*] Hover over it. The tooltip lists what is missing in red: Welder Mask, Welding Torch uses, Welding level, someone inside, animals in the trailer, or the vehicle is claimed with Minidoracat Vehicle Manager and you are not the owner.
 [/list]
 [h3]The action stops halfway?[/h3]
 [list]

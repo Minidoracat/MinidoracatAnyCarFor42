@@ -350,7 +350,8 @@ vanillaBoom = false
 SandboxVars.MinidoracatAnyCar = {}
 local SB = SandboxVars.MinidoracatAnyCar
 Perks = { Mechanics = "Mechanics", MetalWelding = "MetalWelding", Electricity = "Electricity", FromString = function(name) return name end }
-ItemTag = { WRENCH = "wrench", SCREWDRIVER = "screwdriver", FILE = "file", SMALL_FILES = "smallfiles", CAR_KEY = "carkey" }
+ItemTag = { WRENCH = "wrench", SCREWDRIVER = "screwdriver", FILE = "file", SMALL_FILES = "smallfiles", CAR_KEY = "carkey",
+    BLOW_TORCH = "torch", WELDING_MASK = "mask" }
 CharacterTrait = { BURGLAR = "burglar" }
 IsoObjectChange = { MECHANIC_ACTION_DONE = "done" }
 function instanceof(object, class) return type(object) == "table" and object.class == class end
@@ -363,6 +364,7 @@ local function fakeItem(full, opts)
     local item = { full = full, uses = opts.uses, cond = opts.cond or 100, max = 100, tag = opts.tag,
         class = opts.class or opts.uses and "DrainableComboItem" or "InventoryItem" }
     function item:getFullType() return self.full end
+    function item:getType() return (self.full:gsub("^.-%.", "")) end
     function item:getCurrentUses() return self.uses end
     function item:getCondition() return self.cond end
     function item:getConditionMax() return self.max end
@@ -426,6 +428,17 @@ local function fakeInventory(main, bag)
         for _, item in ipairs(all()) do if item.full == full and fn(item) then list[#list + 1] = item end end
         return javaList(list)
     end
+    function inv:getFirstEvalRecurse(fn)
+        for _, item in ipairs(all()) do if fn(item) then return item end end
+        return nil
+    end
+    function inv:containsEvalRecurse(fn) return self:getFirstEvalRecurse(fn) ~= nil end
+    function inv:getAllEvalRecurse(fn)
+        local list = {}
+        for _, item in ipairs(all()) do if fn(item) then list[#list + 1] = item end end
+        return javaList(list)
+    end
+    function inv:getCountEvalRecurse(fn) return self:getAllEvalRecurse(fn):size() end
     function inv:getCharacter() return self.owner end
     -- 原版只找主背包與鑰匙圈（ItemContainer.haveThisKeyId）
     function inv:haveThisKeyId(id)
@@ -1174,7 +1187,7 @@ SB.DismantleTimeMult = nil
 
 print("情境十一：拆車前先卸零件，等上一個零件真的卸下才排下一個")
 -- 單人的順序是 perform（動作離開佇列）→ complete（零件離開車）；多人時結果由伺服器同步，時間不定
-ISVehicleMenu = { FillMenuOutsideVehicle = function() end }
+ISVehicleMenu = { FillMenuOutsideVehicle = function() end, getVehicleDisplayName = function(v) return "name:" .. v:getScript():getName() end }
 loaded["Vehicles/ISUI/ISVehicleMenu"] = true
 ISTimedActionQueue = { cancelQueue = function() end }
 loaded["TimedActions/ISTimedActionQueue"] = true
@@ -3040,6 +3053,17 @@ ISVehicleMenu.FillMenuOutsideVehicle = function(_, context, _, test)
     return "kept"
 end
 ISVehicleMenu.onMechanic = function() end
+-- 選車層與提示列只驗算得出來的部分，畫面交給實機
+local function derive(self, name)
+    local cls = setmetatable({ Type = name }, self)
+    cls.__index = cls
+    return cls
+end
+ISUIElement = { derive = derive }
+ISUIElement.__index = ISUIElement
+ISButton = derive(ISUIElement, "ISButton")
+for _, name in ipairs({ "ISUIElement", "ISButton" }) do loaded["ISUI/" .. name] = true end
+Keyboard = { KEY_ESCAPE = 1, KEY_RETURN = 28, KEY_NUMPADENTER = 156 }
 local fillWorld
 local realEvents = Events
 Events = setmetatable({ OnFillWorldObjectContextMenu = { Add = function(fn) fillWorld = fn end } }, { __index = realEvents })
@@ -3120,43 +3144,43 @@ local sunkCar = car({ oy = -32 })
 cellCars = { sunkCar }
 local all = car({ trailer = true, rust = 1, up = -0.9, oy = 1.08 })
 local names, rows = click(me, all)
-check(names == "Upright Mechanics Derust TrailerKey TrailerLock RecoverNear Dismantle Strip Where", "全部都有時的順序：" .. names)
+check(names == "Upright Mechanics Derust TrailerKey TrailerLock RecoverNear Dismantle Strip Select Where", "全部都有時的順序：" .. names)
 check(rows[2].target == me and rows[2].onSelect == ISVehicleMenu.onMechanic and rows[2].param1 == all and not rows[2].notAvailable
     and rows[2].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts", "修理零件：打開這台車的車輛資訊；拖車沒有引擎，不寫翻新")
 check(rows[6].param1 == sunkCar and rows[1].param1 == all, "翻正是點到的車、附近那列是附近的車")
 local text, where = hints(rows)
-check(text == "Parts Engine Hotwire CopyKey Salvage Trailer Upright Derust" and where.isDisabled == true and where.onSelect == nil, "說明列：灰字、點了沒反應、八行：" .. text)
+check(text == "Parts Engine Hotwire CopyKey Salvage Trailer Upright Derust Select" and where.isDisabled == true and where.onSelect == nil, "說明列：灰字、點了沒反應、九行：" .. text)
 cellCars = {}
 local holder = player(false)
 function holder:getInventory() return setmetatable({ haveThisKeyId = function() return {} end }, { __index = me:getInventory() }) end
 names, rows = click(holder, car({ trailer = true }))
-check(names == "Mechanics TrailerLock Dismantle Strip Where" and rows[2].notAvailable == false, "身上有鑰匙的拖車：只列鎖貨箱，可以選：" .. names)
+check(names == "Mechanics TrailerLock Dismantle Strip Select Where" and rows[2].notAvailable == false, "身上有鑰匙的拖車：只列鎖貨箱，可以選：" .. names)
 names, rows = click(me, car({}))
-check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description
+check(names == "Mechanics Dismantle Strip Select Where" and rows[1].toolTip.description
     == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts <LINE> " .. TIP .. "MechanicsEngine", "正常的車：修理零件在最上面，寫修理與翻新")
-check(click(me, sunkCar) == "Recover Mechanics Dismantle Strip Where", "點到沉車：拉回地面在最上面、不重複列附近")
+check(click(me, sunkCar) == "Recover Mechanics Dismantle Strip Select Where", "點到沉車：拉回地面在最上面、不重複列附近")
 local blocked = car({ oy = -32, towing = {} })
 cellCars = { blocked, sunkCar }
 names, rows = click(me, blocked)
-check(names == "Recover Mechanics RecoverNear Dismantle Strip Where" and rows[1].notAvailable == true and rows[3].param1 == sunkCar, "點到的沉車不能做：另列附近能做的")
+check(names == "Recover Mechanics RecoverNear Dismantle Strip Select Where" and rows[1].notAvailable == true and rows[3].param1 == sunkCar, "點到的沉車不能做：另列附近能做的")
 cellCars = {}
 
 SB.Repair = false
 names, rows = click(me, car({}))
-check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsEngine"
-    and hints(rows) == "Engine Hotwire CopyKey Salvage Trailer Upright Derust", "關掉修理：修理那行拿掉，引擎照列")
+check(names == "Mechanics Dismantle Strip Select Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsEngine"
+    and hints(rows) == "Engine Hotwire CopyKey Salvage Trailer Upright Derust Select", "關掉修理：修理那行拿掉，引擎照列")
 SB.EngineRebuild = false
 names, rows = click(me, car({}))
-check(names == "Where Dismantle Strip" and rows[1].isDisabled == true, "修理與翻新都關：第一列會是拆車，說明列改放最上面")
+check(names == "Where Dismantle Strip Select" and rows[1].isDisabled == true, "修理與翻新都關：第一列會是拆車，說明列改放最上面")
 SB.EngineRebuild = nil
-check(click(me, car({ trailer = true })) == "TrailerKey TrailerLock Dismantle Strip Where", "只開翻新的拖車：沒有引擎，不列修理零件")
+check(click(me, car({ trailer = true })) == "TrailerKey TrailerLock Dismantle Strip Select Where", "只開翻新的拖車：沒有引擎，不列修理零件")
 SB.EngineRebuild = false
-check(click(me, car({ rust = 1 })) == "Derust Dismantle Strip Where", "前面還有別的列：說明列照舊放最後")
+check(click(me, car({ rust = 1 })) == "Derust Dismantle Strip Select Where", "前面還有別的列：說明列照舊放最後")
 SB.Repair = nil
 names, rows = click(me, car({}))
-check(names == "Mechanics Dismantle Strip Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts", "只關翻新：說明只剩修理")
+check(names == "Mechanics Dismantle Strip Select Where" and rows[1].toolTip.description == TIP .. "Mechanics <LINE> " .. TIP .. "MechanicsParts", "只關翻新：說明只剩修理")
 SB.EngineRebuild = nil
-SB.Keys, SB.Salvage, SB.Derust, SB.Upright = false, false, false, false
+SB.Keys, SB.Salvage, SB.Derust, SB.Upright, SB.MultiDismantle = false, false, false, false, false
 names, rows = click(me, all)
 check(names == "Mechanics Dismantle Strip Where" and hints(rows) == "Parts Engine", "關掉的功能：列和說明都不出現")
 names, rows = click(admin, all)
@@ -3166,10 +3190,10 @@ names, rows = click(me, all)
 check(names == "Where Dismantle Strip" and rows[1].isDisabled == true and rows[1].onSelect == nil
     and rows[1].toolTip.description == TIP .. "Dismantle" and rows[2].onSelect == D.onDismantle, "功能全關：第一列照樣是灰字，說明寫拆車")
 check(click(me, car({ script = "CarNormalBurnt" })) == "", "功能全關時的殘骸：不出現入口")
-SB.Keys, SB.Salvage, SB.Derust, SB.Upright, SB.Repair, SB.EngineRebuild = nil, nil, nil, nil, nil, nil
+SB.Keys, SB.Salvage, SB.Derust, SB.Upright, SB.Repair, SB.EngineRebuild, SB.MultiDismantle = nil, nil, nil, nil, nil, nil, nil
 
-check(click(me, car({ script = "CarNormalBurnt" })) == "", "殘骸沒有可做的：不出現入口")
-check(click(me, car({ script = "CarNormalSmashedFront", up = -0.9, oy = 1.08, rust = 1 })) == "Upright Derust Where", "翻倒的撞毀車：不列修理零件與拆車")
+check(click(me, car({ script = "CarNormalBurnt" })) == "Select Where", "殘骸：只有拖曳選車（單台拆車原版已經有）")
+check(click(me, car({ script = "CarNormalSmashedFront", up = -0.9, oy = 1.08, rust = 1 })) == "Upright Derust Select Where", "翻倒的撞毀車：不列修理零件與單台拆車")
 check(click(me, nil) == "", "對地面按右鍵、附近沒有沉車：不出現入口")
 cellCars = { sunkCar }
 names, rows = click(me, nil)
@@ -3183,6 +3207,674 @@ check(ISVehicleMenu.FillMenuOutsideVehicle(0, probe, all, true) == "kept" and va
 fillWorld(0, probe, {}, true)
 check(#probe.options == 0, "手把先問：不建選單")
 isServer, isClient = realServer, realClient
+end)()
+
+;(function()
+print("情境十九：一台接一台拆")
+local realAdd, realGet, realClear = ISTimedActionQueue.add, ISTimedActionQueue.getTimedActionQueue, ISTimedActionQueue.clear
+local q = { queue = {} }
+function q:removeFromQueue(action) for i, x in ipairs(self.queue) do if x == action then table.remove(self.queue, i) return end end end
+ISTimedActionQueue.getTimedActionQueue = function() return q end
+ISTimedActionQueue.add = function(action) q.queue[#q.queue + 1] = action end
+ISTimedActionQueue.clear = function() for i = #q.queue, 1, -1 do local x = table.remove(q.queue, i); if x.stop then x:stop() end end end
+ISWorldObjectContextMenu = { equip = function() end }
+ISInventoryPaneContextMenu = ISInventoryPaneContextMenu or {}
+local wore, realWear = 0, ISInventoryPaneContextMenu.wearItem
+ISInventoryPaneContextMenu.wearItem = function() wore = wore + 1 end
+BehaviorResult = { Failed = "Failed" }
+local walkOk = true
+luautils = { walkAdj = function(_, sq) if walkOk and sq.far then ISTimedActionQueue.add({ Type = "walk", square = sq, stop = function() end }) end return walkOk end }
+local byId = {}
+getVehicleById = function(id) return byId[id] end
+ISRemoveBurntVehicle.stop, ISRemoveBurntVehicle.perform = function() end, function() end
+local function wreck(id, opts)
+    opts = opts or {}
+    local v = fakeVehicle(opts.script or "CarNormalBurnt", opts)
+    v.class, v.towing = "BaseVehicle", nil
+    function v:getId() return id end
+    function v:getAreaCenter() return nil end
+    function v:getPartCount() return opts.items and 1 or 0 end
+    function v:getPartByIndex() return { getInventoryItem = function() end, getItemContainer = function() return { getItems = function() return javaList(opts.items) end } end } end
+    function v:getVehicleTowing() return self.towing end
+    function v:getVehicleTowedBy() return nil end
+    byId[id] = v
+    return v
+end
+local torch = fakeItem("Base.BlowTorch", { uses = 100, tag = "torch" })
+local p, inv = mechanic({ MetalWelding = 5 }, { torch, fakeItem("Base.WeldingMask", { tag = "mask" }) })
+local state = {}
+function p:isDead() return state.dead == true end
+function p:pressedMovement() return state.moving == true end
+function p:pressedCancelAction() return state.cancel == true end
+function p:isAiming() return state.aiming == true and state.ignore ~= true end -- 瞄準輸入關著時引擎一律回 false（IsoGameCharacter.java:13786-13792）
+function p:isAimControlActive() return state.aimKey == true or state.forced == true end
+function p:isForceAim() return state.forced == true end
+function p:hasHitReaction() return state.hit == true end
+function p:isPlayerMoving() return state.moving == true end
+function p:getVehicle() return nil end
+function p:getPrimaryHandItem() return nil end
+function p:getPlayerNum() return 0 end
+function p:isEquippedClothing() return true end
+local function run(ms)
+    for _ = 1, ms / 100 do
+        nowMs = nowMs + 100
+        for _, fn in ipairs({ table.unpack(tickHandlers) }) do fn() end
+    end
+end
+local function action() return q.queue[#q.queue] end
+-- 做完一台：動作離開佇列、車不見
+local function work(part)
+    local a = action()
+    a.action, a.getJobDelta = {}, function() return part or 1 end
+    run(100)
+    return a
+end
+local function finishCar()
+    local a = work()
+    table.remove(q.queue)
+    a:perform()
+    a.vehicle.removed = true
+    run(700)
+end
+local ended
+local function go(list)
+    q.queue, ended, state = {}, nil, {}
+    local entries = {}
+    for i, v in ipairs(list) do entries[i] = { vehicle = v, items = 0 } end
+    return D.startQueue(p, entries, function(job) ended = job.ended end)
+end
+local a, b, c = wreck(1), wreck(2), wreck(3)
+local job = go({ a, b, c })
+check(#q.queue == 1 and action().vehicle == a and action().confirmed.dismantleItems == 0 and action().confirmed.untowed == true
+    and action().stopOnWalk and action().stopOnAim and action().stopOnRun and wore == 0,
+    "一次只排一台：原版的拆車動作、帶物品數，走動或瞄準會停；面罩已經戴著就不重戴")
+finishCar()
+check(job.done == 1 and #q.queue == 1 and action().vehicle == b, "第一台不見了才排第二台")
+b.passengers = 1
+work(0.4)
+table.remove(q.queue):stop()
+run(1200)
+check(#job.skipped == 1 and job.skipped[1].result == "occupied" and action().vehicle == c, "有人上車：略過那台，接下一台")
+finishCar()
+check(ended == "done" and job.done == 2, "全部看過：結束")
+a, b = wreck(1), wreck(2)
+job = go({ a, b })
+work(0.95)
+state.moving = true
+table.remove(q.queue):stop()
+run(1200)
+check(ended == "interrupted" and #q.queue == 0 and job.done == 0, "最後 5% 才走開：算玩家中斷，不接下一台")
+a, b = wreck(1), wreck(2)
+job = go({ a, b })
+work(0.95)
+state.moving = true
+table.remove(q.queue):stop()
+state.moving = false
+run(1200)
+check(ended == "interrupted" and #q.queue == 0, "動作停下那一刻在走動，下一刻就放開按鍵：還是玩家中斷")
+job = go({ a, b })
+work(0.95)
+table.remove(q.queue):stop()
+run(1200)
+check(ended == nil and job.skipped[1].result == "refused" and action().vehicle == b, "站著沒動卻在最後停下：伺服器沒接受，略過那台")
+local halted, current = false, action()
+current.stop = function() halted = true end
+D.stopQueue(job)
+check(#q.queue == 0 and halted, "按停止：正在做的這台也停下")
+local later = { Type = "later" }
+ISTimedActionQueue.add(later)
+run(200)
+check(ended == "interrupted" and q.queue[1] == later, "按停止：馬上結束；停止後才排的事不會被清掉")
+a, b = wreck(1), wreck(2)
+a.square.far, a.x = true, 110
+q.queue, ended, state = { { Type = "eat" } }, nil, {}
+job = D.startQueue(p, { { vehicle = a, items = 0 }, { vehicle = b, items = 0 } }, function(done) ended = done.ended end)
+check(#q.queue == 3, "前面還有別的事：排在後面")
+state.moving = true
+run(200)
+check(ended == "interrupted" and #q.queue == 1 and q.queue[1].Type == "eat", "前面的事可以邊走邊做：走動只撤掉拆車那幾個，正在做的照樣做完")
+a, b = wreck(1), wreck(2)
+job = go({ a, b })
+local act = work()
+table.remove(q.queue)
+act:perform()
+a.removed = true
+state.moving = true
+run(700)
+check(ended == "interrupted" and job.done == 1 and #q.queue == 0, "等下一台的空檔走開：做完的算數，不接下一台")
+a, b = wreck(1), wreck(2)
+a.square.far, a.x = true, 110
+job = go({ a, b })
+check(#q.queue == 2 and q.queue[1].Type == "walk", "離遠了：先走到車旁的空格")
+q.queue[1].result = "Failed"
+q.queue[1]:stop()
+q.queue = {}
+run(1200)
+check(ended == nil and job.skipped[1].result == "unreachable" and action().vehicle == b, "走到一半走不過去：略過那台")
+a = wreck(1)
+a.square.far, a.x = true, 110
+job = go({ a, b })
+state.aiming = true
+run(100)
+state.aiming = false
+run(1200)
+check(ended == "interrupted" and #q.queue == 0 and job.done == 0, "走過去的路上瞄準了一下：還沒拆的整串撤掉")
+a = wreck(1)
+job = go({ a, b })
+work(0.4)
+check(action():isValid() == true, "拆到一半：照常")
+a.towing = {}
+check(action():isValid() == false, "拆到一半被掛上別的車：停下")
+local bags = #a.square.dropped
+check(action():complete() == false and a.removed ~= true and #a.square.dropped == bags, "伺服器也不收：車還在、沒有材料")
+action().confirmed = { dismantleItems = 0 }
+check(action():isValid() == true, "單台拆車照舊：拖掛中也能拆")
+action().confirmed = { dismantleItems = 0, untowed = true }
+table.remove(q.queue):stop()
+run(1200)
+check(job.skipped[1].result == "towing" and action().vehicle == b, "掛上車的略過，接下一台")
+a = wreck(1)
+job = go({ a, b })
+work(0.6)
+a.removed = true
+table.remove(q.queue):stop()
+run(1200)
+check(job.done == 0 and job.skipped[1].result == "gone", "拆到六成車就不見了：是別人拆走的，不算自己拆完")
+a = wreck(1)
+job = go({ a, b })
+work(0.95)
+a.removed = true
+table.remove(q.queue):stop()
+run(1200)
+check(job.done == 1 and #job.skipped == 0, "進度 95% 車不見了：伺服器早一點做完，算自己拆完")
+a = wreck(1)
+a.square.far, a.x = true, 110
+job = go({ a, b })
+q.queue[1].result = "Failed"
+q.queue[1]:stop()
+q.queue = {}
+run(1200)
+byId[2] = wreck(9)
+q.queue = {}
+run(700)
+check(job.skipped[2].result == "gone" and ended == "done", "編號換成別的車：當成不見了，不算拆完")
+a = wreck(1)
+a.square.far, a.x, q.queue = true, 110, {}
+local missed = 0
+D.walkToCar(p, a, function() missed = missed + 1 end)
+q.queue[1]:stop()
+check(missed == 0, "走到一半自己停下：不算走不到")
+q.queue[1].result = "Failed"
+q.queue[1]:stop()
+check(missed == 1, "過不去：通知一次")
+local realArea = D.walkToArea -- 走到車身區域（不是旁邊的空格）：失敗時走 setOnFail 那條回呼
+D.walkToArea = function() ISTimedActionQueue.add({ Type = "walk", setOnFail = function(self, fn) self.fail = fn end }) return true end
+q.queue, missed = {}, 0
+D.walkToCar(p, a, function() missed = missed + 1 end)
+q.queue[1].fail()
+check(missed == 1, "走到車身區域的半路過不去：一樣通知")
+D.walkToArea = realArea
+torch.uses = 5
+go({ wreck(1) })
+check(ended == "torch", "噴燈不夠拆一台：整串停")
+torch.uses = 100
+function p:isEquippedClothing() return false end
+local masks = D.hasMask
+D.hasMask = function() return false end
+go({ wreck(1) })
+check(ended == "mask" and #q.queue == 0, "沒有焊接面罩：整串停")
+D.hasMask = masks
+function p:isEquippedClothing() return true end
+SB.MultiDismantle = false
+go({ wreck(1) })
+check(ended == "off" and #q.queue == 0, "做到一半伺服器關掉這個功能：不再排")
+SB.MultiDismantle = nil
+walkOk = false
+a = wreck(1)
+a.x = 110
+job = go({ a })
+check(ended == "done" and job.skipped[1].result == "unreachable", "旁邊沒有空格：略過")
+walkOk = true
+local towing = wreck(4)
+towing.towing = {}
+check(D.queueBlocked(p, towing, 0) == "towing" and D.queueBlocked(p, wreck(5, { items = { 1 } }), 0) == "items" and D.queueBlocked(p, wreck(5, { items = { 1 } }), 1) == nil,
+    "拖著車的、東西變多的：不拆")
+local away = wreck(5, { items = { 1 } })
+away.x = 110
+check(D.queueBlocked(p, away, 0) == "items" and D.queueBlocked(p, away, 1) == nil, "離得遠：還是先說裡面有東西；只是遠就可以選，會走過去")
+function inv:getBestTypeEvalRecurse() return torch end
+local function row()
+    local m = { options = {} }
+    function m:addOption(name) local o = { name = name }; self.options[#self.options + 1] = o; return o end
+    D.fillDismantle(m, p, wreck(6, { script = "CarNormal" }))
+    return m.options
+end
+check(not row()[1].notAvailable and not row()[2].notAvailable, "單台拆車：工具夠就能選")
+MinidoracatVehicleManagerAPI = { canUse = function(_, _, act2) return act2 ~= "MANAGE" end }
+check(D.queueBlocked(p, wreck(5), 0) == "permission", "別人登記的車：不拆")
+check(row()[1].notAvailable and row()[2].notAvailable and row()[1].toolTip.description:find("NeedPermission", 1, true), "別人登記的車：單台拆車兩列都不能選、寫出原因")
+MinidoracatVehicleManagerAPI = nil
+state = { dead = true }
+job = go({ wreck(1) })
+state.dead = true
+run(100)
+check(ended == "dead", "玩家死了：結束")
+
+print("情境十九之一：滑鼠選車")
+local S = D.Select
+getPlayerScreenLeft, getPlayerScreenTop = function() return 0 end, function() return 0 end
+local screenW, screenH = 1920, 1080
+getPlayerScreenWidth, getPlayerScreenHeight = function() return screenW end, function() return screenH end
+isoToScreenX = function(_, x, y) return 960 + (x - y + 100) * 32 end -- 玩家在畫面中間；等角投影：一格 64×32 像素，一層高 96
+isoToScreenY = function(_, x, y, z) return -4000 + (x + y) * 16 - z * 96 end
+local mouse, ctrl, left = { 0, 0 }, false, false
+getMouseX, getMouseY = function() return mouse[1] end, function() return mouse[2] end
+isMouseButtonDown = function(n) return n == 0 and left end
+isCtrlKeyDown = function() return ctrl end
+JoypadState = { players = {} }
+Joypad = { AButton = "A", BButton = "B", XButton = "X" }
+getFocusForPlayer, setJoypadFocus = function() return nil end, function() end
+getCore = function() return { isToggleToAim = function() return state.toggle == true end } end
+getTextManager = function() return { MeasureStringX = function(_, _, t) return #t * 7 end, getFontHeight = function() return 16 end } end
+UIFont = { Small = 1, Medium = 2, Title = 3 }
+Vector3f = { new = function() return { x = function(t) return t[1] end, y = function(t) return t[2] end } end }
+ISWorldObjectContextMenu.disableWorldMenu = false
+local function element(cls, x, y, w, he) return setmetatable({ x = x, y = y, width = w, height = he }, cls) end
+ISUIElement.new = element
+ISButton.new = function(cls, x, y, w, he, title, target, fn) local o = element(cls, x, y, w, he); o.title, o.target, o.onclick, o.enable = title, target, fn, true; return o end
+local clipped = 0 -- 裁切開著幾層；wild＝沒裁切就畫的線
+local wild = 0
+function ISUIElement:setWantKeyEvents(on) self.keys = on end
+function ISUIElement:setStencilRect(x, y, w, he) if x == 0 and y == 0 and w == self.width and he == self.height then clipped = clipped + 1 end end
+function ISUIElement:clearStencilRect() clipped = clipped - 1 end
+function ISUIElement:drawLine() if clipped ~= 1 then wild = wild + 1 end end
+for _, name in ipairs({ "initialise", "instantiate", "addToUIManager", "backMost", "addChild", "removeFromUIManager", "setVisible",
+    "drawPolygon", "drawRectBorder" }) do ISUIElement[name] = function() end end
+local wrote, dots, widest = {}, 0, 0
+function ISUIElement:setHeight(he) self.height = he end
+function ISUIElement:setTitle(t) self.title = t end
+function ISUIElement:drawRect(_, _, w, he) if w == 12 and he == 12 then dots = dots + 1 end end
+function ISUIElement:drawTextCentre(text, _, y) wrote[text] = true; wrote[text .. "@"] = y end
+function ISUIElement:drawText(text, x)
+    wrote[text] = true
+    for row in string.gmatch(text, "[^\n]+") do widest = math.max(widest, x + #row * 7) end
+end
+function ISUIElement:getIsVisible() return self.hidden ~= true end
+function ISUIElement:isMouseOver() return true end
+function ISUIElement:setX(x) self.x = x end
+function ISUIElement:setY(y) self.y = y end
+function ISUIElement:setWidth(w) self.width = w end
+local cars = {}
+getCell = function() return { getVehicles = function() return { iterator = function()
+    local i = 0
+    return { hasNext = function() return i < #cars end, next = function() i = i + 1; return cars[i] end }
+end } end } end
+-- 一台 2×4 格的車，停在 (x, y)，車頭朝 y
+local function at(id, x, y, opts)
+    local v = wreck(id, opts)
+    v.x, v.y, v.keyId, v.seen = x, y, (opts or {}).key or 9000 + id, true
+    function v:getKeyId() return self.keyId end
+    function v:getWorldPos(lx, _, lz, out) out[1], out[2] = self.x + lx, self.y + lz end
+    function v.square:isSeen() return v.seen end
+    function v.square:isCouldSee() return v.seen end
+    local script = v:getScript()
+    function v:getScript()
+        return { getName = script.getName, getExtents = function() return { x = function() return 2 end, z = function() return 4 end } end,
+            getCenterOfMassOffset = function() return { x = function() return 0 end, z = function() return 0 end } end }
+    end
+    return v
+end
+function p:getX() return 100.5 end
+function p:getY() return 200.5 end
+function p:isIgnoringAimingInput() return state.ignore == true end
+function p:setIgnoreAimingInput(on) state.ignore = on end
+function p:setForceAim(on) state.forced = on end
+function p:getStats() return { getNumVeryCloseZombies = function() return state.close or 0 end, getNumChasingZombies = function() return state.chased or 0 end } end
+local function screen(x, y) return isoToScreenX(0, x, y, 0), isoToScreenY(0, x, y, 0) end
+local layer
+local function to(x, y) mouse = { screen(x, y) }; layer:prerender() end
+local function press(x, y) mouse = { screen(x, y) }; left = true; layer:onMouseDown() end
+local function release() left = false; layer:prerender() end
+local function picked()
+    local ids = {}
+    for _, v in ipairs(layer.picked) do ids[#ids + 1] = v:getId() end
+    return table.concat(ids, " ")
+end
+local function open(list)
+    S.close()
+    run(500)
+    state, cars, q.queue = {}, list, {}
+    S.open(p)
+    layer = S.layer
+end
+open({ at(1, 104, 200), at(2, 108, 200), at(3, 112, 200), at(4, 104, 208) })
+check(state.ignore == true and ISWorldObjectContextMenu.disableWorldMenu == true, "打開：角色不瞄準、右鍵不開世界選單")
+press(104, 200)
+check(layer.drag.sweep == true, "從車上按下：掃過去")
+wrote, dots = {}, 0
+layer:prerender()
+check(wrote.IGUI_MinidoracatAnyCar_Sel_Sweep and dots == 1 and not layer.drag.moved, "還沒拖動就畫出起點、寫出是哪一種：掃過去")
+check(wrote["IGUI_MinidoracatAnyCar_Sel_Sweep@"] > mouse[2], "寫在游標下面")
+layer.height, wrote = mouse[2] + 20, {}
+layer:prerender()
+check(wrote["IGUI_MinidoracatAnyCar_Sel_Sweep@"] + 16 < mouse[2], "靠近畫面下緣：改寫在游標上面")
+layer.height = 1080
+to(108, 200)
+mouse = { screen(112, 200) }
+release()
+check(picked() == "1 2 3", "掃過三台；最後一段一口氣放開也算到：" .. picked())
+check(S.bar.job == nil and #q.queue == 0, "放開滑鼠只是選，不開工")
+layer.picked = {}
+press(104.92, 201.5)
+to(108, 201.5)
+release()
+check(picked() == "1 2", "從車邊按下去拖走：按下的那台也算：" .. picked())
+ctrl = true
+press(104.92, 201.5)
+to(106.5, 201.5)
+release()
+ctrl = false
+check(picked() == "2", "Ctrl 從車邊按下去：按下的那台拿掉：" .. picked())
+layer.picked = {}
+press(112, 200)
+to(108.92, 201.5)
+release()
+check(picked() == "3", "掃過去只擦到下一台的邊：不算：" .. picked())
+layer.picked = {}
+press(103.5, 202.4)
+check(layer.drag.sweep == false, "起點在車旁 0.4 格的空地：框起來")
+wrote = {}
+layer:prerender()
+check(wrote.IGUI_MinidoracatAnyCar_Sel_Frame, "還沒拖動就寫出是哪一種：框起來")
+to(109.5, 197)
+release()
+check(picked() == "1 2", "框住車中心的才算：" .. picked())
+press(104, 200)
+release()
+check(picked() == "2", "點一下已經選的：拿掉")
+press(104, 208)
+release()
+check(picked() == "2 4", "點一下沒選的：加入")
+ctrl = true
+press(108, 200)
+ctrl = false
+to(112, 200)
+release()
+check(picked() == "4", "按下時有按 Ctrl：掃過的拿掉，中途放開 Ctrl 也一樣")
+ctrl = true
+press(100, 203)
+to(108, 212)
+release()
+ctrl = false
+check(picked() == "", "Ctrl＋從空地拖：框住的拿掉")
+layer.picked = { cars[1], cars[2] }
+ctrl = true
+press(100, 203)
+ctrl = false
+to(108, 212)
+layer:onKeyPress(Keyboard.KEY_RETURN)
+layer:onKeyRelease(Keyboard.KEY_RETURN)
+check(S.bar.job == nil and #q.queue == 0, "還按著滑鼠拖的時候按 Enter：不開工，不會照舊名單拆")
+release()
+layer.picked = {}
+check(wild == 0 and clipped == 0, "車框和軌跡都裁在自己的畫面裡，畫完就解除")
+local bodyX, bodyY = screen(104, 200)
+mouse = { bodyX, bodyY - 50 } -- 車頂的高度
+left = true
+layer:onMouseDown()
+check(layer.drag.sweep == true, "按在車頂（畫面上比貼地的外框高）：也是從車上開始")
+release()
+
+local mine, full, driver = at(5, 104, 200, { key = 777 }), at(6, 108, 200, { items = { 1 } }), at(7, 112, 200, { passengers = 1 })
+local key = fakeItem("Base.CarKey", { class = "Key" })
+key.keyId, key.container = 777, inv
+inv.main[#inv.main + 1] = key
+open({ mine, full, driver, at(8, 104, 208) })
+press(104, 200)
+to(112, 200)
+release()
+check(picked() == "", "拖過：自己有鑰匙的、車裡有東西的、有人的都不選")
+press(108, 200)
+release()
+check(picked() == "", "車裡有東西的：點也不選")
+press(104, 200)
+release()
+check(picked() == "5", "自己有鑰匙的：點它才選")
+local far = {}
+for i = 1, 7 do far[i] = at(20 + i, 97 + i * 2.5, 200) end
+open(far)
+press(94, 196)
+to(116, 204)
+release()
+check(#layer.picked == 5 and layer.overAt ~= nil, "一次最多 5 台，多的不加進來")
+far[1].seen = false
+layer:refresh()
+local hidden = 0
+for _, e in ipairs(layer.cars) do if e.vehicle == far[1] then hidden = hidden + 1 end end
+press(98.7, 201)
+check(hidden == 0 and layer.drag.sweep == false, "看不到的車：不畫、也點不到")
+left, layer.drag = false, nil
+
+local good = at(30, 104, 200, { script = "CarNormal" })
+SB.DismantleWelding = 0
+open({ good, at(31, 108, 200) })
+layer:toggle(layer.byCar[good])
+S.go(true)
+check(layer.confirm == true and S.bar.job == nil, "有不是殘骸的車：第一次只問")
+local was = #layer.picked
+layer.picked[was + 1] = { gone = true }
+run(1)
+layer:refresh()
+check(#layer.picked == was and layer.confirm == false, "問完名單變了：要重新確認")
+S.go(true)
+state.chased = 2
+local first, second = S.bar:lines()
+check(first:find("Sel_Confirm", 1, true) and second:find("Sel_Zombies", 1, true), "這時有殭屍追：還是看得到「拆掉就沒了」")
+state.chased = nil
+wrote = {}
+layer:prerender()
+check(wrote["name:CarNormal"], "車上寫出車名")
+S.go(true)
+check(S.bar.job == nil, "再按 Enter 也不開工")
+layer:toggle(layer.byCar[cars[2]])
+check(layer.confirm == false, "改選就取消確認")
+S.go(false)
+S.go(false)
+check(S.bar.job ~= nil and action().vehicle == good and state.ignore == false, "用按鈕再按一次才開工；開工後角色照常能瞄準")
+S.stop()
+run(300)
+check(S.bar.job.ended == "interrupted" and S.layer ~= nil, "按停止：停下，提示列留著寫結果")
+S.stop()
+check(S.layer == nil, "再按一次：收掉提示列")
+open({ at(31, 104, 200) })
+layer:toggle(layer.byCar[cars[1]])
+layer:onKeyRelease(Keyboard.KEY_RETURN)
+check(S.bar.job == nil, "只收到放開 Enter（在聊天框按下的）：不開工")
+wrote = {}
+S.bar.go:prerender()
+S.bar.off:prerender()
+check(wrote[S.bar.go.title] and wrote[S.bar.off.title], "提示列的兩個按鈕畫得出字")
+S.go(true)
+check(S.bar.job ~= nil, "全部是殘骸：Enter 直接開工")
+S.stop()
+run(300)
+open({ at(30, 104, 200, { script = "CarNormal" }), at(31, 108, 200) })
+local keyText, minutes, rest = getText, 0, 0
+getText = function(key, m, s)
+    if string.find(key, "Sel_Time", 1, true) then minutes, rest = m, s end
+    return key
+end
+local function total() S.bar:lines() return minutes * 60 + rest end
+layer.picked = { cars[1], cars[2] }
+local plain = total()
+SB.DismantleTimeMult = 10
+check(plain == 44 and total() == 44 + 14 * 9, "估計時間：完好車乘沙盒的拆解時間倍率，殘骸照原本：" .. plain .. "、" .. total())
+S.go(false)
+S.go(false)
+check(S.bar.job ~= nil and total() == 44 + 14 * 9, "開工後的倒數也一樣")
+SB.DismantleTimeMult = nil
+check(total() == 44, "還沒動手：改沙盒就照新的估")
+SB.DismantleTimeMult = 10
+work(0.5) -- 動手的時候提示列沒有重畫（介面隱藏）
+SB.DismantleTimeMult = nil
+run(100)
+check(total() == (22 + 14 * 9) / 2 + 22, "動手後再改：手上這台照動手時的時長倒數")
+getText = keyText
+S.stop()
+run(300)
+S.close()
+run(300)
+-- 同機第二位玩家：用手把，鍵盤和世界右鍵選單是第一位玩家的
+local realNum = p.getPlayerNum
+function p:getPlayerNum() return 1 end
+function p:getJoypadBind() return 1 end
+isJoypadLTPressed = function() return false end
+JoypadState.players[2] = {}
+open({ at(31, 104, 200) })
+check(layer.keys == false and ISWorldObjectContextMenu.disableWorldMenu == false, "第二位玩家選車：不收第一位玩家的按鍵、不擋他的右鍵選單")
+ISWorldObjectContextMenu.disableWorldMenu = true -- 第一位玩家這時在用會關掉世界選單的工具
+S.close()
+run(300)
+check(ISWorldObjectContextMenu.disableWorldMenu == true, "第二位玩家離開：不動第一位玩家的世界選單")
+ISWorldObjectContextMenu.disableWorldMenu = false
+local realX = isoToScreenX
+screenW, isoToScreenX = 700, function(_, x, y) return 350 + (x - y + 100) * 32 end -- 玩家在自己畫面中間；第一台投影在左緣外
+open({ at(33, 88, 200), at(32, 104, 200), at(34, 90, 200) })
+check(layer.pad == cars[2], "手把一開始停在畫面裡的車")
+layer:onJoypadDirLeft()
+check(layer.pad == cars[3], "往左跳到旁邊那台")
+layer:onJoypadDirLeft()
+check(layer.pad == cars[3], "再往左只剩畫面外的車：不跳過去")
+local halfX = isoToScreenX
+isoToScreenX = function(_, x, y) return 350 + (x - y + 100) * 64 end -- 拉近鏡頭，停著的那台跑到左緣外
+layer:prerender()
+layer:onJoypadDown(Joypad.AButton)
+check(layer.pad == nil and picked() == "", "手把停著的車離開畫面：按 A 不選")
+isoToScreenX = halfX
+layer:prerender()
+layer:onJoypadDirLeft()
+layer:onJoypadDown(Joypad.AButton)
+check(picked() == "34", "回到畫面裡：重新跳過去就能選")
+cars[3].seen = false
+run(500)
+layer:prerender()
+layer:onJoypadDirDown()
+check(picked() == "34" and layer.pad == cars[2], "選好的車走到牆後：名單不掉，方向鍵改從畫面中間找")
+open({ at(41, 104, 196), at(42, 108, 192) }) -- 第二台投影在右緣外，和第一台在同一個地面框裡
+press(98, 189)
+to(111, 202)
+release()
+check(picked() == "41", "框選超出自己的畫面：看不到的車不選：" .. picked())
+layer.picked = {}
+press(104, 196)
+to(108, 192)
+release()
+check(picked() == "41", "掃到另一位玩家那邊：看不到的車不選：" .. picked())
+S.close()
+run(300)
+screenW, isoToScreenX, JoypadState.players[2], p.getPlayerNum = 1920, realX, nil, realNum
+open({ at(31, 104, 200) })
+check(layer.keys == true, "第一位玩家：收鍵盤")
+S.close()
+run(300)
+
+open({ at(31, 104, 200) })
+check(layer:onRightMouseDown() == false and S.layer == nil and state.ignore == false, "右鍵：離開，而且不接走這一下")
+check(ISWorldObjectContextMenu.disableWorldMenu == true, "右鍵那一下還不還原世界選單")
+run(300)
+check(ISWorldObjectContextMenu.disableWorldMenu == false, "之後才還原")
+open({ at(31, 104, 200) })
+S.close()
+S.open(p)
+run(300)
+check(ISWorldObjectContextMenu.disableWorldMenu == true, "離開又馬上進來：上一次的還原不會跑出來")
+S.close()
+run(300)
+check(ISWorldObjectContextMenu.disableWorldMenu == false, "再離開：還原成最初的值")
+open({ at(31, 104, 200) })
+layer.hidden = true
+run(100)
+check(S.layer == nil and state.ignore == false, "玩家把介面整個隱藏：自動離開")
+open({ at(31, 104, 200) })
+press(104, 200)
+for i = 1, 500 do to(104 + (i % 2) * 8, 200) end
+check(#layer.drag.trail <= 402, "來回拖很久：軌跡線有上限")
+release()
+open({ at(31, 104, 200) })
+state.aimKey, ctrl = true, true
+run(100)
+check(S.layer ~= nil, "按著 Ctrl：是取消選取，不離開")
+state.aimKey, ctrl, state.forced = false, false, true
+run(100)
+check(S.layer ~= nil and state.forced == false, "「切換瞄準」點過 Ctrl：不離開，切換的狀態馬上清掉")
+state.aimKey = true
+run(100)
+check(S.layer == nil, "之後按別的瞄準鍵：照樣離開")
+screenW = 420
+open({ at(1, 104, 200), at(2, 108, 200) })
+local bar = S.bar
+bar.go.height, bar.off.height = 30, 30
+local function shown()
+    wrote, widest = {}, 0
+    bar:prerender()
+    return widest <= bar.width - 14 and bar.go.y + 30 <= bar.height and bar.go.y >= 13 + 16 + 16
+end
+check(bar.compact and shown() and wrote.IGUI_MinidoracatAnyCar_Sel_Frame, "畫面很窄：字不超出、按鈕自己一排，還是看得到現在是掃還是框")
+layer:toggle(layer.byCar[cars[1]])
+state.chased, bar.width, bar.folded = 1, 200, {}
+check(shown(), "畫面很窄、有殭屍追：警告也折行，一樣不超出")
+state.chased, screenW = nil, 1920
+-- 有警告時按著拖：提示列還是寫出這一拖是哪一種，字也不會壓到按鈕（別的字都縮短，讓這一行最長）
+local realText, long = getText, { Count = true, Torches = true, Time = true, Sweep = true, Frame = true }
+getText = function(key, ...) return long[string.match(key, "Sel_(%a+)$") or ""] and realText(key, ...) or "h" end
+for _, spot in ipairs({ { 104, 200, "Sweep" }, { 120, 215, "Frame" } }) do
+    open({ at(1, 104, 200), at(2, 108, 200) })
+    state.chased = 1
+    local function first()
+        wrote, widest = {}, 0
+        S.bar:prerender()
+        for text in pairs(wrote) do if string.find(text, "Sel_Count", 1, true) then return text end end
+    end
+    local still = first()
+    press(spot[1], spot[2])
+    local now = first()
+    check(string.sub(now, 1, #still) ~= still and string.find(now, "Sel_" .. spot[3], 1, true) and widest <= S.bar.go.x, "殭屍追著時按下去：提示列看得出是 " .. spot[3])
+    release()
+end
+state.chased, getText = nil, realText
+for _, why in ipairs({ "aimKey", "hit", "dead" }) do
+    open({ at(31, 104, 200) })
+    state[why] = true
+    run(100)
+    check(S.layer == nil, "自動離開：" .. why)
+end
+open({ at(31, 104, 200) })
+state.close, state.toggle, ctrl = 1, true, true
+run(100)
+check(S.layer == nil and state.forced == false, "殭屍到 3 格內：自動離開；切換瞄準的狀態清掉")
+state.forced = "raised"
+run(300)
+check(state.forced == "raised", "Ctrl 還按著：先不動")
+ctrl = false
+run(300)
+check(state.forced == false, "放開之後再清一次：角色不會自己舉起武器")
+S.open(p)
+S.bar.go:onRightMouseDown()
+check(S.layer == nil, "在提示列的按鈕上按右鍵：一樣離開")
+-- 斷行：# 當成中文字、! 當成全形驚嘆號（標準 Lua 一次只看一個位元組）
+local realByte = string.byte
+string.byte = function(c) return c == "#" and 20013 or c == "!" and 65281 or c == "[" and 12300 or c == "]" and 12301 or realByte(c) end
+check(D.wrap("aaa bbb ccc", 49, 1) == "aaa bbb\nccc" and D.wrap("aa\nbb", 49, 1) == "aa\nbb", "斷行：英文在空格斷、保留原本的換行")
+check(D.wrap("##a b########", 42, 1) == "##a b#\n######\n#", "斷行：中文字之間也能斷，不會只剩很短的一行")
+check(D.wrap("#####!##", 35, 1) == "####\n#!##", "斷行：標點不放行首")
+check(D.wrap("####[##]#", 35, 1) == "####\n[##]#", "斷行：左引號不留在行尾")
+check(D.wrap("a bbbbbbbb c", 35, 1) == "a\nbbbbb\nbbb c" and D.wrap("abc", 0, 1) == "a\nb\nc", "斷行：一個字就比一行寬時從中間切開")
+check(D.wrap("", 35, 1) == "" and D.wrap("a\n\nb", 35, 1) == "a\n\nb" and D.wrap("aaaaa   b", 35, 1) == "aaaaa\n  b", "斷行：空字串、連續換行與空格")
+string.byte = realByte
+inv:DoRemoveItem(key)
+SB.DismantleWelding = nil
+ISTimedActionQueue.add, ISTimedActionQueue.getTimedActionQueue, ISTimedActionQueue.clear = realAdd, realGet, realClear
+ISInventoryPaneContextMenu.wearItem = realWear
 end)()
 
 print()

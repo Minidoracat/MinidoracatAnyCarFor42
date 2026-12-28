@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Salvage Parts: right-click a removed part in your inventory.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Make a Trailer Key, Lock Trailer Trunk: right-click a trailer.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Flip Vehicle Upright: right-click an overturned vehicle. If a vehicle sank into the ground, right-click the ground near it.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remove Rust: right-click a rusty vehicle."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Remove Rust: right-click a rusty vehicle.",
+    "Tooltip_MinidoracatAnyCar_Select": "Pick up to %1 nearby cars with the mouse, then dismantle them one after another. <LINE> Start the drag on a car: cars you sweep over. Start it on empty ground: cars inside the frame. <LINE> Tools, torch uses and skills are the same as dismantling a single car. Cars with items inside can't be selected.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Dismantle several cars: right-click any nearby car or wreck and choose \"Drag to Select and Dismantle\"."
 }

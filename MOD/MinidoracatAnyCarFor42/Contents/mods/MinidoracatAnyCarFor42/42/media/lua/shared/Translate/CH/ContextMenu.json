@@ -24,5 +24,6 @@
     "ContextMenu_MinidoracatAnyCar_Menu": "修車與拆車",
     "ContextMenu_MinidoracatAnyCar_Mechanics": "修理零件（車輛資訊）",
     "ContextMenu_MinidoracatAnyCar_RecoverNear": "把附近的車拉回地面",
-    "ContextMenu_MinidoracatAnyCar_Where": "全部功能在哪裡"
+    "ContextMenu_MinidoracatAnyCar_Where": "全部功能在哪裡",
+    "ContextMenu_MinidoracatAnyCar_Select": "拖曳選車，依序拆解"
 }

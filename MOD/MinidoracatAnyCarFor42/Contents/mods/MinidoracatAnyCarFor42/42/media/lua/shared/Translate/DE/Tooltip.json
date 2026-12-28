@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Teile zerlegen: Rechtsklick auf ein ausgebautes Teil im Inventar.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Anhängerschlüssel anfertigen, Anhänger abschließen: Rechtsklick auf einen Anhänger.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Fahrzeug aufrichten: Rechtsklick auf ein umgekipptes Fahrzeug. Ist ein Fahrzeug im Boden versunken, Rechtsklick auf den Boden daneben.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Rost entfernen: Rechtsklick auf ein rostiges Fahrzeug."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Rost entfernen: Rechtsklick auf ein rostiges Fahrzeug.",
+    "Tooltip_MinidoracatAnyCar_Select": "Wähle mit der Maus bis zu %1 Fahrzeuge in der Nähe aus und demontiere sie nacheinander. <LINE> Ziehen ab einem Fahrzeug: alle Fahrzeuge, über die du ziehst. Ziehen ab freiem Boden: alle Fahrzeuge im Rahmen. <LINE> Werkzeuge, Brennerverbrauch und Fertigkeiten sind wie beim Demontieren eines einzelnen Fahrzeugs. Fahrzeuge mit Gegenständen darin lassen sich nicht auswählen.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Mehrere Fahrzeuge demontieren: Rechtsklick auf ein beliebiges Fahrzeug oder Wrack in der Nähe, dann „Per Ziehen auswählen und demontieren“ wählen."
 }

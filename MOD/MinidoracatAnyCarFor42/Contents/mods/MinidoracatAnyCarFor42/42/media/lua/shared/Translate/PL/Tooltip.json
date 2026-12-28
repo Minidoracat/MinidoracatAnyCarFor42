@@ -34,5 +34,7 @@
     "Tooltip_MinidoracatAnyCar_Where_Salvage": "Rozmontuj części: kliknij zdjętą część w ekwipunku prawym przyciskiem.",
     "Tooltip_MinidoracatAnyCar_Where_Trailer": "Dorób kluczyk do przyczepy, zamknij przyczepę: kliknij przyczepę prawym przyciskiem.",
     "Tooltip_MinidoracatAnyCar_Where_Upright": "Postaw pojazd na koła: kliknij przewrócony pojazd prawym przyciskiem. Jeśli pojazd zapadł się pod ziemię, kliknij prawym przyciskiem ziemię obok niego.",
-    "Tooltip_MinidoracatAnyCar_Where_Derust": "Usuń rdzę: kliknij zardzewiały pojazd prawym przyciskiem."
+    "Tooltip_MinidoracatAnyCar_Where_Derust": "Usuń rdzę: kliknij zardzewiały pojazd prawym przyciskiem.",
+    "Tooltip_MinidoracatAnyCar_Select": "Zaznacz myszą do %1 pobliskich pojazdów, a potem rozmontuj je jeden po drugim. <LINE> Przeciąganie od pojazdu: pojazdy, po których przejedziesz. Przeciąganie od pustej ziemi: pojazdy w ramce. <LINE> Narzędzia, zużycie palnika i umiejętności są takie same jak przy rozmontowaniu jednego pojazdu. Pojazdów z przedmiotami w środku nie można zaznaczyć.",
+    "Tooltip_MinidoracatAnyCar_Where_Select": "Rozmontuj kilka pojazdów: kliknij prawym przyciskiem dowolny pobliski pojazd lub wrak i wybierz „Zaznacz przeciąganiem i rozmontuj”."
 }

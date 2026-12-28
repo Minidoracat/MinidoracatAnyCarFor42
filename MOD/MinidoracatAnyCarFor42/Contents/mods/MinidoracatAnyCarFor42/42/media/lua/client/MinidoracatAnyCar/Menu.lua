@@ -21,17 +21,27 @@ local function predicateBlowTorch(item)
     return (item:hasTag(ItemTag.BLOW_TORCH) or item:getType() == "BlowTorch") and item:getCurrentUses() >= 10
 end
 
--- 照 ISVehicleMenu.onRemoveBurntVehicle（:883-892），多帶玩家看到的車內物品數：之後數量比它多，動作就中止
+-- 夠拆一台的噴燈有幾支、有沒有面罩：一台接一台拆也用（DismantleQueue.lua）
+function D.torchCount(playerObj) return playerObj:getInventory():getCountEvalRecurse(predicateBlowTorch) end
+function D.hasMask(playerObj) return playerObj:getInventory():containsEvalRecurse(predicateWeldingMask) end
+
+-- 照 ISVehicleMenu.onRemoveBurntVehicle（:883-892），多帶玩家看到的車內物品數：之後數量比它多，動作就中止。回傳排進去的動作。
+-- inRow：一台接一台拆。走動或瞄準就中止（原版單台拆車走動不會停，ISRemoveBurntVehicle.lua:193-202），拖掛中的車伺服器也不收
+function D.addDismantle(playerObj, vehicle, items, inRow)
+    ISWorldObjectContextMenu.equip(playerObj, playerObj:getPrimaryHandItem(), predicateBlowTorch, true)
+    local mask = playerObj:getInventory():getFirstEvalRecurse(predicateWeldingMask)
+    if mask and not playerObj:isEquippedClothing(mask) then
+        ISInventoryPaneContextMenu.wearItem(mask, playerObj:getPlayerNum())
+    end
+    local action = ISRemoveBurntVehicle:new(playerObj, vehicle, { dismantleItems = items, untowed = inRow })
+    if inRow then action.stopOnWalk, action.stopOnRun, action.stopOnAim = true, true, true end
+    ISTimedActionQueue.add(action)
+    return action
+end
+
 local function start(playerObj, vehicle, items)
     if vehicle:isRemovedFromWorld() then return end
-    if luautils.walkAdj(playerObj, vehicle:getSquare()) then
-        ISWorldObjectContextMenu.equip(playerObj, playerObj:getPrimaryHandItem(), predicateBlowTorch, true)
-        local mask = playerObj:getInventory():getFirstEvalRecurse(predicateWeldingMask)
-        if mask then
-            ISInventoryPaneContextMenu.wearItem(mask, playerObj:getPlayerNum())
-        end
-        ISTimedActionQueue.add(ISRemoveBurntVehicle:new(playerObj, vehicle, { dismantleItems = items }))
-    end
+    if luautils.walkAdj(playerObj, vehicle:getSquare()) then D.addDismantle(playerObj, vehicle, items, false) end
 end
 
 local function onConfirm(shown, button, playerObj, vehicle)
@@ -148,7 +158,7 @@ function D.fillDismantle(menu, playerObj, vehicle)
     toolTip:setName(name)
     local description = getText("Tooltip_MinidoracatAnyCar_Dismantle") .. " <LINE> <LINE> "
 
-    local hasMask = playerObj:getInventory():containsEvalRecurse(predicateWeldingMask)
+    local hasMask = D.hasMask(playerObj)
     description = description .. requirementLine(hasMask, getItemName("Base.WeldingMask") .. (hasMask and " 1/1" or " 0/1"))
 
     local blowTorch = playerObj:getInventory():getBestTypeEvalRecurse("Base.BlowTorch", comparatorDrainableUsesInt)
@@ -169,9 +179,13 @@ function D.fillDismantle(menu, playerObj, vehicle)
     elseif why == "animals" then
         description = description .. requirementLine(false, getText("Tooltip_MinidoracatAnyCar_Animals"))
     end
+    local allowed = D.vmAllows(playerObj, vehicle, "MANAGE") -- 不先問的話，做完整段動作才被 Vehicle Manager 擋下
+    if not allowed then
+        description = description .. requirementLine(false, getText("Tooltip_MinidoracatAnyCar_NeedPermission"))
+    end
 
     toolTip.description = description
-    local unavailable = not hasMask or uses < 10 or level < need or why == "occupied" or why == "animals"
+    local unavailable = not hasMask or uses < 10 or level < need or why == "occupied" or why == "animals" or not allowed
     option.notAvailable = unavailable
 
     -- 先把卸得動的零件卸下來，再拆車

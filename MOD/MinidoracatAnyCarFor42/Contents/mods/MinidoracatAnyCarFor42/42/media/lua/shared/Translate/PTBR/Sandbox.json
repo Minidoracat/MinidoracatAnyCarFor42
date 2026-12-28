@@ -33,5 +33,7 @@
     "Sandbox_MinidoracatAnyCar_Upright": "Desvirar Veículos",
     "Sandbox_MinidoracatAnyCar_Upright_tooltip": "Permite que os jogadores usem um macaco para desvirar um veículo capotado ou tirar do chão um veículo que afundou. Administradores sempre podem fazer isso.",
     "Sandbox_MinidoracatAnyCar_Derust": "Remover a Ferrugem dos Veículos",
-    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permite que os jogadores removam a ferrugem de um veículo com palha de aço, gastando 5 usos por veículo. Só muda a aparência: as peças não são afetadas."
+    "Sandbox_MinidoracatAnyCar_Derust_tooltip": "Permite que os jogadores removam a ferrugem de um veículo com palha de aço, gastando 5 usos por veículo. Só muda a aparência: as peças não são afetadas.",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle": "Desmontar Vários Veículos em Sequência",
+    "Sandbox_MinidoracatAnyCar_MultiDismantle_tooltip": "Permite que os jogadores escolham com o mouse até 5 veículos próximos e os desmontem um após o outro. Desligado = os veículos são desmontados um de cada vez."
 }
