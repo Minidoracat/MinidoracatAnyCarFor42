@@ -14,19 +14,42 @@ D.UPRIGHT_JACK = "Base.Jack"
 local LEVEL = 2.44949 -- 一層樓的物理高度（BaseVehicle.getDebugZ）
 local SINK = 0.25 -- 物理原點比樓層地板低幾公尺算沉下去（同 Fixes 的 MDFX_VehicleSinkGuard）
 local UPRIGHT = 0.8 -- BaseVehicle.MINIMUM_DOT_UPRIGHT
-local LIFT = 0.5 -- 擺好時比停放高度多抬幾公尺，讓車自己落回地面
+local RAY = 0.02 -- 輪子探測地面的起點離地板不到幾公尺算貼地（實測卡住的車在 −0.084、−0.009；正常停著的車至少高一個輪子半徑）
 local WHEEL_RADIUS = 0.5 -- Lua 讀不到輪子半徑，用腳本欄位的預設值（同 MDFX_VehicleSinkGuard）
 local MIN_REST = 0.1
 local WAIT = 2000 -- 客戶端等物理交過來的上限（實測 0.1–0.3 秒）
 local TTL, POLL, STILL, FENCE = 5000, 250, 3, 2 -- 伺服器收回：上限毫秒、每幾毫秒看一次、連幾輪不動算停穩、車移開幾格就收回
 local SLOW = 0.2 -- 停穩還要速度低於幾公尺／秒（伺服器的速度來自持權客戶端的物理封包，VehiclePhysicsPacket.java:161-163）
 
--- "sunk"：物理原點比所在樓層地板低 SINK 以上；"flipped"：翻倒；其他回 nil。兩者都是時回 "sunk"
+local vec = Vector3f.new() -- 重複用：選單會對附近每台車算一次
+
+-- 車身座標的一點轉到現在的姿勢後，比物理原點高幾公尺（getWorldPos 的 z＝原點的層數＋公尺，BaseVehicle.java:1886-1897）
+local function above(vehicle, x, y, z) return vehicle:getWorldPos(x, y, z, vec):z() - vehicle:getDebugZ() end
+
+-- 輪子往下探測地面的起點（VehicleScript.toBullet）是不是全都貼到地板以下。底盤高的車摔到車底貼地就會這樣：
+-- 輪子探不到地面、撐不起來，開不動也不會自己彈回。以樓層地板算，坡上的車不會誤判；沒有輪子的車一律不算
+local function wheelsUnder(vehicle)
+    local script = vehicle:getScript()
+    local count, model = script:getWheelCount(), script:getModelOffset()
+    if count == 0 or model == nil then return false end
+    local h = (vehicle:getDebugZ() - math.floor(vehicle:getZ())) * LEVEL
+    for i = 0, count - 1 do
+        local wheel = script:getWheel(i):getOffset()
+        if h + above(vehicle, wheel:x() + model:x(), wheel:y() + model:y() + script:getSuspensionRestLength(), wheel:z() + model:z()) > RAY then
+            return false
+        end
+    end
+    return true
+end
+
+-- "sunk"：物理原點比所在樓層地板低 SINK 以上，或正立停穩但輪子全貼到地板以下；"flipped"：翻倒；其他回 nil。又低又翻時回 "sunk"
+-- 要停穩才算輪子貼地：正常落地回彈時也會短暫低於地板
 -- 引擎每 tick 用 floor(原點高度 / 一層 + 0.05) 重算樓層，那格或下一格有地板才採用、否則是 0（BaseVehicle.java:3401-3410）：
 -- 地面的車沉下去還是 0 層；樓上的車原點比地板低約 0.12 公尺就算成下一層，所以只有地面判得到下沉
 function D.uprightNeed(vehicle)
     if vehicle:getDebugZ() < math.floor(vehicle:getZ()) - SINK / LEVEL then return "sunk" end
     if vehicle:getUpVectorDot() < UPRIGHT then return "flipped" end
+    if wheelsUnder(vehicle) and vehicle:getLinearVelocity(vec):length() < SLOW then return "sunk" end
     return nil
 end
 
@@ -82,19 +105,51 @@ function D.restHeight(script)
     return math.max(-math.min(wheelBottom, script:getCenterOfMassOffset():y() - script:getExtents():y() / 2), MIN_REST)
 end
 
--- 扶正、保留車頭方向，抬到停放高度以上一點讓它自己落下（引擎的撞擊傷害不看垂直速度，BaseVehicle.java:3456-3458）。
+-- 車身碰撞箱現在最低的一點，物理高度幾公尺：翻倒的車壓在多高的地方。碰撞箱照 VehicleScript.toBullet 挑；
+-- 箱子自己的旋轉不算：會轉的是夾在車身中間的斜板（擋風玻璃），不是最低的一點
+local function lowest(vehicle)
+    local script = vehicle:getScript()
+    local rx, ry, rz = above(vehicle, 1, 0, 0), above(vehicle, 0, 1, 0), above(vehicle, 0, 0, 1)
+    local low = math.huge
+    local function add(center, reach) low = math.min(low, center:x() * rx + center:y() * ry + center:z() * rz - reach) end
+    local function box(center, size)
+        add(center, (math.abs(rx) * size:x() + math.abs(ry) * size:y() + math.abs(rz) * size:z()) / 2)
+    end
+    local shapes = script:getPhysicsShapeCount()
+    if script:hasPhysicsChassisShape() and script:useChassisPhysicsCollision() then
+        box(script:getCenterOfMassOffset(), script:getPhysicsChassisShape())
+    elseif shapes == 0 then
+        box(script:getCenterOfMassOffset(), script:getExtents())
+    end
+    for i = 0, shapes - 1 do
+        local shape = script:getPhysicsShape(i)
+        if shape:getTypeString() == "sphere" then add(shape:getOffset(), shape:getRadius()) else box(shape:getOffset(), shape:getExtents()) end
+    end
+    return vehicle:getDebugZ() * LEVEL + low
+end
+
+-- 車中心那格的地面高度（公尺），坡道算到坡面
+local function groundUnder(vehicle)
+    local level, x, y = D.uprightLevel(vehicle), vehicle:getX(), vehicle:getY()
+    local sx, sy = math.floor(x), math.floor(y)
+    local square = getCell():getGridSquare(sx, sy, level)
+    return (level + (square and square:getSlopedSurfaceHeight(x - sx, y - sy) or 0)) * LEVEL
+end
+
+-- 扶正、保留車頭方向，從停放高度直接放下：放高了，底盤高的車會摔到車底貼地、輪子再也撐不起來（GitHub issue #5）。
+-- 從車壓著的東西或地面算起，取高的：車可能壓在別的東西上；坡上最低的一角在下坡側，只看它會埋進坡面。
 -- 只在模擬這台車的那一端呼叫（單人、或拿到物理的客戶端）。高度用絕對值：setDebugZ 只改樓層內的小數，
 -- 抬不出地面下（BaseVehicle.java:4161-4167）。停著不動的車物理會被設成靜止，先喚醒，不然下一步會被蓋回去
 -- （setPhysicsActive，BaseVehicle.java:4170-4201）
 function D.uprightPose(vehicle)
-    if D.uprightNeed(vehicle) == nil then return false end -- 別的 MOD 已經放回來了
+    if D.uprightNeed(vehicle) == nil and not wheelsUnder(vehicle) then return false end -- 別的 MOD 已經放回來了
+    local base = math.max(lowest(vehicle), groundUnder(vehicle)) -- 扶正前先量
     vehicle:setPhysicsActive(true)
     local f = vehicle:getForwardVector(Vector3f.new())
     vehicle:setAngles(0, math.deg(math.atan2(f:x(), f:z())), 0)
     local xfrm = vehicle:getWorldTransform(Transform.new())
     local origin = xfrm:getOrigin()
-    local y = math.max(origin:y(), D.uprightLevel(vehicle) * LEVEL + D.restHeight(vehicle:getScript()))
-    origin:set(origin:x(), y + LIFT, origin:z())
+    origin:set(origin:x(), base + D.restHeight(vehicle:getScript()), origin:z())
     vehicle:setWorldTransform(xfrm)
     return true
 end
