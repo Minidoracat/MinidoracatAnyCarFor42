@@ -43,7 +43,7 @@ local function state(playerObj, vehicle)
     if why == "gone" or why == "disabled" or why == "upright" then return false end
     local rows = {}
     if not D.isAdmin(playerObj) then
-        local has = playerObj:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) > 0
+        local has = D.ownCount(playerObj:getInventory(), D.UPRIGHT_JACK) > 0
         rows[#rows + 1] = { has, getItemName(D.UPRIGHT_JACK) .. (has and " 1/1" or " 0/1") }
     end
     if REASON[why] then rows[#rows + 1] = { false, getText(REASON[why]) } end

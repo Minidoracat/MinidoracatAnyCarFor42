@@ -109,7 +109,7 @@ function D.uprightBlocked(character, vehicle)
     if admin then return nil end
     -- 單人不查距離：沒有要防的人，沉到地下的車還會邊掉邊漂（選單只列 6 格內的沉車）
     if (isServer() or isClient()) and D.uprightFar(character, vehicle) then return "far" end
-    if character:getInventory():getCountTypeRecurse(D.UPRIGHT_JACK) == 0 then return "tool" end
+    if D.ownCount(character:getInventory(), D.UPRIGHT_JACK) == 0 then return "tool" end
     return nil
 end
 

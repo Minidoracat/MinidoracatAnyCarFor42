@@ -26,7 +26,7 @@ local function usable(item)
 end
 
 local function woolUses(character)
-    local items, total = character:getInventory():getAllTypeEvalRecurse(D.DERUST.wool, usable), 0
+    local items, total = character:getInventory():getAllTypeEvalRecurse(D.DERUST.wool, D.own(usable)), 0
     for i = 0, items:size() - 1 do total = total + items:get(i):getCurrentUses() end
     return total
 end
@@ -46,9 +46,9 @@ end
 
 -- 一次扣一次（同原版刷油漆，ISPaintAction.lua:80）；用完的那塊會被拿走或換掉，所以每次重找
 local function takeUses(character, fullType, count)
-    local inventory = character:getInventory()
+    local inventory, own = character:getInventory(), D.own(usable)
     for _ = 1, count do
-        local item = inventory:getFirstTypeEvalRecurse(fullType, usable)
+        local item = inventory:getFirstTypeEvalRecurse(fullType, own)
         if not item then return false end
         item:UseAndSync()
     end

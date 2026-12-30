@@ -57,7 +57,7 @@ end
 
 -- 某種物品的可用次數（消耗品算剩餘次數）。deep：含袋子；FixingManager.useFixer 只從主背包扣
 local function uses(inventory, fullType, broken, deep)
-    local total, items = 0, deep and inventory:getAllTypeRecurse(fullType) or inventory:getItems()
+    local total, items = 0, deep and D.ownItems(inventory, fullType) or inventory:getItems()
     for i = 0, items:size() - 1 do
         local item = items:get(i)
         if item ~= broken and item:getFullType() == fullType then
@@ -301,11 +301,11 @@ function D.engineNeeds(character, part, job)
         table.insert(rows, entry)
         if entry.have < entry.need and not why then why = entry.perk and "skill" or "materials" end
     end
-    row({ item = spec.toolItem, have = inventory:getFirstTagEvalRecurse(ItemTag[spec.tool], notBroken) and 1 or 0, need = 1, keep = true })
+    row({ item = spec.toolItem, have = inventory:getFirstTagEvalRecurse(ItemTag[spec.tool], D.own(notBroken)) and 1 or 0, need = 1, keep = true })
     for _, material in ipairs(spec.materials(character, vehicle)) do
         -- 翻新照比例：這一列只要求修 1 點的量，實際用量由 D.rebuildPlan 算
         local need = job == "rebuild" and math.ceil(material[2] / spec.step) or material[2]
-        row({ item = material[1], have = inventory:getCountTypeRecurse(material[1]), need = need })
+        row({ item = material[1], have = D.ownCount(inventory, material[1]), need = need })
     end
     row({ perk = Perks.Mechanics, have = character:getPerkLevel(Perks.Mechanics), need = requiredLevel(spec, vehicle) })
     if job == "rebuild" then
@@ -335,7 +335,7 @@ end
 function D.rebuildPlan(character, vehicle, cap)
     local spec = D.ENGINE.rebuild
     local material = spec.materials(character, vehicle)[1]
-    local have = character:getInventory():getCountTypeRecurse(material[1])
+    local have = D.ownCount(character:getInventory(), material[1])
     local points = math.max(0, math.min(cap, 100 - vehicle:getEngineQuality(), math.floor(have * spec.step / material[2])))
     return points, math.ceil(points * material[2] / spec.step)
 end

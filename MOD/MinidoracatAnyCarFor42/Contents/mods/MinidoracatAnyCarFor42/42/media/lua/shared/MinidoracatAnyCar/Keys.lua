@@ -31,8 +31,9 @@ local function notBroken(item)
 end
 
 local function hasTool(inventory, tags)
+    local own = D.own(notBroken)
     for _, tag in ipairs(tags) do
-        if inventory:getFirstTagEvalRecurse(tag, notBroken) then return 1 end
+        if inventory:getFirstTagEvalRecurse(tag, own) then return 1 end
     end
     return 0
 end
@@ -58,7 +59,7 @@ function D.keyRows(character, spec)
         row({ item = tool[1], have = hasTool(inventory, tool[2]), need = 1 }, "tools")
     end
     if spec.material then
-        row({ item = spec.material[1], have = inventory:getCountTypeRecurse(spec.material[1]), need = spec.material[2] }, "materials")
+        row({ item = spec.material[1], have = D.ownCount(inventory, spec.material[1]), need = spec.material[2] }, "materials")
     end
     return why, rows
 end

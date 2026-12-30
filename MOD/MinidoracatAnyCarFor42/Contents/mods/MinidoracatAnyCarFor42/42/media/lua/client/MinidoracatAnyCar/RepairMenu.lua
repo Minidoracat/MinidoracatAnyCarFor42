@@ -115,13 +115,32 @@ local function deadPack(part, item)
     return D.isTeslaPack(part) and (part:getCondition() <= 0 or item:getCondition() <= 0)
 end
 
+-- 這次修理要搬的材料，湊不夠回 nil。引擎的 getRequiredItems 會挑到膠囊裡的貨物，裝了 Pack & Throw 時照它的挑法自己挑（Fixing.java:166-178、247-262）
+local function requiredItems(playerObj, fixing, fixer, broken)
+    if not D.own(nil) then return fixing:getRequiredItems(playerObj, fixer, broken) end
+    local items = ArrayList.new()
+    for _, use in ipairs({ fixer, fixing:getGlobalItem() }) do -- 共用材料可能是 nil
+        local found, left = D.ownItems(playerObj:getInventory(), use:getFixerName()), use:getNumberOfUse()
+        for i = 0, found:size() - 1 do
+            local item = found:get(i)
+            local uses = item == broken and 0 or instanceof(item, "DrainableComboItem") and item:getCurrentUses() or 1
+            if left > 0 and uses > 0 then
+                items:add(item)
+                left = left - uses
+            end
+        end
+        if left > 0 then return nil end
+    end
+    return items
+end
+
 -- 排一次修理：搬材料、走到零件旁、焊接的修法拿噴燈並戴面罩、引擎室裡的零件先開引擎蓋。沒排入回 nil
 local function queueFix(playerObj, part, fixingNum, fixerNum)
     local item = part:getInventoryItem()
     if not item or deadPack(part, item) then return nil end
     local fixing = FixingManager.getFixes(item):get(fixingNum)
     local fixer = fixing:getFixers():get(fixerNum)
-    local items = fixing:getRequiredItems(playerObj, fixer, item)
+    local items = requiredItems(playerObj, fixing, fixer, item)
     if not items then return nil end
     if playerObj:getVehicle() then ISVehicleMenu.onExit(playerObj) end
     ISInventoryPaneContextMenu.transferIfNeeded(playerObj, items)
@@ -134,7 +153,7 @@ local function queueFix(playerObj, part, fixingNum, fixerNum)
                 break
             end
         end
-        local mask = playerObj:getInventory():getFirstEvalRecurse(predicateWeldingMask)
+        local mask = playerObj:getInventory():getFirstEvalRecurse(D.own(predicateWeldingMask))
         if mask then ISInventoryPaneContextMenu.wearItem(mask, playerObj:getPlayerNum()) end
     end
     -- 引擎蓋的做法照 ISVehiclePartMenu.onUninstallPart（ISVehiclePartMenu.lua:216-231）
@@ -361,7 +380,7 @@ function D.onEngineJob(playerObj, part, job)
         left = D.rebuildPlan(playerObj, vehicle, 100)
         if left < 1 then return end
     end
-    local tool = playerObj:getInventory():getFirstTagEvalRecurse(ItemTag[spec.tool], notBroken)
+    local tool = playerObj:getInventory():getFirstTagEvalRecurse(ItemTag[spec.tool], D.own(notBroken))
     if not tool then return end
     if playerObj:getVehicle() then ISVehicleMenu.onExit(playerObj) end
     ISVehiclePartMenu.toPlayerInventory(playerObj, tool)

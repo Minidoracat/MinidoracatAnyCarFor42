@@ -30,9 +30,33 @@ function D.refuse(what, why, character)
     return false
 end
 
+-- 在玩家身上（含袋子）找東西的條件：符合 test（沒有就傳 nil），而且不是 Pack & Throw 膠囊裡的貨物。
+-- 膠囊帶在身上時引擎會一路找進去；數、列、搬、扣都要經過這裡，少一處就會用掉貨物，或數了貨物卻沒扣（免費修理）。
+-- 用到時才查，兩個 MOD 的載入順序不限；沒裝 Pack & Throw 時原樣回傳 test，找法和成本都照舊
+function D.own(test)
+    local inCapsule = MinidoracatPackThrow and MinidoracatPackThrow.inCapsule
+    if not inCapsule then return test end
+    return function(item) return (test == nil or test(item)) and not inCapsule(item) end
+end
+
+-- 身上（含袋子）有幾個 fullType
+function D.ownCount(inventory, fullType)
+    local own = D.own(nil)
+    if own then return inventory:getCountTypeEvalRecurse(fullType, own) end
+    return inventory:getCountTypeRecurse(fullType)
+end
+
+-- 身上（含袋子）全部的 fullType
+function D.ownItems(inventory, fullType)
+    local own = D.own(nil)
+    if own then return inventory:getAllTypeEvalRecurse(fullType, own) end
+    return inventory:getAllTypeRecurse(fullType)
+end
+
 -- 從玩家身上（含袋子）拿走 count 個 fullType，並同步給客戶端
 function D.takeItems(inventory, fullType, count)
-    local items = inventory:getSomeTypeRecurse(fullType, count)
+    local own = D.own(nil)
+    local items = own and inventory:getSomeTypeEvalRecurse(fullType, own, count) or inventory:getSomeTypeRecurse(fullType, count)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
         local container = item:getContainer()

@@ -415,6 +415,22 @@ local function fakeInventory(main, bag)
         for _, item in ipairs(all()) do if item.full == full then list[#list + 1] = item end end
         return javaList(list)
     end
+    -- 這兩個只有裝了 Pack & Throw 才該走到：沒裝時的找法要和以前一模一樣
+    function inv:getCountTypeEvalRecurse(full, fn)
+        assert(MinidoracatPackThrow, "沒裝 Pack & Throw 卻改用 getCountTypeEvalRecurse")
+        return self:getAllTypeEvalRecurse(full, fn):size()
+    end
+    function inv:getSomeTypeEvalRecurse(full, fn, count)
+        assert(MinidoracatPackThrow, "沒裝 Pack & Throw 卻改用 getSomeTypeEvalRecurse")
+        local found, list = self:getAllTypeEvalRecurse(full, fn)._raw, {}
+        for i = 1, math.min(count, #found) do list[i] = found[i] end
+        return javaList(list)
+    end
+    function inv:getBestTypeEvalRecurse(full, comparator)
+        local best
+        for _, item in ipairs(all()) do if item.full == full and (not best or comparator(item, best) > 0) then best = item end end
+        return best
+    end
     function inv:getFirstTagEvalRecurse(tag, fn)
         for _, item in ipairs(all()) do if item.tag == tag and fn(item) then return item end end
         return nil
@@ -462,6 +478,45 @@ local function mechanic(perks, main, bag, x)
     function p:sendObjectChange() end
     function p:isTimedActionInstant() return false end
     return p, inv
+end
+
+-- 身上帶著 Pack & Throw 膠囊（GitHub issue #6）：膠囊的東西排在自己的前面、每樣都是兩倍，最容易被誤拿。
+-- kit() 是自己帶的一份；try(main, bag) 做一次，回傳有沒有做成；left 是做成之後自己還剩幾份（消耗品算次數）。
+-- needs：少一件就做不成的東西，逐樣拿掉一件自己的、只留膠囊裡的：都要被擋，而且自己的一件都不少
+function capsuleCases(label, kit, left, needs, try)
+    local function total(items)
+        local n = 0
+        for _, item in ipairs(items) do
+            for _, held in ipairs(item.container and item.container:getAllEvalRecurse(function(x) return x == item end)._raw or {}) do
+                n = n + (held.uses or 1)
+            end
+        end
+        return n
+    end
+    MinidoracatPackThrow = { inCapsule = function(item) return item.cargo == true end }
+    local cases = { { "自己的在主背包", true, "main" }, { "自己的在袋子", true, "bag" }, { "只有膠囊有", true }, { "沒帶膠囊", false, "main" } }
+    for _, full in ipairs(needs) do cases[#cases + 1] = { "少一件 " .. full, true, "main", full } end
+    for _, case in ipairs(cases) do
+        local name, capsule, where, missing = case[1], case[2], case[3], case[4]
+        local main, bag, cargo, own, before = {}, {}, {}, where and kit() or {}, 0
+        for _ = 1, capsule and 2 or 0 do
+            for _, item in ipairs(kit()) do
+                item.cargo, bag[#bag + 1], cargo[#cargo + 1], before = true, item, item, before + (item.uses or 1)
+            end
+        end
+        for i, item in ipairs(missing and own or {}) do if item.full == missing then table.remove(own, i) break end end
+        local can, expect = where ~= nil and not missing, left
+        if not can then expect = 0 end
+        for _, item in ipairs(own) do
+            table.insert(where == "main" and main or bag, item)
+            if not can then expect = expect + (item.uses or 1) end
+        end
+        local done = try(main, bag)
+        check(done == can and total(own) == expect and total(cargo) == before, label .. "，" .. name .. "："
+            .. (can and "只用自己的" or "當成沒有") .. "、膠囊不變（做成 " .. tostring(done) .. "、自己剩 " .. total(own) .. "、膠囊 "
+            .. before .. " -> " .. total(cargo) .. "）")
+    end
+    MinidoracatPackThrow = nil
 end
 
 local function fakeFixer(full, uses, skills)
@@ -769,6 +824,13 @@ table.remove(scriptItems)
 end
 
 print("情境七：伺服器修理裝在車上的零件")
+do
+    local test = function() return true end
+    check(D.own(test) == test and D.own(nil) == nil, "沒裝 Pack & Throw：找東西的條件原樣傳回，找法照舊")
+    MinidoracatPackThrow = {}
+    check(D.own(test) == test and D.own(nil) == nil, "Pack & Throw 太舊、沒有 inCapsule：照舊")
+    MinidoracatPackThrow = nil
+end
 local function torch() return fakeItem("Base.BlowTorch", { uses = 10 }) end
 check(D.usesTorch(doorWeld) and D.usesTorch(vanillaDoor) and not D.usesTorch(tirePatch), "噴燈修法：本 MOD 與原版的焊接都算，補胎不算")
 local function startAnim(hand, fixing, vanillaAnim)
@@ -1105,6 +1167,24 @@ local why5 = D.engineNeeds(mechanic({ Mechanics = 5 }, engineParts(1)), parts10.
 check(needRows[2].need == 1 and why5 == "materials", "每 10 點 15 個：技工 10 級修 1 點要 1 個（8 個進位），5 級要 2 個")
 SB.EngineRebuildParts = nil
 SB.EngineRebuildSkillDiscount = 0 -- 後面的翻新測試照原價
+end
+do -- 帶著膠囊：3 個自己的零件只修 3 點，不照膠囊的數量多修；加熱器、置物槽只用自己的
+    capsuleCases("膠囊：翻新引擎", function() return engineParts(3) end, 2, { "Base.Wrench" }, function(main, bag)
+        local car, parts = garage({ quality = 62 })
+        local ok = engineJob((mechanic({ Mechanics = 6 }, main, bag)), parts.Engine, "rebuild")
+        check(car.quality == (ok and 65 or 62), "膠囊：翻新只照自己的 3 個算點數（品質 " .. car.quality .. "）")
+        return ok
+    end)
+    for _, case in ipairs({ { "heater", "Heater", "Base.ElectronicsScrap", 2, "Base.ElectricWire" }, { "bin", "Frunk", "Base.Screws", 4, "Base.SmallSheetMetal" } }) do
+        capsuleCases("膠囊：修 " .. case[2], function()
+            local list = { fakeItem("Base.Screwdriver", { tag = "screwdriver" }), fakeItem(case[5]) }
+            for _ = 1, case[4] do list[#list + 1] = fakeItem(case[3]) end
+            return list
+        end, 1, { "Base.Screwdriver", case[3], case[5] }, function(main, bag)
+            local _, parts = garage({ cond = 20 })
+            return engineJob((mechanic({ Mechanics = 4 }, main, bag)), parts[case[2]], case[1]) and parts[case[2]].cond > 20
+        end)
+    end
 end
 
 parts2.Heater.cond = 20
@@ -1755,6 +1835,73 @@ inArea = true
 walk:update()
 check(walk.done == nil and vanillaWalks == 2, "開始時不在區域：照原版走到底，途中走進區域也不提早停（只在開始時看一次）")
 q.queue = {}
+
+print("情境十二之五：帶著膠囊排修理（GitHub issue #6）")
+do
+    local moved, equipped, worn, real = {}, nil, nil, { FixingManager.getFixes, ISInventoryPaneContextMenu.transferIfNeeded,
+        ISInventoryPaneContextMenu.wearItem, ISWorldObjectContextMenu, ISVehiclePartMenu.toPlayerInventory }
+    ArrayList = { new = function()
+        local list = javaList({})
+        function list:add(item) self._raw[#self._raw + 1] = item end
+        return list
+    end }
+    ISInventoryPaneContextMenu.transferIfNeeded = function(_, items) for _, item in ipairs(items._raw) do moved[#moved + 1] = item end end
+    ISInventoryPaneContextMenu.wearItem = function(item) worn = item end
+    ISWorldObjectContextMenu = { equip = function(_, _, item) equipped = item end }
+    ISVehiclePartMenu.toPlayerInventory = function(_, item) moved[#moved + 1] = item end
+    local function clean(count) -- 搬了幾件，而且沒有一件是膠囊裡的
+        for _, item in ipairs(moved) do if item.cargo then return false end end
+        return #moved == count and not (equipped and equipped.cargo) and not (worn and worn.cargo)
+    end
+    local function player(main, bag)
+        local p = mechanic({ Mechanics = 6, MetalWelding = 6 }, main, bag)
+        function p:getVehicle() return nil end
+        function p:getPrimaryHandItem() return nil end
+        function p:getPlayerNum() return 0 end
+        moved, equipped, worn, q.queue = {}, nil, nil, {}
+        return p
+    end
+    local weld = fakeFixing("AnyCar_Trunk_Welding", { fakeFixer("Base.SheetMetal", 2, { MetalWelding = 2 }) }, fakeFixer("Base.BlowTorch", 5))
+    local function fixes(fixing)
+        FixingManager.getFixes = function(item)
+            local list = javaList(item.full == "Base.ModRoofrack2" and { fixing } or {})
+            function list:isEmpty() return self:size() == 0 end
+            return list
+        end
+    end
+    local function weldKit()
+        return { fakeItem("Base.SheetMetal"), fakeItem("Base.SheetMetal"), fakeItem("Base.BlowTorch", { uses = 3 }),
+            fakeItem("Base.BlowTorch", { uses = 3 }), fakeItem("Base.WeldingMask", { tag = "mask" }) }
+    end
+    capsuleCases("膠囊：修有物品的零件（焊接）", weldKit, 9, { "Base.SheetMetal", "Base.BlowTorch" }, function(main, bag)
+        fixes(weld)
+        local car, parts = garage()
+        parts.SpareTireRoof.getInventoryItem = function() return nil end
+        function car:getPartCount() return 1 end
+        function car:getPartByIndex() return parts.Roofrack end
+        local p = player(main, bag)
+        local todo = D.planRepairAll(p, car, {})
+        D.onRepair(p, parts.Roofrack, 0, 0)
+        check((#todo == 1) == (#moved > 0) and #q.queue > 0 == (#moved > 0), "膠囊：規劃說做得到才搬材料（搬 " .. #moved .. " 件）")
+        return #moved > 0 and clean(4) and equipped.full == "Base.BlowTorch" and worn ~= nil
+    end)
+    -- 沒裝 Pack & Throw：照舊交給引擎挑
+    local asked = 0
+    function weld:getRequiredItems(_, _, broken) asked = asked + 1; return broken and javaList({}) end
+    fixes(weld)
+    local _, parts = garage()
+    D.onRepair(player(weldKit(), {}), parts.Roofrack, 0, 0)
+    check(asked == 1 and #moved == 0, "沒裝 Pack & Throw：材料照舊由引擎的 getRequiredItems 挑")
+    capsuleCases("膠囊：排翻新拿工具", function() return engineParts(3) end, 5, { "Base.Wrench" }, function(main, bag)
+        local _, own = bareCar()
+        own.Engine.cond = 100
+        local action = D.onEngineJob(player(main, bag), own.Engine, "rebuild")
+        return action ~= nil and clean(1) and action.item == moved[1] and action.anycar.points == 3
+    end)
+    FixingManager.getFixes, ISInventoryPaneContextMenu.transferIfNeeded, ISInventoryPaneContextMenu.wearItem, ISWorldObjectContextMenu,
+        ISVehiclePartMenu.toPlayerInventory = table.unpack(real, 1, 5)
+    ArrayList, q.queue = nil, {}
+end
 end
 
 print("情境十三：配鑰匙、拆除短接（包原版熱線動作）")
@@ -1911,6 +2058,22 @@ SB.Keys = false
 check(queued:isValid() == false, "客戶端 isValid：沙盒關掉時中止")
 SB.Keys = nil
 check(keyJob(driver(keyCar({ notDriver = true }), wire, {}), "unwire"):isValid() == false, "客戶端 isValid：不是駕駛照原版中止")
+
+capsuleCases("膠囊：配車鑰匙", kit, 2, { "Base.Screwdriver", "Base.File", "Base.SmallSheetMetal" }, function(main, bag)
+    local car = keyCar()
+    local p = mechanic(smith, main, bag)
+    function p:getVehicle() return car end
+    car.driver = p
+    return keyJob(p, "make"):complete()
+end)
+capsuleCases("膠囊：拆除短接", function() return { screwdriver() } end, 1, {}, function(main, bag)
+    local car = keyCar({ ignition = true })
+    local p = mechanic(wire, main, bag)
+    function p:getVehicle() return car end
+    function p:hasTrait() return false end
+    car.driver = p
+    return keyJob(p, "unwire"):complete()
+end)
 
 print("情境十四：複製鑰匙（craftRecipe OnCreate／OnTest）")
 local source = carKey(777)
@@ -2124,6 +2287,13 @@ for _, c in ipairs(cases) do
 end
 check(D.uprightBlocked(bob, flipped()) == nil and D.uprightBlocked(bob, sunk()) == nil and D.uprightBlocked(bob, flipped({ z = 1, oy = 2.4 })) == nil,
     "有千斤頂、在旁邊：翻倒、下沉、被算成上一層的高車都可以")
+capsuleCases("膠囊：翻正的千斤頂", function() return { fakeItem("Base.Jack") } end, 1, {}, function(main, bag)
+    local p = mechanic({}, main, bag)
+    function p:getRole() return nil end
+    local why = D.uprightBlocked(p, flipped())
+    check(why == nil or why == "tool", "膠囊：翻正被擋只因為沒有千斤頂（" .. tostring(why) .. "）")
+    return why == nil
+end)
 SB.Upright = false
 check(D.uprightBlocked(bob, flipped()) == "disabled" and D.uprightBlocked(boss, flipped()) == nil, "沙盒關掉：一般玩家 disabled，管理員照做")
 SB.Upright = nil
@@ -2352,6 +2522,11 @@ check(o and o.name == "ContextMenu_MinidoracatAnyCar_Recover", "沉下去：拉�
 check(menuFor(far, burnt()).notAvailable == false, "太遠：可以選（會走過去）")
 local farNoJack = jackGuy("farnojack", 11, { x = 120, noJack = true })
 check(menuFor(farNoJack, burnt()).notAvailable == true, "太遠又沒千斤頂：不能選")
+capsuleCases("膠囊：翻正的選單", function() return { fakeItem("Base.Jack") } end, 1, {}, function(main, bag)
+    local p = mechanic({}, main, bag, 120)
+    function p:getRole() return nil end
+    return menuFor(p, burnt()).notAvailable == false
+end)
 o = menuFor(bob, burnt({ passengers = 1 }))
 check(o.notAvailable == true and o.toolTip.description:match("Tooltip_MinidoracatAnyCar_Occupied") ~= nil, "車上有人：不能選、寫出原因")
 check(menuFor(boss, burnt()).notAvailable == false, "管理員：遠處、沒千斤頂也能選")
@@ -2667,6 +2842,9 @@ a, b = locks(t)
 check(a == nil and b == nil and vehicleMethods.canAccessContainer(t, 0, p) == true and vehicleMethods.canAccessContainer(t, 2, p) == true,
     "打開後每個貨箱都照原版列出")
 check(logLines[#logLines]:match("^TRAILERUNLOCK ") ~= nil, "log：TRAILERUNLOCK")
+capsuleCases("膠囊：配拖車鑰匙", function() return { file(), sheet() } end, 1, { "Base.File", "Base.SmallSheetMetal" }, function(main, bag)
+    return job((smith(main, { bag = bag })), trailer(), "make"):complete()
+end)
 
 print("情境十六之二：配鑰匙的條件")
 check(D.trailerNeeds(smith({ sheet() }), t, "make") == "tools", "沒銼刀")
@@ -2916,6 +3094,9 @@ check(D.derustNeeds(mechanic({}, { wool(5) }), gone) == "gone", "車已經移除
 local quick = mechanic({}, {})
 function quick:isTimedActionInstant() return true end
 check(derust(quick, rusty()):getDuration() == 1, "即時動作：1")
+capsuleCases("膠囊：除鏽", function() return { wool(3), wool(4) } end, 2, { "Base.SteelWool" }, function(main, bag)
+    return derust((mechanic({}, main, bag)), rusty()):complete()
+end)
 
 print("情境十七之一：Vehicle Manager 登記")
 local specs = {}
@@ -3871,6 +4052,31 @@ check(D.wrap("####[##]#", 35, 1) == "####\n[##]#", "斷行：左引號不留在�
 check(D.wrap("a bbbbbbbb c", 35, 1) == "a\nbbbbb\nbbb c" and D.wrap("abc", 0, 1) == "a\nb\nc", "斷行：一個字就比一行寬時從中間切開")
 check(D.wrap("", 35, 1) == "" and D.wrap("a\n\nb", 35, 1) == "a\n\nb" and D.wrap("aaaaa   b", 35, 1) == "aaaaa\n  b", "斷行：空字串、連續換行與空格")
 string.byte = realByte
+print("情境十九之二：帶著膠囊拆車（GitHub issue #6）")
+capsuleCases("膠囊：拆車的噴燈與面罩", function()
+    return { fakeItem("Base.BlowTorch", { uses = 40, tag = "torch" }), fakeItem("Base.WeldingMask", { tag = "mask" }) }
+end, 41, { "Base.BlowTorch", "Base.WeldingMask" }, function(main, bag)
+    local p = mechanic({ MetalWelding = 10 }, main, bag)
+    function p:getPrimaryHandItem() return nil end
+    function p:isEquippedClothing() return false end
+    function p:getPlayerNum() return 0 end
+    local torch, mask
+    local realEquip, realWears = ISWorldObjectContextMenu.equip, ISInventoryPaneContextMenu.wearItem
+    -- 原版 equip 收到函式就自己找第一個符合的（ISWorldObjectContextMenu.lua:2454）
+    ISWorldObjectContextMenu.equip = function(player, _, test) torch = player:getInventory():getFirstEvalRecurse(test) end
+    ISInventoryPaneContextMenu.wearItem = function(item) mask = item end
+    local options = {}
+    D.fillDismantle({ addOption = function(_, name) options[#options + 1] = { name = name }; return options[#options] end }, p, wreck(1, { script = "CarNormal" }))
+    q.queue = {}
+    D.addDismantle(p, wreck(2), 0, false)
+    q.queue = {}
+    ISWorldObjectContextMenu.equip, ISInventoryPaneContextMenu.wearItem = realEquip, realWears
+    local text = options[1].toolTip.description
+    check(D.torchCount(p) == (torch and 1 or 0) and D.hasMask(p) == (mask ~= nil) and text:find(torch and " 40/10" or " 0/10", 1, true) ~= nil
+        and text:find("WeldingMask" .. (mask and " 1/1" or " 0/1"), 1, true) ~= nil and not (torch and torch.cargo) and not (mask and mask.cargo),
+        "膠囊：拆車選單、拿起的噴燈、戴上的面罩都只看自己的")
+    return not options[1].notAvailable
+end)
 inv:DoRemoveItem(key)
 SB.DismantleWelding = nil
 ISTimedActionQueue.add, ISTimedActionQueue.getTimedActionQueue, ISTimedActionQueue.clear = realAdd, realGet, realClear
