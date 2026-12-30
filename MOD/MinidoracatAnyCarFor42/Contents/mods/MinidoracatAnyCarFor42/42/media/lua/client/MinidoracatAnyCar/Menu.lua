@@ -4,9 +4,13 @@ require "TimedActions/ISTimedActionQueue"
 
 local D = MinidoracatAnyCar
 
--- 照抄原版的 local 函式（ISVehicleMenu.lua:5）
+-- 以下兩個照抄原版的 local 函式（ISVehicleMenu.lua:5、:592）
 local function predicateWeldingMask(item)
     return item:hasTag(ItemTag.WELDING_MASK) or item:getType() == "WeldingMask"
+end
+
+local function comparatorDrainableUsesInt(item1, item2)
+    return item1:getCurrentUses() - item2:getCurrentUses()
 end
 
 local function requirementLine(ok, text)
@@ -157,11 +161,13 @@ function D.fillDismantle(menu, playerObj, vehicle)
     local hasMask = D.hasMask(playerObj)
     description = description .. requirementLine(hasMask, getItemName("Base.WeldingMask") .. (hasMask and " 1/1" or " 0/1"))
 
-    -- 照原版找剩最多的那一支（ISVehicleMenu.lua:592）；膠囊裡的當成 0 次
-    local own = D.own(nil)
-    local function left(item) return own and not own(item) and 0 or item:getCurrentUses() end
-    local blowTorch = playerObj:getInventory():getBestTypeEvalRecurse("Base.BlowTorch", function(a, b) return left(a) - left(b) end)
-    local uses = blowTorch and left(blowTorch) or 0
+    -- 剩最多的那一支；裝了 Pack & Throw 時，膠囊裡的當成 0 次
+    local own, compare = D.own(nil), comparatorDrainableUsesInt
+    if own then
+        compare = function(a, b) return (own(a) and a:getCurrentUses() or 0) - (own(b) and b:getCurrentUses() or 0) end
+    end
+    local blowTorch = playerObj:getInventory():getBestTypeEvalRecurse("Base.BlowTorch", compare)
+    local uses = blowTorch and (not own or own(blowTorch)) and blowTorch:getCurrentUses() or 0
     description = description .. requirementLine(uses >= 10,
         getItemName("Base.BlowTorch") .. " " .. getText("ContextMenu_Uses") .. " " .. uses .. "/10")
 

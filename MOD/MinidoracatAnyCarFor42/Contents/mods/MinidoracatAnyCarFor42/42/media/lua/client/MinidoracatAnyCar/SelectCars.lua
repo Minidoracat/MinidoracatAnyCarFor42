@@ -140,7 +140,8 @@ local function isKey(item) return instanceof(item, "Key") end
 -- 已經選好的走到牆後就只留在 byCar：名單不會掉，但不畫也點不到
 function Layer:refresh()
     local p, n, D2 = self.playerObj, self.playerNum, RANGE * RANGE
-    local keys, held = {}, p:getInventory():getAllEvalRecurse(isKey) -- 背包和鑰匙圈裡的也算；原版 haveThisKeyId 不找背包
+    -- 背包和鑰匙圈裡的也算；原版 haveThisKeyId 不找背包。Pack & Throw 膠囊裡的也算：只用來避免拖到自己的車，不會拿走
+    local keys, held = {}, p:getInventory():getAllEvalRecurse(isKey)
     for i = 0, held:size() - 1 do keys[held:get(i):getKeyId()] = true end
     self.scanAt, self.torches = getTimestampMs(), D.torchCount(p)
     self.cars, self.byCar = {}, {}

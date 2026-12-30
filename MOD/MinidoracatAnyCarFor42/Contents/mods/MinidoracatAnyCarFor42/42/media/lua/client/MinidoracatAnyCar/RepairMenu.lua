@@ -120,11 +120,13 @@ local function requiredItems(playerObj, fixing, fixer, broken)
     if not D.own(nil) then return fixing:getRequiredItems(playerObj, fixer, broken) end
     local items = ArrayList.new()
     for _, use in ipairs({ fixer, fixing:getGlobalItem() }) do -- 共用材料可能是 nil
-        local found, left = D.ownItems(playerObj:getInventory(), use:getFixerName()), use:getNumberOfUse()
+        local name, left = use:getFixerName(), use:getNumberOfUse()
+        local found = D.ownItems(playerObj:getInventory(), name)
         for i = 0, found:size() - 1 do
             local item = found:get(i)
-            local uses = item == broken and 0 or instanceof(item, "DrainableComboItem") and item:getCurrentUses() or 1
-            if left > 0 and uses > 0 then
+            local uses = instanceof(item, "DrainableComboItem") and item:getCurrentUses() or 1
+            -- 背包的搜尋連短名相同的別種物品也給，修法只認全名
+            if left > 0 and uses > 0 and item:getFullType() == name then
                 items:add(item)
                 left = left - uses
             end

@@ -393,6 +393,8 @@ local function fakeInventory(main, bag)
     local inv = { main = main, bag = bag or {} }
     for _, item in ipairs(main) do item.container = inv end
     for _, item in ipairs(inv.bag) do item.container = inv end
+    -- 引擎連短名相同的別種物品也算同型別（ItemContainer.compareType），條件要回傳真正的 true 才算
+    local function same(item, full) return item.full == full or item:getType() == full end
     local function all()
         local list = {}
         for _, item in ipairs(inv.main) do list[#list + 1] = item end
@@ -402,17 +404,17 @@ local function fakeInventory(main, bag)
     function inv:getItems() return javaList(self.main) end
     function inv:getCountTypeRecurse(full)
         local n = 0
-        for _, item in ipairs(all()) do if item.full == full then n = n + 1 end end
+        for _, item in ipairs(all()) do if same(item, full) then n = n + 1 end end
         return n
     end
     function inv:getSomeTypeRecurse(full, count)
         local list = {}
-        for _, item in ipairs(all()) do if item.full == full and #list < count then list[#list + 1] = item end end
+        for _, item in ipairs(all()) do if same(item, full) and #list < count then list[#list + 1] = item end end
         return javaList(list)
     end
     function inv:getAllTypeRecurse(full)
         local list = {}
-        for _, item in ipairs(all()) do if item.full == full then list[#list + 1] = item end end
+        for _, item in ipairs(all()) do if same(item, full) then list[#list + 1] = item end end
         return javaList(list)
     end
     -- 這兩個只有裝了 Pack & Throw 才該走到：沒裝時的找法要和以前一模一樣
@@ -428,30 +430,30 @@ local function fakeInventory(main, bag)
     end
     function inv:getBestTypeEvalRecurse(full, comparator)
         local best
-        for _, item in ipairs(all()) do if item.full == full and (not best or comparator(item, best) > 0) then best = item end end
+        for _, item in ipairs(all()) do if same(item, full) and (not best or comparator(item, best) > 0) then best = item end end
         return best
     end
     function inv:getFirstTagEvalRecurse(tag, fn)
-        for _, item in ipairs(all()) do if item.tag == tag and fn(item) then return item end end
+        for _, item in ipairs(all()) do if item.tag == tag and fn(item) == true then return item end end
         return nil
     end
     function inv:getFirstTypeEvalRecurse(full, fn)
-        for _, item in ipairs(all()) do if item.full == full and fn(item) then return item end end
+        for _, item in ipairs(all()) do if same(item, full) and fn(item) == true then return item end end
         return nil
     end
     function inv:getAllTypeEvalRecurse(full, fn)
         local list = {}
-        for _, item in ipairs(all()) do if item.full == full and fn(item) then list[#list + 1] = item end end
+        for _, item in ipairs(all()) do if same(item, full) and fn(item) == true then list[#list + 1] = item end end
         return javaList(list)
     end
     function inv:getFirstEvalRecurse(fn)
-        for _, item in ipairs(all()) do if fn(item) then return item end end
+        for _, item in ipairs(all()) do if fn(item) == true then return item end end
         return nil
     end
     function inv:containsEvalRecurse(fn) return self:getFirstEvalRecurse(fn) ~= nil end
     function inv:getAllEvalRecurse(fn)
         local list = {}
-        for _, item in ipairs(all()) do if fn(item) then list[#list + 1] = item end end
+        for _, item in ipairs(all()) do if fn(item) == true then list[#list + 1] = item end end
         return javaList(list)
     end
     function inv:getCountEvalRecurse(fn) return self:getAllEvalRecurse(fn):size() end
@@ -1849,9 +1851,11 @@ do
     ISInventoryPaneContextMenu.wearItem = function(item) worn = item end
     ISWorldObjectContextMenu = { equip = function(_, _, item) equipped = item end }
     ISVehiclePartMenu.toPlayerInventory = function(_, item) moved[#moved + 1] = item end
-    local function clean(count) -- 搬了幾件，而且沒有一件是膠囊裡的
+    -- 做得成：搬了 count 件、排了動作，沒有一件是膠囊裡的；做不成：什麼都沒搬、沒排、沒拿、沒戴
+    local function clean(done, count)
+        if not done then return #moved == 0 and #q.queue == 0 and not equipped and not worn end
         for _, item in ipairs(moved) do if item.cargo then return false end end
-        return #moved == count and not (equipped and equipped.cargo) and not (worn and worn.cargo)
+        return #moved == count and #q.queue > 0 and not (equipped and equipped.cargo) and not (worn and worn.cargo)
     end
     local function player(main, bag)
         local p = mechanic({ Mechanics = 6, MetalWelding = 6 }, main, bag)
@@ -1880,11 +1884,22 @@ do
         function car:getPartCount() return 1 end
         function car:getPartByIndex() return parts.Roofrack end
         local p = player(main, bag)
-        local todo = D.planRepairAll(p, car, {})
+        local done = #D.planRepairAll(p, car, {}) == 1
         D.onRepair(p, parts.Roofrack, 0, 0)
-        check((#todo == 1) == (#moved > 0) and #q.queue > 0 == (#moved > 0), "膠囊：規劃說做得到才搬材料（搬 " .. #moved .. " 件）")
-        return #moved > 0 and clean(4) and equipped.full == "Base.BlowTorch" and worn ~= nil
+        check(clean(done, 4) and (not done or equipped.full == "Base.BlowTorch" and worn ~= nil),
+            "膠囊：規劃說做得到才搬材料、拿噴燈、戴面罩（搬 " .. #moved .. " 件）")
+        return done
     end)
+    -- 別的 MOD 有短名相同的物品（Other.Base.SheetMetal）：不是這個修法的材料，要繼續往袋子裡找真的
+    MinidoracatPackThrow = { inCapsule = function() return false end }
+    fixes(weld)
+    local _, decoyParts = garage()
+    local decoy = fakeItem("Other.Base.SheetMetal")
+    D.onRepair(player({ decoy }, weldKit()), decoyParts.Roofrack, 0, 0)
+    local swapped = false
+    for _, item in ipairs(moved) do swapped = swapped or item == decoy end
+    check(clean(true, 4) and not swapped, "短名相同的別種物品不當材料，照樣搬齊 4 件真的（搬 " .. #moved .. " 件）")
+    MinidoracatPackThrow = nil
     -- 沒裝 Pack & Throw：照舊交給引擎挑
     local asked = 0
     function weld:getRequiredItems(_, _, broken) asked = asked + 1; return broken and javaList({}) end
@@ -1896,7 +1911,9 @@ do
         local _, own = bareCar()
         own.Engine.cond = 100
         local action = D.onEngineJob(player(main, bag), own.Engine, "rebuild")
-        return action ~= nil and clean(1) and action.item == moved[1] and action.anycar.points == 3
+        check(clean(action ~= nil, 1) and (not action or action.item == moved[1] and action.anycar.points == 3),
+            "膠囊：排得成才搬自己的扳手，點數只算自己的零件（搬 " .. #moved .. " 件）")
+        return action ~= nil
     end)
     FixingManager.getFixes, ISInventoryPaneContextMenu.transferIfNeeded, ISInventoryPaneContextMenu.wearItem, ISWorldObjectContextMenu,
         ISVehiclePartMenu.toPlayerInventory = table.unpack(real, 1, 5)
@@ -4077,6 +4094,17 @@ end, 41, { "Base.BlowTorch", "Base.WeldingMask" }, function(main, bag)
         "膠囊：拆車選單、拿起的噴燈、戴上的面罩都只看自己的")
     return not options[1].notAvailable
 end)
+-- 自己的噴燈剩 5 次、膠囊裡的剩 40 次：說明框寫自己的
+for _, with in ipairs({ true, false }) do
+    MinidoracatPackThrow = with and { inCapsule = function(item) return item.cargo == true end } or nil
+    local full = fakeItem("Base.BlowTorch", { uses = 40, tag = "torch" })
+    full.cargo = true
+    local p, option = mechanic({ MetalWelding = 10 }, { fakeItem("Base.BlowTorch", { uses = 5, tag = "torch" }), fakeItem("Base.WeldingMask", { tag = "mask" }) }, { full })
+    D.fillDismantle({ addOption = function() option = {}; return option end }, p, wreck(1, { script = "CarNormal" }))
+    check(option.toolTip.description:find(with and " 5/10" or " 40/10", 1, true) ~= nil and (option.notAvailable == true) == with,
+        with and "膠囊：自己的噴燈剩 5 次就寫 5/10、不能選" or "沒裝 Pack & Throw：照舊看剩最多的那一支")
+end
+MinidoracatPackThrow = nil
 inv:DoRemoveItem(key)
 SB.DismantleWelding = nil
 ISTimedActionQueue.add, ISTimedActionQueue.getTimedActionQueue, ISTimedActionQueue.clear = realAdd, realGet, realClear
